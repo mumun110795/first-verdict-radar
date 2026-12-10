@@ -1,0 +1,197 @@
+// Functional test of the 16 mandatory dashboard features against the built
+// dashboard in out/, driven through headless Chromium. Every expectation is
+// recomputed independently here from window.FVR (the same data file main.ts
+// wrote) — the page is never trusted to grade itself.
+// Usage: node tools/feature-test.mjs [outDir] — prints one line per feature
+// and exits non-zero if any feature fails.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { launchChrome, openPage } from './cdp.mjs';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const repo = join(here, '..');
+const outDir = process.argv[2] ?? join(repo, 'out');
+const dlDir = join(repo, 'out', '.test-downloads');
+rmSync(dlDir, { recursive: true, force: true });
+mkdirSync(dlDir, { recursive: true });
+
+// ---- independent model of the page's economics (spec constants) ----
+const dataJs = readFileSync(join(outDir, 'data.js'), 'utf8');
+const FVR = new Function(`${dataJs.replace('window.FVR =', 'return')}`)();
+const CAP_USD = 3000;
+function econ(r, sharePct = 0.1, weeks = 8) {
+  const hours = r.farm.setupHours + r.farm.weeklyHours * weeks;
+  const cost = r.farm.fixedCost + r.farm.weeklyCost * weeks;
+  const gross = r.odds * Math.min(r.fitted_p25 * (sharePct / 100), CAP_USD);
+  const net = gross - cost;
+  const nethr = net / hours;
+  return { hours, cost, gross, net, nethr, verdict: nethr >= 30 ? 'Farm now' : nethr >= 8 ? 'Marginal' : 'Skip' };
+}
+const tierOf = (tvl) => (tvl >= 1e9 ? 'T1' : tvl >= 1e8 ? 'T2' : tvl >= 1e7 ? 'T3' : 'T4');
+const countWhere = (fn) => FVR.rows.filter(fn).length;
+
+const results = [];
+function report(n, name, pass, evidence) {
+  results.push({ n, name, pass, evidence });
+  console.log(`${pass ? 'PASS' : 'FAIL'} feature ${n}: ${name} — ${evidence}`);
+}
+
+const dashUrl = pathToFileURL(join(outDir, 'dashboard', 'index.html')).href;
+const { cdp, proc } = await launchChrome();
+try {
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dlDir, eventsEnabled: true });
+  const page = await openPage(cdp);
+  await page.navigate(dashUrl);
+  const ev = (expr) => page.evaluate(expr);
+  const matchCount = async () => {
+    const t = await ev(`document.getElementById('match-note').textContent`);
+    return parseInt(t.split(' ')[0], 10);
+  };
+  const setSelect = async (id, value) => {
+    await ev(`(() => { const s = document.getElementById('${id}'); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  };
+  const setInput = async (id, value) => {
+    await ev(`(() => { const s = document.getElementById('${id}'); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  };
+
+  // 1 — four tabs, each switches its view
+  const tabNames = await ev(`[...document.querySelectorAll('.tab')].map(b => b.getAttribute('data-tab')).join(',')`);
+  await ev(`document.querySelector('[data-tab="ledger"]').click()`);
+  const ledgerVisible = await ev(`!document.getElementById('tab-ledger').hidden && document.getElementById('tab-board').hidden`);
+  await ev(`document.querySelector('[data-tab="board"]').click()`);
+  report(1, 'Four tabs switch views', tabNames === 'board,ledger,comps,model' && ledgerVisible, `tabs=${tabNames}; ledger view toggled=${ledgerVisible}`);
+
+  // 2 — verdict chips with live counts
+  const chipText = await ev(`[...document.querySelectorAll('#chips .chip')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);
+  const expCounts = { All: 198, 'Farm now': 0, Marginal: 0, Skip: 0 };
+  FVR.rows.forEach((r) => expCounts[econ(r).verdict]++);
+  await ev(`[...document.querySelectorAll('#chips .chip')].find(c => c.getAttribute('data-chip') === 'Farm now').click()`);
+  const chipRows = await matchCount();
+  await ev(`[...document.querySelectorAll('#chips .chip')].find(c => c.getAttribute('data-chip') === 'All').click()`);
+  report(2, 'Verdict chips filter with live counts', chipText.includes(`Farm now ${expCounts['Farm now']}`) && chipRows === expCounts['Farm now'], `chips="${chipText}"; Farm-now filter shows ${chipRows}, expected ${expCounts['Farm now']}`);
+
+  // 3 — tier filter
+  await setSelect('f-tier', 'T1');
+  const t1Shown = await matchCount();
+  const t1Exp = countWhere((r) => tierOf(r.tvl_usd) === 'T1');
+  await setSelect('f-tier', 'all');
+  report(3, 'Tier filter', t1Shown === t1Exp, `Tier 1 shows ${t1Shown}, independently computed ${t1Exp}`);
+
+  // 4 — plan cap builds a funded shortlist
+  const cap = 500;
+  await setInput('f-cap', String(cap));
+  const planText = await ev(`document.querySelectorAll('.panel')[0].textContent.replace(/\\s+/g, ' ')`);
+  const cands = FVR.rows.map((r) => ({ r, e: econ(r) })).filter((x) => x.e.net > 0).sort((a, b) => b.e.nethr - a.e.nethr);
+  let spent = 0, chosen = 0;
+  for (const c of cands) { if (spent + c.e.cost <= cap) { spent += c.e.cost; chosen++; } }
+  const planOk = planText.includes(`${chosen} cases`) && planText.includes(`$${Math.round(spent).toLocaleString('en-US')} of $${cap}`);
+  await setInput('f-cap', '');
+  report(4, 'Plan cap shortlist', planOk, `panel says "${planText.slice(0, 140)}…"; independent plan: ${chosen} cases, $${Math.round(spent)} of $${cap}`);
+
+  // 5 — farmer-share slider recomputes verdicts live
+  await setInput('f-share', '0.5');
+  const chipsAfter = await ev(`[...document.querySelectorAll('#chips .chip')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);
+  const expAfter = { 'Farm now': 0, Marginal: 0, Skip: 0 };
+  FVR.rows.forEach((r) => expAfter[econ(r, 0.5).verdict]++);
+  await setInput('f-share', '0.1');
+  report(5, 'Slider recomputes verdicts live', chipsAfter.includes(`Farm now ${expAfter['Farm now']}`) && chipsAfter.includes(`Skip ${expAfter['Skip']}`), `at 0.50% share chips="${chipsAfter}"; expected Farm now ${expAfter['Farm now']}, Skip ${expAfter['Skip']}`);
+
+  // 6 — search
+  const probe = FVR.rows[40];
+  const q = probe.name.slice(0, 5).toLowerCase();
+  await setInput('f-q', q);
+  const qShown = await matchCount();
+  const qExp = countWhere((r) => r.name.toLowerCase().includes(q) || r.slug.includes(q));
+  await setInput('f-q', '');
+  report(6, 'Search filters by name/slug', qShown === qExp, `query "${q}" shows ${qShown}, expected ${qExp}`);
+
+  // 7 — category filter
+  const cat = FVR.rows[0].category;
+  await setSelect('f-category', cat);
+  const catShown = await matchCount();
+  const catExp = countWhere((r) => (r.category || 'Uncategorized') === cat);
+  await setSelect('f-category', 'all');
+  report(7, 'Category filter', catShown === catExp, `category "${cat}" shows ${catShown}, expected ${catExp}`);
+
+  // 8 — chain filter
+  const chain = 'Ethereum';
+  await setSelect('f-chain', chain);
+  const chainShown = await matchCount();
+  const chainExp = countWhere((r) => r.chains.includes(chain));
+  await setSelect('f-chain', 'all');
+  report(8, 'Chain filter', chainShown === chainExp, `chain "${chain}" shows ${chainShown}, expected ${chainExp}`);
+
+  // 9 — sort orders
+  await setSelect('f-sort', 'value');
+  const firstByValue = await ev(`document.querySelector('#board-body tr td:nth-child(5)').textContent.trim()`);
+  const maxValue = '$' + Math.max(...FVR.rows.map((r) => r.implied_value_usd)).toLocaleString('en-US');
+  await setSelect('f-sort', 'odds');
+  const firstOdds = await ev(`document.querySelector('#board-body tr td:nth-child(6)').textContent.trim()`);
+  const maxOdds = (Math.max(...FVR.rows.map((r) => r.odds)) * 100).toFixed(1) + '%';
+  await setSelect('f-sort', 'rank');
+  report(9, 'Sort by value / odds / rank', firstByValue === maxValue && firstOdds === maxOdds, `value sort leads with ${firstByValue} (max ${maxValue}); odds sort leads with ${firstOdds} (max ${maxOdds})`);
+
+  // 10 — reset restores defaults
+  await ev(`[...document.querySelectorAll('#chips .chip')].find(c => c.getAttribute('data-chip') === 'Skip').click()`);
+  await setInput('f-share', '0.4');
+  await ev(`document.getElementById('f-reset').click()`);
+  const afterReset = await matchCount();
+  const shareLabel = await ev(`document.getElementById('share-val').textContent`);
+  report(10, 'Reset restores defaults', afterReset === 198 && shareLabel === '0.10%', `after reset: ${afterReset} cases match, share label ${shareLabel}`);
+
+  // 11 — exports download the full filtered set
+  const waitForFile = async (suffix, tries = 40) => {
+    for (let i = 0; i < tries; i++) {
+      const f = readdirSync(dlDir).find((n) => n.endsWith(suffix) && !n.endsWith('.crdownload'));
+      if (f) return f;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    return null;
+  };
+  await ev(`document.getElementById('f-csv').click()`);
+  const csvFile = await waitForFile('.csv');
+  const csvLines = csvFile ? readFileSync(join(dlDir, csvFile), 'utf8').trim().split('\n').length : 0;
+  await ev(`document.getElementById('f-json').click()`);
+  const jsonFile = await waitForFile('.json');
+  const jsonRows = jsonFile ? JSON.parse(readFileSync(join(dlDir, jsonFile), 'utf8')).length : 0;
+  report(11, 'Export CSV + JSON (full set)', csvLines === 199 && jsonRows === 198, `CSV lines=${csvLines} (header + 198), JSON rows=${jsonRows}`);
+
+  // 12 — pagination top and bottom, in sync
+  await ev(`document.querySelector('#pager-top [data-pg="next"]').click()`);
+  const topInfo = await ev(`document.querySelector('#pager-top .pinfo').textContent`);
+  const botInfo = await ev(`document.querySelector('#pager-bottom .pinfo').textContent`);
+  const firstRowPage2 = await ev(`document.querySelector('#board-body tr td').textContent.trim()`);
+  await ev(`document.querySelector('#pager-bottom [data-pg="prev"]').click()`);
+  const backInfo = await ev(`document.querySelector('#pager-top .pinfo').textContent`);
+  report(12, 'Pagination works top and bottom, in sync', topInfo.includes('Page 2 of 10') && topInfo === botInfo && firstRowPage2 === '21' && backInfo.includes('Page 1 of 10'), `top="${topInfo}", bottom="${botInfo}", first rank on page 2 = ${firstRowPage2}, back="${backInfo}"`);
+
+  // 13 — five panels above the board
+  const panelTitles = await ev(`[...document.querySelectorAll('.panel h3')].map(h => h.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);
+  report(13, 'Five summary panels above the board', (await ev(`document.querySelectorAll('.panel').length`)) === 5, panelTitles);
+
+  // 14 — protocol accounting adds up in public
+  const acct = await ev(`document.getElementById('accounting').textContent.replace(/\\s+/g, ' ')`);
+  report(14, 'Protocol accounting (416 + 198 + 144 = 758)', ['416', '198', '144', 'never reached the board'].every((s) => acct.includes(s)), acct.slice(0, 160) + '…');
+
+  // 15 — integrity strip states the ledger facts
+  const strip = await ev(`document.getElementById('integrity').textContent.replace(/\\s+/g, ' ')`);
+  report(15, 'Integrity strip', strip.includes('416 + 198 + 144 = 758') && strip.includes('40/40'), strip.slice(0, 160) + '…');
+
+  // 16 — case file opens from a row and returns
+  await ev(`document.querySelector('#board-body tr').click()`);
+  const detailOk = await ev(`!document.getElementById('view-detail').hidden && document.querySelectorAll('#detail-body .steps li').length === 9 && document.getElementById('detail-body').textContent.includes('COURT ORDER')`);
+  await ev(`document.getElementById('d-back').click()`);
+  const backOk = await ev(`!document.getElementById('view-board').hidden`);
+  report(16, 'Protocol detail frame with the 9-step plan', detailOk && backOk, `detail opened with 9 steps=${detailOk}; back to board=${backOk}`);
+
+  const consoleErrors = page.errors.length;
+  console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
+  const failed = results.filter((r) => !r.pass);
+  console.log(`feature test: ${results.length - failed.length}/${results.length} features pass`);
+  if (failed.length > 0 || consoleErrors > 0) process.exitCode = 1;
+} finally {
+  proc.kill('SIGKILL');
+  rmSync(dlDir, { recursive: true, force: true });
+}
+if (!existsSync(join(outDir, 'board.json'))) process.exitCode = 1;

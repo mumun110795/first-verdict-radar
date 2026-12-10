@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Verdict Radar — 758 accounted, 198 ranked by fitted value × calibrated odds, held-out proof on the cover</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="band">
+  <div class="band-left">
+    <div class="eyebrow">Token launch radar · Evidence docket · Sealed snapshot</div>
+    <h1>First Verdict Radar</h1>
+    <p class="tagline">Every protocol is a case. A case is ranked only on exhibits the court can re-verify: a fitted peer value, calibrated launch odds, and the held-out proof printed on the cover.</p>
+  </div>
+  <div class="band-right">
+    <nav class="pills" aria-label="Views">
+      <button type="button" class="pill" data-goto="board">The Board</button>
+      <button type="button" class="pill" data-goto="ledger">Ledger</button>
+      <button type="button" class="pill" data-goto="comps">Priced Comps</button>
+      <button type="button" class="pill" data-goto="model">Model &amp; Validation</button>
+    </nav>
+    <dl class="snapshot" id="snapshot-block"></dl>
+  </div>
+</header>
+
+<main id="view-board">
+  <section class="kpis" id="kpis" aria-label="Key figures"></section>
+  <div class="integrity" id="integrity"></div>
+  <div class="formula-row" id="formula-row"></div>
+  <section class="accounting" id="accounting" aria-label="Protocol accounting"></section>
+
+  <nav class="tabs" aria-label="Dashboard sections">
+    <button type="button" class="tab active" data-tab="board">Board</button>
+    <button type="button" class="tab" data-tab="ledger">Ledger · all protocols</button>
+    <button type="button" class="tab" data-tab="comps">Live tokens · priced comps</button>
+    <button type="button" class="tab" data-tab="model">Model &amp; validation</button>
+  </nav>
+
+  <section id="tab-board">
+    <div class="toolbar" id="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="Verdict filter"></div>
+      <label class="ctl">Tier
+        <select id="f-tier">
+          <option value="all">All tiers</option>
+          <option value="T1">Tier 1 · TVL ≥ $1B</option>
+          <option value="T2">Tier 2 · $100M–$1B</option>
+          <option value="T3">Tier 3 · $10M–$100M</option>
+          <option value="T4">Tier 4 · under $10M</option>
+        </select>
+      </label>
+      <label class="ctl">Plan cap $
+        <input id="f-cap" type="number" min="0" step="10" placeholder="no cap">
+      </label>
+      <label class="ctl grow">Farmer share <span id="share-val"></span>
+        <input id="f-share" type="range" min="0.02" max="0.5" step="0.01" value="0.1">
+      </label>
+      <label class="ctl grow">Horizon <span id="weeks-val"></span>
+        <input id="f-weeks" type="range" min="2" max="16" step="1" value="8">
+      </label>
+      <label class="ctl">Search
+        <input id="f-q" type="search" placeholder="name or slug">
+      </label>
+      <label class="ctl">Category
+        <select id="f-category"></select>
+      </label>
+      <label class="ctl">Chain
+        <select id="f-chain"></select>
+      </label>
+      <label class="ctl">Sort
+        <select id="f-sort">
+          <option value="rank">Rank</option>
+          <option value="value">Implied value</option>
+          <option value="odds">Launch odds</option>
+          <option value="tvl">TVL</option>
+          <option value="nethr">Net per hour</option>
+        </select>
+      </label>
+      <button type="button" id="f-reset" class="btn">Reset</button>
+      <button type="button" id="f-csv" class="btn">Export CSV</button>
+      <button type="button" id="f-json" class="btn">Export JSON</button>
+    </div>
+
+    <section class="panels" id="panels" aria-label="Summary panels"></section>
+
+    <div class="pager" id="pager-top"></div>
+    <div class="table-wrap">
+      <table id="board-table">
+        <thead><tr>
+          <th class="num">Rank</th><th>Protocol</th><th>Status</th><th class="num">TVL</th>
+          <th class="num">Implied value</th><th class="num">Odds</th><th>Rank range</th>
+          <th class="num">Net / hour</th><th>Verdict</th>
+        </tr></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <div class="pager" id="pager-bottom"></div>
+    <p class="note" id="match-note"></p>
+  </section>
+
+  <section id="tab-ledger" hidden>
+    <div class="toolbar">
+      <label class="ctl">Search <input id="l-q" type="search" placeholder="name or slug"></label>
+      <label class="ctl">Class
+        <select id="l-class">
+          <option value="all">All 758 protocols</option>
+          <option value="live">Already tokened</option>
+          <option value="ranked">Ranked on the board</option>
+          <option value="aside">Set aside</option>
+        </select>
+      </label>
+      <span class="note" id="l-count"></span>
+    </div>
+    <div class="pager" id="l-pager-top"></div>
+    <div class="table-wrap">
+      <table id="ledger-table">
+        <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th>Class</th><th>Status</th><th>Why</th></tr></thead>
+        <tbody id="ledger-body"></tbody>
+      </table>
+    </div>
+    <div class="pager" id="l-pager-bottom"></div>
+  </section>
+
+  <section id="tab-comps" hidden>
+    <p class="note" id="comps-note"></p>
+    <div class="table-wrap">
+      <table id="comps-table">
+        <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Fitted value</th><th class="num">Miss</th><th>Status</th></tr></thead>
+        <tbody id="comps-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-model" hidden>
+    <div id="model-body"></div>
+  </section>
+</main>
+
+<main id="view-detail" hidden>
+  <button type="button" id="d-back" class="btn">← Back to the board</button>
+  <div id="detail-body"></div>
+</main>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
