@@ -371,11 +371,11 @@ try {
     s7Text30.includes('Pool share') && s7Text30.includes(shareStr30) &&
     s7Text30.includes(`${money(10000)} \u00f7 ${money(top.tvl_usd)} TVL`) &&
     s7Text30.includes('Weekly upkeep') && s7Text30.includes(`${top.farm.weeklyHours.toFixed(2)} hrs`) &&
-    s7Text30.includes('Cadence:') && s7Text30.includes('Wk 1 setup + first vault deposit') &&
-    s7Text30.includes('Wks 2\u201311 weekly vault deposit + log') && !s7Text30.includes('core action') && s7Text30.includes('Wk 12 close') &&
+    s7Text30.includes('Cadence:') && s7Text30.includes('Wk 1 setup + first mint + repay') &&
+    s7Text30.includes('Wks 2\u201311 weekly mint + repay + log') && !s7Text30.includes('core action') && s7Text30.includes('Wk 12 close') &&
     s7Text30.includes('Exit:') && s7Text30.includes('extend \u226414d only if net/hr > $0') &&
     s7Text30.includes('Derived from the filed cost model');
-  report(30, 'Case \u00a77 campaign tangibility (operator hours + pool share + cadence + exit, derived)', campOk, `operator ${eTop.hours.toFixed(1)} hrs = ${top.farm.setupHours.toFixed(1)} setup + ${top.farm.weeklyHours.toFixed(2)}\u00d712; pool share ${shareStr30} = $10,000 \u00f7 ${money(top.tvl_usd)} TVL; cadence Wk 1 setup + first vault deposit \u00b7 Wks 2\u201311 weekly vault deposit + log \u00b7 Wk 12 close, extend \u226414d only if net/hr > $0`);
+  report(30, 'Case \u00a77 campaign tangibility (operator hours + pool share + cadence + exit, derived)', campOk, `operator ${eTop.hours.toFixed(1)} hrs = ${top.farm.setupHours.toFixed(1)} setup + ${top.farm.weeklyHours.toFixed(2)}\u00d712; pool share ${shareStr30} = $10,000 \u00f7 ${money(top.tvl_usd)} TVL; cadence Wk 1 setup + first mint + repay \u00b7 Wks 2\u201311 weekly mint + repay + log \u00b7 Wk 12 close, extend \u226414d only if net/hr > $0`);
   await ev(`document.getElementById('d-back').click()`);
 
   // 31 — cover top-5 EV strip + formula prominence (round 8).
@@ -401,6 +401,8 @@ try {
     oddsPanelText.includes('ODDS EVIDENCE') &&
     oddsPanelText.includes(num4(m614.blind.mean)) && oddsPanelText.includes(`Brier ${m614.blind.meanBrier.toFixed(4)}`) &&
     oddsPanelText.includes(num4(m614.wf.pooledAuc)) && oddsPanelText.includes(`WF Brier ${m614.wf.pooledBrier.toFixed(4)}`) &&
+    valuePanelText.includes('benchmark \u22642.60\u00d7 MET') &&
+    oddsPanelText.includes('benchmark \u22640.22 MET') && !oddsPanelText.includes('NOT MET') &&
     !oddsPanelText.includes('PASS') && !valuePanelText.includes('PASS') &&
     oddsPanelText.includes(`${num4(m758.blind.mean)} / ${num4(m758.wf.pooledAuc)}`) &&
     stripText32.includes('blind \u00d710 reps + walk-forward folds');
@@ -420,15 +422,15 @@ try {
     varPanelText.includes('No encodings') && varPanelText.includes(num4(reg33[0].blind614)) &&
     varPanelText.includes('Category only') && varPanelText.includes(num4(reg33[1].blind614)) &&
     varPanelText.includes('Ridge 6') && varPanelText.includes(num4(reg33[5].blind614)) &&
-    varPanelText.includes('Ridge 24') && varPanelText.includes(num4(shipped33.blind614)) &&
+    varPanelText.includes('Shipped design') && varPanelText.includes(num4(shipped33.blind614)) &&
     shipped33.shipped === true && varPanelText.includes('SHIPPED') &&
     farmText33.includes('Plan basis: $10,000') && farmText33.includes('12 wk') &&
     farmText33.includes('carry 4.00%');
   report(33, 'Cover variants table + farm plan basis + top-5 pool share', varOk, `variants="${varPanelText}"; registry n=${reg33.length}, shipped blind614=${num4(shipped33.blind614)}; top-5 pool share recomputed ${top5Share33}`);
 
   // 34 — farm step specificity + two-test term-removal (round 11):
-  // §9 steps name the concrete category actions (curated-vault deposit /
-  // second tranche / weekly share-price log for the #1 Risk Curators case)
+  // §9 steps name the concrete category actions (collateral mint /
+  // repay-and-re-mint / weekly ratio check for the #1 CDP case)
   // with filed amounts and triggers, no generic "core action"; card C
   // presents two distinct held-out tests (sealed halves pooled + time-split,
   // CV corroborating) with per-term removal misses. Time-split/CV figures
@@ -445,8 +447,8 @@ try {
   const time34 = FVR.formula.wfMiss.toFixed(2);
   const f34 = FVR.formula;
   const stepsOk34 = stepCount34 === 9 && !stepsText34.includes('core action') &&
-    stepsText34.includes('curated vault') && stepsText34.includes('Second tranche') &&
-    stepsText34.includes('share price') && stepsText34.includes('Re-verify at +24h') &&
+    stepsText34.includes('Mint a small amount') && stepsText34.includes('Repay half') &&
+    stepsText34.includes('Check ratio weekly') && stepsText34.includes('Re-verify at +24h') &&
     stepsText34.includes(money(10000) + ' capital') && stepsText34.includes('cash budget ' + money(eTop.cost)) &&
     stepsText34.includes(money(eTop.carry) + ' T-bill carry') &&
     stepsText34.includes('net ' + money2(eTop.net)) && stepsText34.includes(money2(eTop.nethr) + '/hr') &&
@@ -463,7 +465,7 @@ try {
 
   // 35 — benchmark comparison strip on the cover: WF value miss, WF
   // Brier and EV ranking printed against the benchmarks set before the
-  // grind, honestly (Brier benchmark NOT MET), figures recomputed here.
+  // grind, honestly (both benchmarks MET), figures recomputed here.
   await ev(`document.querySelector('[data-tab="model"]').click()`);
   const cmpText35 = await ev(`document.getElementById('model-body').textContent.replace(/\\s+/g, ' ')`);
   await ev(`document.querySelector('[data-tab="board"]').click()`);
@@ -471,7 +473,7 @@ try {
   const med35 = (evs35[98] + evs35[99]) / 2;
   const cmpOk = cmpText35.includes('Benchmarks set before the grind:') &&
     cmpText35.includes(FVR.formula.wfMiss.toFixed(2) + '\u00d7') && cmpText35.includes('MET') &&
-    cmpText35.includes(m614.wf.pooledBrier.toFixed(4)) && cmpText35.includes('NOT MET') &&
+    cmpText35.includes(m614.wf.pooledBrier.toFixed(4)) && !cmpText35.includes('NOT MET') &&
     cmpText35.includes('ranked by EV') && cmpText35.includes(money(FVR.meta.evPool));
   report(35, 'Benchmark line in model validation (WF miss + WF Brier vs benchmarks, EV pool printed)', cmpOk,
     `model view includes benchmark line; median recomputed ${money(med35)} from ranks 99/100`);

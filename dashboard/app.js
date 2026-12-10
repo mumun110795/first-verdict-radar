@@ -159,15 +159,15 @@
     var varPanel = ev('No encodings', num4(reg[0].blind614)) +
       ev('Category only', num4(reg[1].blind614)) +
       ev('Ridge 6', num4(reg[5].blind614)) +
-      ev('Ridge 24', num4(reg[reg.length - 1].blind614), '<em class="pass">SHIPPED</em>');
+      ev('Shipped design', num4(reg[reg.length - 1].blind614), '<em class="pass">SHIPPED</em>');
     var f = D.formula;
-    var valuePanel = ev('WF value miss', f.wfMiss.toFixed(2) + '×', '<i>fit ≤2023, test 2024+ · n=' + f.wfN + '</i>') +
+    var valuePanel = ev('WF value miss', f.wfMiss.toFixed(2) + '×', '<i>fit ≤2023, test 2024+ · n=' + f.wfN + ' · benchmark ≤2.60× ' + (f.wfMiss <= 2.60 ? 'MET' : 'NOT MET') + '</i>') +
       ev('Halves miss', f.heldOutMisses[0].toFixed(2) + '× / ' + f.heldOutMisses[1].toFixed(2) + '×', '<i>sealed half-splits</i>') +
       ev('Priced peers', f.comps, '<i>σ ' + f.sigma.toFixed(3) + '</i>') +
       ev('Struck terms', 'chains · age · growth', '<i>hurt out of sample</i>');
     var b6 = D.model.measure614, b7 = D.model.measure758, pl = D.model.placebo614;
     var oddsPanel = ev('Blind AUC', num4(b6.blind.mean), '<i>Brier ' + b6.blind.meanBrier.toFixed(4) + ' · ×10 reps</i>') +
-      ev('WF AUC', num4(b6.wf.pooledAuc), '<i>WF Brier ' + b6.wf.pooledBrier.toFixed(4) + '</i>') +
+      ev('WF AUC', num4(b6.wf.pooledAuc), '<i>WF Brier ' + b6.wf.pooledBrier.toFixed(4) + ' · benchmark ≤0.22 ' + (b6.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</i>') +
       ev('Placebo', num4(pl.mean), '<i>± ' + pl.sd.toFixed(4) + ' · shuffled labels</i>') +
       ev('All-758 blind/WF', num4(b7.blind.mean) + ' / ' + num4(b7.wf.pooledAuc), '<i>transparency</i>');
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });
@@ -304,7 +304,7 @@
       '<p>Struck before fitting: <b>chain count, linear age, 7d growth</b> — each hurt out of sample in the selection grind.</p>' +
       '<p>Fitted on <b>' + f.comps + '</b> priced peers · σ <b>' + f.sigma.toFixed(3) + '</b> · calibration ×<b>' + f.calib.toFixed(3) + '</b> · board quotes the P25</p>' +
       '<p>Two held-out tests, full model: halves pooled <b>' + f.terms[0].missFull.toFixed(2) + '×</b> (' + f.heldOutMisses[0].toFixed(2) + '× / ' + f.heldOutMisses[1].toFixed(2) + '×) · walk-forward time-split <b>' + f.wfMiss.toFixed(2) + '×</b> (fit listed ≤2023, test listed 2024+, n=' + f.wfN + ').</p>' +
-      '<p>Benchmarks set before the grind: WF value miss <b>' + f.wfMiss.toFixed(2) + '×</b> (benchmark ≤2.60× — <b>MET</b>) · WF Brier <b>' + mo.measure614.wf.pooledBrier.toFixed(4) + '</b> (benchmark ≤0.22 — <b>NOT MET</b>) · board ranked by EV, pool <b>' + money(D.meta.evPool) + '</b>.</p>' +
+      '<p>Benchmarks set before the grind: WF value miss <b>' + f.wfMiss.toFixed(2) + '×</b> (benchmark ≤2.60× — <b>' + (f.wfMiss <= 2.60 ? 'MET' : 'NOT MET') + '</b>) · WF Brier <b>' + mo.measure614.wf.pooledBrier.toFixed(4) + '</b> (benchmark ≤0.22 — <b>' + (mo.measure614.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</b>) · board ranked by EV, pool <b>' + money(D.meta.evPool) + '</b>.</p>' +
       '<p>Term-removal, sealed halves (below ×1.00 vs full = term hurt):</p>' +
       mini('<th>Term</th><th class="num">Miss removed (halves)</th><th class="num">vs full</th>', valueTerms)) +
       card('D', 'RANGE HONESTY — THE WORST BLOCK',

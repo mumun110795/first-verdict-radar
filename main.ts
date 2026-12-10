@@ -176,7 +176,7 @@ function dataScript(radar: Radar): string {
 
   const payload = {
     meta: {
-      title: 'First Verdict Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41x, blind AUC 0.849',
+      title: 'First Verdict Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41x, WF Brier 0.219, blind AUC 0.845',
       asOf: radar.asOf,
       source: radar.source,
       total: classified.bySlug.size,

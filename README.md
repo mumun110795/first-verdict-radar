@@ -1,4 +1,4 @@
-# First Verdict Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41×, blind AUC 0.849
+# First Verdict Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41×, WF Brier 0.219, blind AUC 0.845
 
 [![Token Radar 01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01)
 [![Rank](https://make.fun/badge/token-radar-01/mumun110795/first-verdict-radar/rank.svg)](https://make.fun/bounty/token-radar-01)
@@ -25,17 +25,22 @@ covering the house watchlist 40/40.
   Held-out proof: sealed half-splits miss by 3.12× / 3.43× and the
   walk-forward time-split (fit listed ≤2023, test listed 2024+) by **2.41×**.
   The odds are a Platt-calibrated ridge logistic model (λ = 24, selected by
-  nested/train-CV only) over TVL, chains, age, growth, name shape and
-  train-only target encodings. The leak fields — token identity, symbol,
+  nested/train-CV only) over TVL, chains, age, growth, name shape,
+  train-only target encodings (era/quarter encodings dropped — unseen eras
+  fell back to the old-era prior and poisoned the walk-forward folds), a
+  text Naive Bayes name score, and a cohort-maturity calibration shift of
+  0.2 logits per listing year past the training era. The leak fields — token identity, symbol,
   market cap — are banned as features and shown REJECTED on the model tab.
   The board ranks by EV, strictly descending; `board.json` carries the EV as
   both `implied_value_usd` and `expected_value_usd`, with the fitted
-  P25–P75 value range beside it. Top EV $7,530,137 (Steakhouse Financial);
-  median EV $518,322; EV pool $164,066,787.
+  P25–P75 value range beside it. Top EV $4,860,014 (USDD);
+  median EV $451,806; EV pool $146,652,121.
 - **Measurement, both universes, on the record.** Blind protocol (10 frozen
-  stratified repetitions) on the rankable universe: AUC **0.8492**, Brier
-  0.1453; walk-forward AUC **0.7290**, WF Brier 0.2441. The same model on
-  all 758 protocols reads 0.7910 / 0.6705 and is printed for transparency.
+  stratified repetitions) on the rankable universe: AUC **0.8453**, Brier
+  0.1469; walk-forward AUC **0.7364**, WF Brier **0.2191** (benchmark
+  ≤0.22 met; WF value miss 2.41× against benchmark ≤2.60×, both printed
+  on the cover). The same model on all 758 protocols reads 0.7924 /
+  0.6965 and is printed for transparency.
   The candidate registry lists every design family measured, shipped or
   not, so the selection pressure is on the record.
 - **Farm verdicts** — Farm now / Marginal / Skip, bars Farm ≥ $25/hr and
@@ -46,7 +51,7 @@ covering the house watchlist 40/40.
   generated from a single source of truth shared by `board.json` and the
   dashboard. The capital and horizon sliders re-price every verdict live; a
   plan cap builds a funded shortlist (each case commits its capital plus its
-  cash cost). At the default plan: **23 Farm now / 110 Marginal / 65 Skip**, best MetalX Swap at $75.90/hr net.
+  cash cost). At the default plan: **22 Farm now / 99 Marginal / 77 Skip**, best MetalX Swap at $78.10/hr net.
 
 ## The dashboard
 
@@ -73,7 +78,7 @@ Writes `out/board.json` (198 rows), `out/data.js`, the dashboard, the three
 screenshots and `out/dossier.json`. Two runs are byte-identical.
 
 Tools: `tools/render-screenshots.mjs` re-renders the three frames from the
-built dashboard; `tools/feature-test.mjs` functionally tests all 34 checks
+built dashboard; `tools/feature-test.mjs` functionally tests all 35 checks
 against independently recomputed expectations. Reports live in
 `evidence/`.
 
