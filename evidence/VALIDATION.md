@@ -1,48 +1,62 @@
 # Validation summary — First Verdict Radar
 
-- **Gate (rank614):** blind (A) 0.8456 ± 0.0149 ≥ 0.83 **PASS**; walk-forward
-  pooled 0.7267 ≥ 0.70 **PASS**. Full numbers: `measurement-report.md`.
-- **Transparency (all758):** blind 0.7802 ± 0.0167; walk-forward 0.6603.
-- **Features:** 25/25 checks functionally tested in a headless browser
+- **Gate (rank614):** blind (A) 0.8486 ± 0.0136 ≥ 0.83 **PASS**; walk-forward
+  pooled 0.7272 ≥ 0.70 **PASS**. Full numbers: `measurement-report.md`.
+- **Transparency (all758):** blind 0.7806 ± 0.0146; walk-forward 0.6663.
+- **Features:** 26/26 checks functionally tested in a headless browser
   against independent recomputation — the 16 mandatory gate features plus 6
   Evidence-Court parity extensions (horizon slider, TVL/net-per-hour sorts,
   single tabs view switcher with no header buttons, ledger filter + search,
   comps tab, §1–§9 order) plus 3 round-4 exhibits (§1 term-by-term value
-  waterfall, §7 plan derivation, cover placebo) — `feature-test-results.md`.
+  waterfall, §7 plan derivation, cover placebo) plus 1 gate v1.6.1 check
+  (farm-bar sensitivity on the cover) — `feature-test-results.md`.
   The duplicated gold header pills were removed on the CEO's order: the
   header's right side is the plain-text snapshot block, and the tabs row
   below the panels is the only view switcher, exactly as on Yuko's
   Evidence Court.
-- **Round-4 exhibits (presentation only; every headline number frozen):**
-  each case file's §1 now decomposes its own implied value term by term
-  from the shipped fit (for #1 Anemoy Capital the eight terms sum to the
-  $40,751,885 P25 quote, × 37.63% odds = $15,335,726); §7 prints the
-  default plan's reward / cost / break-even with the arithmetic shown
-  ($1,128.96 expected reward, $31.40 cost, break-even at 1.05% odds); the
-  value model's term-removal table now reports the true per-term pooled
-  held-out misses against a like-for-like pooled full-model reference of
-  4.179× (7d growth ×0.85 — removing it helps out of sample, printed
-  openly); and the cover's Token Odds panel prints the label-shuffle
-  placebo: AUC 0.4957 ± 0.0554 over the 10 locked repetitions, at chance,
-  against 0.8456 on the true labels.
+- **Gate v1.6 exhibits (model revision; every headline number frozen):**
+  the odds model is ridge 24, chosen by nested/train-CV only (inner WF
+  0.6819 vs 0.6744, train-CV guard 0.8670 vs 0.8641); the value model drops
+  the 7d-growth term with offset shrink 16 (CV miss 3.781× vs 3.947×,
+  half-split pooled 3.812×, time-split 3.007×); the board ranks by EV =
+  odds × P25 quote; the farm plan is re-based to $10,000 capital, 12 weeks,
+  + T-bill carry at 4.00%, with gate v1.6.1 bars Farm ≥ $25/hr, Marginal ≥
+  $0/hr. Each case file's §1 decomposes its own EV term by term from the
+  shipped fit (for #1 Steakhouse Financial the eight terms sum to the
+  $31,822,995 P25 quote, × 24.33% odds = $7,742,059 EV); §7 prints the
+  default plan's reward / cost / carry / break-even with the arithmetic
+  shown ($28.11 expected reward, $103.80 cost, $92.31 carry, break-even at
+  169.71% odds — above 100%, so no feasible odds break even); the value
+  model's term-removal table reports the true per-term pooled held-out
+  misses against a like-for-like pooled full-model reference of 3.812×
+  (log10 TVL ×1.13, chains ×0.99, age ×1.00, offset ×0.97; the 7d-growth
+  term was struck before fitting and has no row); and the cover's Token Odds
+  panel prints the label-shuffle placebo: AUC 0.5061 ± 0.0525 over the 10
+  locked repetitions, at chance, against 0.8486 on the true labels.
 - **Board:** 198 rows = the canonical eligible set exactly; watchlist 40/40;
-  strictly decreasing implied values; 0 nulls; 9 farm steps per row from one
+  strictly decreasing EVs; 0 nulls; 9 farm steps per row from one
   generator shared by `board.json` and the dashboard.
-- **Farm verdicts at default settings:** 86 Farm now / 80 Marginal / 32 Skip.
-- **Top of the board:** #1 Anemoy Capital $15,335,726 · #2 BitFi Basis
-  $8,528,818 · #3 Defi Saver Asset Management $8,504,942 · #4 b14g $8,149,375 ·
-  #5 Steakhouse Financial $7,715,969. Median implied value $432,873; EV pool
-  $189,143,113.
+- **Farm verdicts at default settings (gate v1.6.1 bars):** 14 Farm now /
+  120 Marginal / 64 Skip.
+- **Top of the board by EV:** #1 Steakhouse Financial $7,742,059 · #2 Veda
+  $6,204,223 · #3 Defi Saver Asset Management $5,179,472 · #4 Polymarket
+  International $4,789,761 · #5 USDD $4,585,221. Median EV $524,126; EV pool
+  $179,121,459.
 - **Determinism:** two full runs byte-identical `board.json` and
   `dossier.json` (sha256 in `measurement-report.md`).
-- **Screenshots:** 01-board.jpg 241,786 B · 02-case-detail.jpg 206,916 B ·
-  03-farm-now-filter.jpg 179,196 B — all 1440×900, ≤ 512 KiB, rendered from the
-  real dashboard with 0 console errors. Frame 1 shows 20 rows per page with
-  the filter toolbar above the table and closes on a clean row boundary;
+- **Screenshots:** 01-board.jpg 245,273 B · 02-case-detail.jpg 202,001 B ·
+  03-model-validation.jpg 184,004 B — all 1440×900, ≤ 512 KiB, rendered from
+  the real dashboard with 0 console errors. Frame 1 shows 20 rows per page
+  with the filter toolbar above the table and closes on a clean row boundary;
   frame 2 shows the §1 waterfall, the §7 derivation and all nine farm steps;
   frame 3 closes on its card boundary with the corrected per-term table.
-- **Sizes:** board.json 306,411 B (sha256 eed389e4…, unchanged); dossier.json 1,223,586 B (sha256 80d5bf15…;
-  cap 1,572,864 B); dashboard source 63,248 B (dossier text cap 65,536 B).
-- **Tail honesty:** the weakest cases carry tiny fitted quotes (four rows
-  under $1,000 implied, the last at $1) — that is the peer fit's honest output
-  for the smallest, worst-offset protocols, printed as-is rather than floored.
+  Frame 3 was renamed from 03-farm-now-filter.jpg to
+  03-model-validation.jpg (verdict fix: the file is the Model & validation
+  view); the historical H9 ballot keys still name the old file and were left
+  untouched.
+- **Sizes:** board.json 341,214 B (sha256 11b06fa7…); dossier.json 1,186,712 B
+  (sha256 85508d7a…; cap 1,572,864 B); dashboard source 64,282 B (dossier
+  text 64,551 B of the 65,536 B cap, no file cut).
+- **Tail honesty:** the weakest case carries a $3,852 EV (Shift DeFi) — that
+  is the peer fit's honest output for the smallest, worst-offset protocols,
+  printed as-is rather than floored. No row sits under $1,000 EV.
