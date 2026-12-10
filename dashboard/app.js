@@ -1,4 +1,4 @@
-/* First Verdict Radar — over window.FVR. */
+/* First Verdict Radar. */
 (function () {
   'use strict';
   var D = window.FVR;
@@ -16,11 +16,10 @@
   function num4(x) { return x == null ? 'n/a' : x.toFixed(4); }
   function tierOf(tvl) { return tvl >= 1e9 ? 'T1' : tvl >= 1e8 ? 'T2' : tvl >= 1e7 ? 'T3' : 'T4'; }
 
-  /* state */
   var S = { chip: 'All', tier: 'all', cap: null, capital: 10000, weeks: 12, q: '', category: 'all', chain: 'all', sort: 'rank', page: 1 };
   var L = { q: '', cls: 'all', page: 1 };
 
-  /* Live economics at the sliders; mirrors lib/model.ts. */
+  /* Live economics; mirrors lib/model.ts. */
   function econ(row) {
     var hours = row.farm.setupHours + row.farm.weeklyHours * S.weeks;
     var cost = row.farm.fixedCost + row.farm.weeklyCost * S.weeks;
@@ -65,7 +64,6 @@
     return rows;
   }
 
-  /* static cover */
   function renderCover() {
     var m = D.meta;
     $('snapshot-block').innerHTML =
@@ -109,12 +107,11 @@
       var col = cls === 'live' ? '#17202b' : cls === 'ranked' ? '#b98f35' : '#eee0c0';
       return '<span><span class="sw" style="background:' + col + '"></span>' + s.label + ' <b>' + s.n + '</b></span>';
     }).join('');
-    var asideTxt = a.asideGroups.slice(0, 3).map(function (g) { return g.reason + ' ' + g.n + ' (e.g. ' + g.examples.join(', ') + ')'; }).join('; ');
+    var asideTxt = a.asideGroups.slice(0, 3).map(function (g) { return g.reason + ' ' + g.n; }).join('; ');
     $('accounting').innerHTML = '<div class="segbar">' + seg + '</div><div class="legend">' + legend +
       '<span class="fine">' + a.neverRanked + ' never reached the board · ' + a.rankedNotWatchlist + ' ranked protocols are not on the house watchlist · set aside: ' + esc(asideTxt) + '</span></div>';
   }
 
-  /* board */
   function renderChips() {
     var counts = { All: D.rows.length, 'Farm now': 0, 'Marginal': 0, 'Skip': 0 };
     allEcon().forEach(function (r) { counts[r._e.verdict]++; });
@@ -123,13 +120,12 @@
     }).join('');
   }
 
-  // Full sensitivity (Model tab); compact form below.
+  // Sensitivity.
   function sensitivityLine() {
     var fs = D.model.farmSensitivity;
     return sensitivityShort().replace('M' + fs[1].yuaReported + ' vs', 'Marginal ' + fs[1].yuaReported + ' (Yua reported Marginal only) vs').replace('Sensitivity (Yua 9681 vs recomputed): ', 'Sensitivity — Yua seq 9681 vs recomputed from the frozen snapshot: ') + ' Yua\'s rows do not reproduce from the deposited model; the board ships the recomputed counts.';
   }
 
-  // Compact sensitivity: same figures, no prose.
   function sensitivityShort() {
     var fs = D.model.farmSensitivity;
     return 'Sensitivity (Yua 9681 vs recomputed): $5k ' + fs[0].yuaReported + ' vs ' + fs[0].farm + '/' + fs[0].marginal + '/' + fs[0].skip + ' · $30/$8 M' + fs[1].yuaReported + ' vs ' + fs[1].marginal + ' · $25/$0 ' + fs[2].yuaReported + ' vs ' + fs[2].farm + '/' + fs[2].marginal + '/' + fs[2].skip + '.';
@@ -149,8 +145,7 @@
     var top5 = D.rows.slice(0, 5).reduce(function (s, r) { return s + r.implied_value_usd; }, 0);
     var inTop20 = D.rows.slice(0, 20).filter(function (r) { return r.watchlist; }).length;
     var boardPanel = '<p>Top 5 cases hold <b>' + (top5 / D.meta.evPool * 100).toFixed(1) + '%</b> of the EV pool</p>' +
-      '<p>Median EV <b>' + money(D.meta.medianImplied) + '</b> · <b>' + inTop20 + '</b> of the top 20 on the watchlist</p>' +
-      '<p>First case: <b>' + esc(D.meta.topName) + '</b> at <b>' + money(D.meta.topImplied) + '</b></p>';
+      '<p>Median EV <b>' + money(D.meta.medianImplied) + '</b> · <b>' + inTop20 + '</b> of the top 20 on the watchlist</p>';
     var f = D.formula;
     var valuePanel = '<p>Fit on <b>' + f.comps + '</b> priced peers · residual σ <b>' + f.sigma.toFixed(3) + '</b> log10</p>' +
       '<p>Held-out median miss <b>' + f.heldOutMisses[0].toFixed(2) + '×</b> / <b>' + f.heldOutMisses[1].toFixed(2) + '×</b> on two sealed tests</p>' +
@@ -159,8 +154,7 @@
     var oddsPanel = '<p>Blind (A) rank614: <b>' + num4(b6.blind.mean) + '</b> ± ' + b6.blind.sd.toFixed(4) + ' — <span class="pass">PASS ≥ 0.83</span></p>' +
       '<p>Walk-forward rank614: <b>' + num4(b6.wf.pooledAuc) + '</b> — <span class="pass">PASS ≥ 0.70</span></p>' +
       '<p>Same model on all758: blind ' + num4(b7.blind.mean) + ' · WF ' + num4(b7.wf.pooledAuc) + '</p>' +
-      '<p>Placebo — train labels shuffled, model refit: AUC <b>' + num4(pl.mean) + '</b> ± ' + pl.sd.toFixed(4) + ' over 10 reps; chance is 0.50, the real labels score ' + num4(b6.blind.mean) + '.</p>' +
-      '<p>Full per-term tables: <b>frame 3</b>.</p>';
+      '<p>Placebo — train labels shuffled, model refit: AUC <b>' + num4(pl.mean) + '</b> ± ' + pl.sd.toFixed(4) + ' over 10 reps; chance is 0.50, the real labels score ' + num4(b6.blind.mean) + '.</p>';
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });
     var medWidth = widths[Math.floor(widths.length / 2)];
     var topRow = D.rows[0];
@@ -221,7 +215,6 @@
     $('match-note').textContent = rows.length + ' of ' + D.rows.length + ' cases match the current filters. Click any row to open its case file.';
   }
 
-  /* ledger / comps / model */
   function filteredLedger() {
     return D.ledger.filter(function (r) {
       if (L.cls !== 'all' && r.cls !== L.cls) return false;
@@ -293,7 +286,7 @@
       measureCard('B · MEASUREMENT — ALL758, TRANSPARENCY', mo.measure758, false) +
       '<div class="card"><h3><span class="p-no">C</span>VALUE MODEL — FITTED PEER VALUE</h3>' +
       '<p>log10 launch value = ' + f.beta.map(function (b, i) { return b.toFixed(3) + '·x' + i; }).join(' + ') + ' + category offset (shrunk n/(n+' + f.shrinkK + '), capped ±0.75)</p>' +
-      (f.droppedTerms.length ? '<p>Struck before fitting: <b>' + f.droppedTerms.join(', ') + '</b> — the gate v1.6 grind\'s refits without it missed less out of sample (registry in the measurement report). It has no removal row below: the shipped fit never carries it.</p>' : '') +
+      (f.droppedTerms.length ? '<p>Struck before fitting: <b>' + f.droppedTerms.join(', ') + '</b> — the gate v1.6 grind\'s refits without it missed less out of sample, so the shipped fit never carries it and it has no removal row below.</p>' : '') +
       '<p>Fitted on <b>' + f.comps + '</b> priced peers · σ <b>' + f.sigma.toFixed(3) + '</b> · calibration ×<b>' + f.calib.toFixed(3) + '</b> · quotes at P25</p>' +
       '<p>Two held-out tests (sealed halves): median miss <b>' + f.heldOutMisses[0].toFixed(2) + '×</b> / <b>' + f.heldOutMisses[1].toFixed(2) + '×</b></p>' +
       '<p>Term-removal test on the pooled held-out pool: the full model\'s median miss is <b>' + f.terms[0].missFull.toFixed(2) + '×</b>; each row refits with one term struck, and the last column divides by the full model — below ×1.00 means the struck term was hurting out of sample.</p>' +
@@ -315,7 +308,6 @@
       '</div></div>';
   }
 
-  /* detail */
   function openDetail(slug) {
     var row = null;
     D.rows.forEach(function (r) { if (r.slug === slug) row = r; });
@@ -323,7 +315,6 @@
     var e = econ(row);
     var vcls = e.verdict === 'Farm now' ? 'farm' : e.verdict === 'Marginal' ? 'marginal' : 'skip';
     var status = row.watchlist ? '<span class="status-pill">★ WATCHLIST</span>' : '<span class="status-plain">RANKED</span>';
-    // §6: same-category peer first, then nearest by TVL.
     var dist = function (c) { return Math.abs(Math.log10(Math.max(1, c.tvl_usd)) - Math.log10(Math.max(1, row.tvl_usd))); };
     var sameCat = D.comps.filter(function (c) { return (c.category || 'Uncategorized') === (row.category || 'Uncategorized'); }).sort(function (a, b) { return dist(a) - dist(b); });
     var exhibits = sameCat.concat(D.comps.filter(function (c) { return sameCat.indexOf(c) < 0; }).sort(function (a, b) { return dist(a) - dist(b); })).slice(0, 4);
@@ -333,7 +324,6 @@
     }).join('');
     var steps = row.farm_steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     var why = row.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('');
-    // §1 waterfall: totals sum the displayed (3-dp) terms.
     var wf = row.waterfall;
     var fmtLog = function (x) { return (x < 0 ? '−' : '+') + Math.abs(x).toFixed(3); };
     var fmtFactor = function (x) { var f = Math.pow(10, x); return '×' + (f >= 100 ? Math.round(f).toLocaleString('en-US') : f >= 1 ? f.toFixed(2) : f.toFixed(3)); };
@@ -352,7 +342,7 @@
       wf.terms.slice(6).map(wfRow).join('') +
       '<tr class="wf-sub"><td colspan="3">Quoted value (P25) · × odds ' + pct(row.odds) + ' → EV ' + money(row.implied_value_usd) + '</td><td class="num">' + totLog.toFixed(3) + '</td><td class="num">' + money(row.fitted_p25) + '</td></tr>' +
       '</tbody></table>';
-    // §7 derivation: reward / cost / carry / break-even.
+    // §7 derivation.
     var pl = row.plan;
     var share = row.tvl_usd > 0 ? S.capital / row.tvl_usd : 0;
     var rewardBase = share * row.fitted_p25;
@@ -366,6 +356,13 @@
       '<p><b>Cost, derived:</b> ' + money2(row.farm.fixedCost) + ' setup (' + costBits + ') + ' + money2(row.farm.weeklyCost) + '/wk (' + weeklyBits + ') × ' + S.weeks + ' wk = <b>' + money2(e.cost) + '</b>, over ' + e.hours.toFixed(1) + ' hours.</p>' +
       '<p><b>Carry, derived:</b> ' + money(S.capital) + ' × 4.00% × ' + S.weeks + '/52 = <b>' + money2(e.carry) + '</b> — the T-bill yield the same capital would earn risk-free; the plan must beat it.</p>' +
       '<p><b>Break-even:</b> ' + (beOdds * 100).toFixed(2) + '% odds (' + money2(e.cost + e.carry) + ' of cost and carry ÷ the ' + money2(rewardBase) + ' reward base) cover cost and carry' + (beOdds > 1 ? ' — above 100%, so no feasible launch odds break even on this case' : '') + ' — the fitted odds are ' + pct(row.odds) + ', the reward ' + (e.cost + e.carry > 0 ? (e.gross / (e.cost + e.carry)).toFixed(1) : '0') + '× cost and carry.</p></div>';
+    // §7 bars + decision rule.
+    var fbMax = Math.max(e.gross, e.cost, e.carry);
+    var fbRow = function (label, val, cls) {
+      return '<div class="fbar"><span class="fb-label">' + label + '</span><span class="fb-track"><span class="fb-fill ' + cls + '" style="width:' + Math.max(2, Math.round(val / fbMax * 100)) + '%"></span></span><span class="fb-val">' + money2(val) + '</span></div>';
+    };
+    var barsBlock = '<div class="fbars">' + fbRow('Expected reward', e.gross, 'reward') + fbRow('Cash cost', e.cost, 'cost') + fbRow('T-bill carry', e.carry, 'carry') + '</div>' +
+      '<p><b>Decision rule:</b> Farm now ≥ $' + FARM_NOW_MIN + '/hr net · Marginal ≥ $' + MARGINAL_MIN + '/hr · below → Skip. This case nets <b>' + money2(e.nethr) + '/hr → ' + e.verdict + '</b>; break-even odds ' + (beOdds * 100).toFixed(2) + '%' + (beOdds > 1 ? ' — above 100%, so no feasible launch odds break even.' : ' vs fitted odds ' + pct(row.odds) + '.') + '</p>';
     $('detail-body').innerHTML =
       '<div class="case-head"><h2>' + esc(row.name) + '</h2><span class="status-pill">CASE #' + row.rank + '</span>' + status +
       '<span class="vchip ' + vcls + '">' + e.verdict + '</span><span class="pslug">' + esc(row.slug) + ' · ' + esc(row.category || 'Uncategorized') + ' · ' + esc(row.chains.join(', ') || 'no chain listed') + '</span></div>' +
@@ -388,13 +385,9 @@
       '<p>The same-category priced peer leads; the rest are the nearest priced peers by TVL, each with the value model\'s fitted value and its miss on that peer. The full peer set and the fit are on the Model &amp; validation tab.</p></div>' +
       '<div class="card"><h3><span class="p-no">§7</span>FARM ECONOMICS AT THE DEFAULT PLAN</h3><dl class="kv">' +
       '<dt>Capital committed</dt><dd>' + money(S.capital) + '</dd>' +
-      '<dt>Cash cost</dt><dd>' + money2(e.cost) + '</dd>' +
-      '<dt>T-bill carry</dt><dd>' + money2(e.carry) + '</dd>' +
-      '<dt>Expected reward</dt><dd>' + money2(e.gross) + '</dd>' +
       '<dt>Net</dt><dd>' + money2(e.net) + '</dd>' +
-      '<dt>Net per hour</dt><dd>' + money2(e.nethr) + '</dd></dl>' + derivBlock +
-      '<p>Priced at the P25 quote. The range behind this verdict — ranks <b>#' + row.rank_lo + '–#' + row.rank_hi + '</b>, values <b>' + money(row.value_lo) + ' – ' + money(row.value_hi) + '</b> — is printed in §1 and §8: at the wide end, the verdict is an estimate, not a promise.</p>' +
-      '<p>Move the capital and horizon sliders on the board and this case re-prices live.</p></div>' +
+      '<dt>Net per hour</dt><dd>' + money2(e.nethr) + '</dd></dl>' + barsBlock + derivBlock +
+      '<p>Priced at the P25 quote; the range behind this verdict is printed in §1 and §8.</p></div>' +
       '<div class="card"><h3><span class="p-no">§8</span>RANGE HONESTY FOR THIS CASE</h3>' +
       '<p>Across 48 bootstrap resamples of the peer set this case ranked between <b>#' + row.rank_lo + '</b> and <b>#' + row.rank_hi + '</b>, with P25 quotes between <b>' + money(row.value_lo) + '</b> and <b>' + money(row.value_hi) + '</b>. The width of that range is part of the verdict, not a footnote.</p></div>' +
       '<div class="card"><h3><span class="p-no">§9</span>COURT ORDER — THE NINE-STEP FARM PLAN</h3><ol class="steps">' + steps + '</ol></div>' +
@@ -408,7 +401,6 @@
     $('view-board').hidden = false;
   }
 
-  /* exports */
   function download(name, text, type) {
     var blob = new Blob([text], { type: type });
     var url = URL.createObjectURL(blob);
@@ -432,7 +424,6 @@
     }), null, 2) + '\n', 'application/json');
   }
 
-  /* wiring */
   function fillSelects() {
     var cats = {}, chains = {};
     D.rows.forEach(function (r) { cats[r.category || 'Uncategorized'] = true; r.chains.forEach(function (c) { chains[c] = true; }); });
@@ -454,7 +445,6 @@
   }
 
   function init() {
-    // Frame deep links (#shot=, #perpage=).
     var earlyHash = new URLSearchParams(location.hash.replace(/^#/, ''));
     var shotMode = earlyHash.get('shot');
     if (shotMode) document.body.classList.add('shot', 'shot-' + shotMode);
@@ -502,7 +492,6 @@
     bindPager($('l-pager-top'), function () { return L.page; }, setLedgerPage);
     bindPager($('l-pager-bottom'), function () { return L.page; }, setLedgerPage);
 
-    // Deep links: #case= #tab= #chip= #chain= #tier= #q=
     var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (hash.get('chip')) S.chip = hash.get('chip');
     if (hash.get('chain')) { S.chain = hash.get('chain'); $('f-chain').value = S.chain; }
