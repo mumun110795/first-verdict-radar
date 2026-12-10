@@ -291,8 +291,8 @@ try {
   // 26 — farm-bar sensitivity (gate v1.6.1) is on the cover and matches the payload
   const farmPanelText = await ev(`document.querySelectorAll('.panel')[0].textContent.replace(/\\s+/g, ' ')`);
   const fs = FVR.model.farmSensitivity;
-  const sensOk = farmPanelText.includes('Bars (gate v1.6.1): Farm now ≥ $25/hr, Marginal ≥ $0/hr') &&
-    farmPanelText.includes('Sensitivity (Yua 9681 vs recomputed)') && fs.length === 3 &&
+  const sensOk = farmPanelText.includes('Bars v1.6.1: Farm now ≥ $25/hr · Marginal ≥ $0/hr') &&
+    farmPanelText.includes('Sensitivity Yua vs ours') && fs.length === 3 &&
     farmPanelText.includes(`${fs[0].farm}/${fs[0].marginal}/${fs[0].skip}`) &&
     farmPanelText.includes(`M${fs[1].yuaReported} vs ${fs[1].marginal}`) &&
     farmPanelText.includes(`${fs[2].farm}/${fs[2].marginal}/${fs[2].skip}`) &&
@@ -354,6 +354,33 @@ try {
     rbMark === pc29(top.fitted_p25 / scale29 * 100);
   report(29, 'Case §8 bootstrap range bars (rank span + P25 quote span with filed-P25 tick)', rbOk, `bars="${rbRows.join(' | ')}"; geometry=${JSON.stringify(rbGeom)} (expected ${JSON.stringify(expGeom)} on the #1..#${n29} rank track); filed-P25 tick at ${rbMark}%`);
   await ev(`document.getElementById('d-back').click()`);
+
+  // 30 — case §7 campaign tangibility (round 8: operator hours, pool
+  // share, weekly cadence and exit condition, each derived arithmetically
+  // from the filed cost model — no new inputs).
+  await ev(`document.querySelector('#board-body tr').click()`);
+  const s7Text30 = await ev(`document.querySelectorAll('#detail-body .card')[6].textContent.replace(/\\s+/g, ' ')`);
+  const share30 = 10000 / top.tvl_usd * 100;
+  const shareStr30 = (share30 >= 0.01 ? share30.toFixed(3) : share30.toFixed(5)) + '%';
+  const campOk = s7Text30.includes('Operator time') && s7Text30.includes(`${eTop.hours.toFixed(1)} hrs`) &&
+    s7Text30.includes(`${top.farm.setupHours.toFixed(1)} setup + ${top.farm.weeklyHours.toFixed(2)}\u00d712 wk`) &&
+    s7Text30.includes('Pool share') && s7Text30.includes(shareStr30) &&
+    s7Text30.includes(`${money(10000)} \u00f7 ${money(top.tvl_usd)} TVL`) &&
+    s7Text30.includes('Weekly upkeep') && s7Text30.includes(`${top.farm.weeklyHours.toFixed(2)} hrs`) &&
+    s7Text30.includes('Cadence:') && s7Text30.includes('Wk 1 setup + first core action') &&
+    s7Text30.includes('Wks 2\u201311 repeat core action + log') && s7Text30.includes('Wk 12 close') &&
+    s7Text30.includes('Exit:') && s7Text30.includes('extend \u226414d only if net/hr > $0') &&
+    s7Text30.includes('Derived from the filed cost model');
+  report(30, 'Case \u00a77 campaign tangibility (operator hours + pool share + cadence + exit, derived)', campOk, `operator ${eTop.hours.toFixed(1)} hrs = ${top.farm.setupHours.toFixed(1)} setup + ${top.farm.weeklyHours.toFixed(2)}\u00d712; pool share ${shareStr30} = $10,000 \u00f7 ${money(top.tvl_usd)} TVL; cadence Wk 1 setup \u00b7 Wks 2\u201311 repeat + log \u00b7 Wk 12 close, extend \u226414d only if net/hr > $0`);
+  await ev(`document.getElementById('d-back').click()`);
+
+  // 31 — cover top-5 EV strip + formula prominence (round 8).
+  const top5Items = await ev(`[...document.querySelectorAll('#top5 .top5-item')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())`);
+  const fEv = await ev(`document.querySelector('.formula-row .f-ev')?.textContent || ''`);
+  const top5Ok = top5Items.length === 5 && FVR.rows.slice(0, 5).every((r, i) =>
+    top5Items[i].includes(`#${r.rank}`) && top5Items[i].includes(r.name) && top5Items[i].includes(money(r.implied_value_usd))) &&
+    fEv.includes('EV = odds \u00d7 P25 quote');
+  report(31, 'Cover top-5 EV strip + formula headline', top5Ok, `strip="${top5Items.join(' | ')}"; formula headline="${fEv}"`);
 
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);

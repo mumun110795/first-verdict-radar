@@ -321,3 +321,21 @@ dossier.json is 1,258,707 B (sha256
 d051ab07905eaf135bfa70c4b65b8e14e4d069cc5b9fa81236ef97dca1d0b666),
 byte-identical across two runs; its text is 65,314 B of the 65,536 B
 cap, no file cut. Details: `VALIDATION.md`, round-6 note.
+
+## Round-8 addendum (frame fixes; presentation only)
+
+After the round-7 H9 duel (Set 1 PASS 7/10 + 7/10 vs Yuko; Set 2 FAIL
+6/10 + 7/10 vs First Bell — farm-plan tangibility, cover first impression
+and readability the deciding losses), a presentation-only round answered
+those three axes without touching the model, the data payload or any
+number. §7 gained a campaign strip derived arithmetically from the filed
+cost model (operator time 44.9 hrs = 15.5 setup + 2.45×12 wk; pool share
+0.00036% = $10,000 ÷ $2,753,981,495 TVL; weekly upkeep 2.45 hrs + $2.90
+fees; cadence Wk 1 setup · Wks 2–11 repeat + log · Wk 12 close, extend
+≤14d only if net/hr > $0), the cover gained a top-5 EV strip and a gold
+"EV = odds × P25 quote" formula headline, and the dense-exhibit type
+floors rose to 11.5px. `board.json` is unchanged (sha256 11b06fa7…
+above). The rebuilt dossier.json is 1,252,437 B (sha256
+61365cad14273197b1fe64449b0a92da628afeb0932ebbab3e5aff48f39428c5),
+byte-identical across two runs; its text is 65,488 B of the 65,536 B cap
+(headroom 48 B), no file cut. Details: `VALIDATION.md`, round-8 note.

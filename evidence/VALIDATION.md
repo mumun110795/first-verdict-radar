@@ -3,7 +3,7 @@
 - **Gate (rank614):** blind (A) 0.8486 ± 0.0136 ≥ 0.83 **PASS**; walk-forward
   pooled 0.7272 ≥ 0.70 **PASS**. Full numbers: `measurement-report.md`.
 - **Transparency (all758):** blind 0.7806 ± 0.0146; walk-forward 0.6663.
-- **Features:** 29/29 checks functionally tested in a headless browser
+- **Features:** 31/31 checks functionally tested in a headless browser
   against independent recomputation — the 16 mandatory gate features plus 6
   Evidence-Court parity extensions (horizon slider, TVL/net-per-hour sorts,
   single tabs view switcher with no header buttons, ledger filter + search,
@@ -11,7 +11,8 @@
   waterfall, §7 plan derivation, cover placebo) plus 1 gate v1.6.1 check
   (farm-bar sensitivity on the cover) plus 1 round-5 exhibit (§6 priced
   peers with fitted value + miss) plus 1 round-6 exhibit (§7 reward-vs-cost
-  bars + decision rule) plus 1 round-7 exhibit (§8 bootstrap range bars)
+  bars + decision rule) plus 1 round-7 exhibit (§8 bootstrap range bars) plus 2 round-8
+  exhibits (§7 campaign tangibility, cover top-5 EV strip)
   — `feature-test-results.md`.
   The duplicated gold header pills were removed on the CEO's order: the
   header's right side is the plain-text snapshot block, and the tabs row
@@ -96,8 +97,8 @@
   900px: frame 1 ends on its pager (y=895), frame 2's §9 card ends at
   y=887, frame 3's grid ends at y=873. `board.json` is byte-identical
   to the revision's (sha256 11b06fa7…); every number above is unchanged.
-- **Screenshots:** 01-board.jpg 252,157 B · 02-case-detail.jpg 243,954 B ·
-  03-model-validation.jpg 183,548 B — all 1440×900, ≤ 512 KiB, rendered from
+- **Screenshots:** 01-board.jpg 256,770 B · 02-case-detail.jpg 241,350 B ·
+  03-model-validation.jpg 171,341 B — all 1440×900, ≤ 512 KiB, rendered from
   the real dashboard with 0 console errors. Frame 1 shows 20 rows per page
   with the filter toolbar above the table and closes on its pager;
   frame 2 shows the §1 waterfall with bars, the §7 derivation and all
@@ -107,9 +108,32 @@
   03-model-validation.jpg (verdict fix: the file is the Model & validation
   view); the historical H9 ballot keys still name the old file and were left
   untouched.
-- **Sizes:** board.json 341,214 B (sha256 11b06fa7…); dossier.json 1,258,707 B
-  (sha256 d051ab07…; cap 1,572,864 B); dashboard source 65,045 B (dossier
-  text 65,314 B of the 65,536 B cap, no file cut).
+- **Sizes:** board.json 341,214 B (sha256 11b06fa7…); dossier.json 1,252,437 B
+  (sha256 61365cad…; cap 1,572,864 B); dashboard source 65,219 B (dossier
+  text 65,488 B of the 65,536 B cap, headroom 48 B, no file cut).
 - **Tail honesty:** the weakest case carries a $3,852 EV (Shift DeFi) — that
   is the peer fit's honest output for the smallest, worst-offset protocols,
   printed as-is rather than floored. No row sits under $1,000 EV.
+
+- **Round-8 frame fixes (presentation only; model and numbers frozen):**
+  the round-7 H9 duel passed Set 1 (7/10 + 7/10 vs Yuko) and failed Set 2
+  by one axis on one judge (6/10 + 7/10 vs First Bell); overall preference
+  won 4-for-4, but farm-plan tangibility, cover first impression and
+  readability still lost. Round 8 answers exactly those. (1) §7 gains a
+  campaign strip derived only from the filed cost model: operator time
+  44.9 hrs (15.5 setup + 2.45×12 wk), pool share 0.00036% ($10,000 ÷
+  $2,753,981,495 TVL), weekly upkeep 2.45 hrs + $2.90 fees, and a cadence
+  line (Wk 1 setup + first core action · Wks 2–11 repeat core action + log
+  · Wk 12 close · Exit: extend ≤14d only if net/hr > $0), labelled
+  "Derived from the filed cost model"; the cover farm panel's best case
+  likewise prints MetalX Swap $61.28/hr · 14.4 hrs · pool share 0.139%.
+  The exact reward/cost/carry/break-even derivation and decision rule are
+  unchanged. (2) The cover gains a legible top-5 EV strip (rank, full name,
+  EV, odds, verdict chip) under the KPI band, and "EV = odds × P25 quote"
+  is set as a gold headline inside the formula row. (3) Dense-exhibit type
+  floors rise to 11.5px (waterfall, §9 steps, §7 derivation, sensitivity
+  fine print), funded by panel-copy trims and CSS consolidation, never by
+  proof. All three frames close inside 900px: frame 1 ends on its pager
+  with 20 rows, frame 2's §9 shows all nine steps, frame 3 closes on its
+  card boundary. `board.json` is byte-identical (sha256 11b06fa7…); every
+  number above is unchanged.

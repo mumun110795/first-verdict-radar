@@ -1,8 +1,8 @@
-# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits + 1 gate v1.6.1 check + 1 round-5 exhibit + 1 round-6 exhibit
+# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits + 1 gate v1.6.1 check + 1 round-5 exhibit + 1 round-6 exhibit + 1 round-7 exhibit + 2 round-8 exhibits
 
 Run: `node tools/feature-test.mjs` against the built dashboard in `out/`,
 headless Chromium, every expectation recomputed independently from
-`window.FVR`. Result: **28/28 PASS, 0 console errors.** Checks 17–22 are the
+`window.FVR`. Result: **31/31 PASS, 0 console errors.** Checks 17–22 are the
 round-3 Evidence-Court parity extensions: every control on Yuko's dashboard
 is exercised, not just present in markup. Checks 23–25 are the round-4
 exhibits: the §1 term-by-term waterfall, the §7 plan derivation and the
@@ -13,7 +13,13 @@ composition rule changed in round 5, so the check was added with it).
 Check 28 is the round-6 §7 farm exhibit: the reward / cost / carry kv rows
 became scaled bars on one shared scale plus the gate's decision rule, so
 the check verifies the bars' labels, figures and widths and the rule's
-verdict line against an independent recomputation.
+verdict line against an independent recomputation. Check 29 is the round-7
+§8 range bars. Checks 30–31 are the round-8 exhibits: §7 campaign
+tangibility (operator hours, pool share, cadence, exit — each recomputed
+from the filed cost model) and the cover top-5 EV strip with the formula
+headline. Check 26's expected wording was updated for the shortened cover
+labels ("Bars v1.6.1: …", "Sensitivity Yua vs ours"); the figures checked
+are unchanged.
 
 | # | Feature | Evidence |
 | --- | --- | --- |
@@ -46,6 +52,8 @@ verdict line against an independent recomputation.
 | 27 | Case §6 exhibits: ≥3 priced peers with fitted value + miss (round 5) | Exhibit shows 4 rows — Api3 (same category; fitted $4,851,022, miss 7.22×) · Babylon Protocol ($78,965,772, 1.62×) · Polygon Bridge ($95,600,631, 9.43×) · MEXC ($149,735,901, 1.16×) — each name, fitted value and miss recomputed independently from the priced-comp payload; the #1 case's category holds only one priced peer, so the old per-case list showed Api3 alone |
 | 28 | Case §7 reward-vs-cost bars + decision rule (round 6) | Three bars on one shared scale (max = cash cost $103.80): Expected reward $28.11 at 27% width · Cash cost $103.80 at 100% · T-bill carry $92.31 at 89% — labels, figures and widths all match the independent recomputation; the decision-rule line states the gate bars (Farm now ≥ $25/hr, Marginal ≥ $0/hr) and the case's own line: $−3.74/hr → Skip, break-even odds 169.71% |
 | 29 | Case §8 bootstrap range bars (round 7) | Rank span #1–#3 drawn at left 0% / width 1.5% on the #1..#198 track; P25 quote span $23.1M–$39.7M at left 52% / width 37.3% with the filed-P25 tick at 71.5% — geometry recomputed independently from the payload's rank/value ranges |
+| 30 | Case §7 campaign tangibility (round 8) | Operator time 44.9 hrs = 15.5 setup + 2.45×12 wk; pool share 0.00036% = $10,000 ÷ $2,753,981,495 TVL; weekly upkeep 2.45 hrs + $2.90 fees; cadence Wk 1 setup + first core action · Wks 2–11 repeat core action + log · Wk 12 close; exit extend ≤14d only if net/hr > $0 — all recomputed independently from the filed cost model, no new inputs |
+| 31 | Cover top-5 EV strip + formula headline (round 8) | Strip shows #1 Steakhouse Financial $7,742,059 Skip · #2 Veda $6,204,223 Skip · #3 Defi Saver Asset Management $5,179,472 Marginal · #4 Polymarket International $4,789,761 Marginal · #5 USDD $4,585,221 Skip (full names, EV and verdict recomputed from the payload); formula row carries the gold headline "EV = odds × P25 quote" |
 
 Board arithmetic (verified outside the browser): 198 rows; EVs strictly
 decreasing; 0 nulls; every row carries exactly 9 farm steps of 20–600
