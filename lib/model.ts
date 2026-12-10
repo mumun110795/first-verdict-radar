@@ -581,6 +581,83 @@ export function predictValueLog(fit: ValueFit, p: Protocol): number {
   return row.reduce((s, v, c) => s + v * fit.beta[c]!, 0) + (fit.catOffset.get(categoryKey(p)) ?? 0);
 }
 
+export interface WaterfallTerm {
+  term: string;
+  /** The actual input this case fed the term, in words. */
+  input: string;
+  /** The term's contribution to log10 value, at full precision. */
+  log: number;
+}
+
+export interface ValueWaterfall {
+  terms: WaterfallTerm[];
+  /** Sum of the six model terms: log10 of the fitted (P50) value before calibration. */
+  logP50: number;
+  /** logP50 plus the P25 adjustment and the calibration: log10 of the quoted (P25) value. */
+  logP25: number;
+}
+
+/**
+ * One case's implied value, decomposed term by term from the shipped fit:
+ * every model term with the actual input this protocol fed it and the exact
+ * log10 contribution it made, then the P25 quote adjustment and the held-out
+ * calibration. The six model terms sum to predictValueLog for the case, and
+ * all eight sum to the log of the P25 quote the board ranks by — the same
+ * arithmetic buildRadar scores with, re-derived for display.
+ */
+export function valueWaterfall(fit: ValueFit, p: Protocol, calib: number, sigma: number): ValueWaterfall {
+  const age = ageYears(p, fit.asOfMs);
+  const growth = growthFrac(p);
+  const ageUsed = age ?? fit.medianAge;
+  const growthUsed = growth ?? fit.medianGrowth;
+  const terms: WaterfallTerm[] = [
+    { term: 'Peer baseline', input: 'intercept of the priced-peer fit', log: fit.beta[0]! },
+    {
+      term: 'TVL',
+      input: `TVL ${money(p.tvl_usd)}`,
+      log: fit.beta[1]! * Math.log10(Math.max(1, p.tvl_usd)),
+    },
+    {
+      term: 'Chains',
+      input: p.chains.length > 0 ? `live on ${p.chains.length} chain${p.chains.length === 1 ? '' : 's'}` : 'no chain listed',
+      log: fit.beta[2]! * Math.log10(1 + p.chains.length),
+    },
+    {
+      term: 'Age',
+      input:
+        age !== null
+          ? `${age.toFixed(1)} years since listing`
+          : `unrecorded — the peer median ${fit.medianAge.toFixed(1)} years stands in`,
+      log: fit.beta[3]! * ageUsed,
+    },
+    {
+      term: '7d growth',
+      input:
+        growth !== null
+          ? `${growth >= 0 ? '+' : '−'}${Math.abs(growth * 100).toFixed(1)}% TVL in 7 days`
+          : `unrecorded — the peer median ${growthUsed >= 0 ? '+' : '−'}${Math.abs(growthUsed * 100).toFixed(1)}% stands in`,
+      log: fit.beta[4]! * growthUsed,
+    },
+    {
+      term: 'Category offset',
+      input: `${categoryKey(p)} peers' shrunk offset`,
+      log: fit.catOffset.get(categoryKey(p)) ?? 0,
+    },
+    {
+      term: 'P25 quote',
+      input: `−0.6745σ of the fit (σ ${sigma.toFixed(3)})`,
+      log: -0.6745 * sigma,
+    },
+    {
+      term: 'Calibration',
+      input: 'held-out median actual ÷ predicted, capped at ×1',
+      log: Math.log10(calib),
+    },
+  ];
+  const logP50 = terms.slice(0, 6).reduce((s, t) => s + t.log, 0);
+  return { terms, logP50, logP25: logP50 + terms[6]!.log + terms[7]!.log };
+}
+
 export interface HeldOutTerm {
   term: string;
   missFull: number;
@@ -604,6 +681,7 @@ export function fitValueModel(comps: Protocol[], asOf: string): ValueModel {
   const halfOf = (p: Protocol): number => fnv1a(p.slug) % 2;
   const misses: number[] = [];
   const ratios: number[] = [];
+  const fullPool: number[] = [];
   for (let s = 0; s < 2; s++) {
     const train = comps.filter((p) => halfOf(p) !== s);
     const test = comps.filter((p) => halfOf(p) === s);
@@ -616,8 +694,15 @@ export function fitValueModel(comps: Protocol[], asOf: string): ValueModel {
       ratios.push(actual / pred);
     }
     misses.push(median(testMiss));
+    fullPool.push(...testMiss);
   }
   const calib = clamp(median(ratios), 0.5, 1);
+  // The full-model reference for the term table: the median miss of the full
+  // model over the SAME pooled held-out predictions the term-removed medians
+  // are taken over — one aggregation for both columns, so the two are
+  // comparable row by row. (An earlier build printed the average of the two
+  // per-split medians here; the pooled median is the like-for-like figure.)
+  const missFullPooled = median(fullPool);
   const terms: HeldOutTerm[] = [];
   for (let term = 1; term <= 5; term++) {
     const without: number[] = [];
@@ -633,7 +718,7 @@ export function fitValueModel(comps: Protocol[], asOf: string): ValueModel {
     }
     terms.push({
       term: VALUE_TERM_NAMES[term]!,
-      missFull: (misses[0]! + misses[1]!) / 2,
+      missFull: missFullPooled,
       missWithout: median(without),
     });
   }
@@ -781,6 +866,57 @@ export function measureUniverse(
   };
 }
 
+export interface PlaceboResult {
+  reps: { rep: number; seed: number; auc: number }[];
+  mean: number;
+  sd: number;
+}
+
+/**
+ * Label-shuffle placebo for the blind protocol, on the rank614 gate
+ * universe. For every locked repetition, the (symbol, gecko_id) pairs of the
+ * TRAINING rows are permuted among themselves with a seeded shuffle — the
+ * label count is preserved exactly, but the link between a protocol's
+ * features and its label is destroyed — then the full shipped pipeline
+ * (design, target encodings, ridge fit) is rebuilt on the shuffled labels
+ * and scored against the test rows' TRUE labels. A pipeline that only reads
+ * real signal scores ≈ 0.50 here; anything materially above chance would
+ * mean the measurement leaks. Deterministic: the shuffle for repetition r
+ * is mulberry32(seed_r + 7919).
+ */
+export function measurePlacebo614(
+  snapshot: Snapshot,
+  splits: SplitFile,
+  universe: Set<string>,
+  config: OddsConfig,
+): PlaceboResult {
+  const bySlug = new Map(snapshot.protocols.map((p) => [p.slug, p]));
+  const reps: { rep: number; seed: number; auc: number }[] = [];
+  for (const rep of splits.repetitions) {
+    const trainRaw = rep.train
+      .map((s) => bySlug.get(s)!)
+      .filter((p) => p !== undefined && universe.has(p.slug));
+    const test = rep.test
+      .map((s) => bySlug.get(s)!)
+      .filter((p) => p !== undefined && universe.has(p.slug));
+    const pairs = trainRaw.map((p) => ({ symbol: p.symbol, gecko_id: p.gecko_id }));
+    const rng = mulberry32(rep.seed + 7919);
+    for (let i = pairs.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = pairs[i]!;
+      pairs[i] = pairs[j]!;
+      pairs[j] = tmp;
+    }
+    const train = trainRaw.map((p, i) => ({ ...p, symbol: pairs[i]!.symbol, gecko_id: pairs[i]!.gecko_id }));
+    const design = buildOddsDesign(train, snapshot.as_of, config);
+    const beta = fitLogistic(design, train);
+    const probs = test.map((p) => sigmoid(oddsLogit(design, beta, p)));
+    reps.push({ rep: rep.rep, seed: rep.seed, auc: auc(probs, test.map(labelOf)) });
+  }
+  const aucs = reps.map((r) => r.auc);
+  return { reps, mean: mean(aucs), sd: sampleSd(aucs) };
+}
+
 /**
  * Disclosure registry: the design families this build measured on the same
  * locked splits, shipped and unshipped alike. The shipped configuration is
@@ -821,15 +957,53 @@ export interface FarmParams {
   weeklyCost: number;
 }
 
-export function farmParams(p: Protocol): FarmParams {
+/** The fee schedule behind farmParams, itemised so a case file can print
+ *  the derivation of its own cash cost, not just the total. */
+export interface FarmCostBreakdown {
+  extraChains: number;
+  fixedBase: number;
+  perChainFee: number;
+  bridgeFee: number;
+  weeklyBase: number;
+  weeklyPerChain: number;
+}
+
+export function farmCostBreakdown(p: Protocol): FarmCostBreakdown {
   const extraChains = Math.max(0, p.chains.length - 1);
   const bridgeLike = p.category === 'Bridge' || p.category === 'Canonical Bridge';
   return {
-    setupHours: 3 + 1.25 * extraChains + (bridgeLike ? 2 : 0),
-    weeklyHours: 0.8 + 0.15 * p.chains.length,
-    fixedCost: 9 + 6 * extraChains + (bridgeLike ? 10 : 0),
-    weeklyCost: 0.9 + 0.2 * extraChains,
+    extraChains,
+    fixedBase: 9,
+    perChainFee: 6,
+    bridgeFee: bridgeLike ? 10 : 0,
+    weeklyBase: 0.9,
+    weeklyPerChain: 0.2,
   };
+}
+
+export function farmParams(p: Protocol): FarmParams {
+  const b = farmCostBreakdown(p);
+  return {
+    setupHours: 3 + 1.25 * b.extraChains + (b.bridgeFee > 0 ? 2 : 0),
+    weeklyHours: 0.8 + 0.15 * p.chains.length,
+    fixedCost: b.fixedBase + b.perChainFee * b.extraChains + b.bridgeFee,
+    weeklyCost: b.weeklyBase + b.weeklyPerChain * b.extraChains,
+  };
+}
+
+/** The default plan's derivation for one case, at full precision: what the
+ *  reward is paid on, and the odds at which the plan breaks even. */
+export interface PlanDetail {
+  breakdown: FarmCostBreakdown;
+  /** Fitted P25 quote × the default farmer share, before the per-wallet cap. */
+  shareValue: number;
+  /** min(shareValue, allocation cap): the launch value the expected reward is paid on. */
+  cappedShare: number;
+  wasCapped: boolean;
+  /** Cash cost ÷ capped share: the launch odds at which expected reward covers cost. */
+  breakEvenOdds: number;
+  /** Expected reward ÷ cash cost at the default plan. */
+  coverMultiple: number;
 }
 
 export interface FarmEconomics {
@@ -960,6 +1134,8 @@ export interface BoardRow {
   rank_lo: number;
   rank_hi: number;
   farm: FarmEconomics & FarmParams;
+  waterfall: ValueWaterfall;
+  plan: PlanDetail;
   farm_steps: string[];
   why: string[];
   scenarios: { bear: number; base: number; bull: number };
@@ -977,6 +1153,7 @@ export interface Radar {
   rows: BoardRow[];
   measure614: UniverseMeasure;
   measure758: UniverseMeasure;
+  placebo614: PlaceboResult;
   registry: { name: string; blind758: number; blind614: number; shipped: boolean }[];
   worstBlock: { worstBlindRep: number; worstWfFold: number | null };
 }
@@ -999,6 +1176,7 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
 
   const measure614 = measureUniverse(snapshot, splits, universe614, SHIPPED_ODDS);
   const measure758 = measureUniverse(snapshot, splits, null, SHIPPED_ODDS);
+  const placebo614 = measurePlacebo614(snapshot, splits, universe614, SHIPPED_ODDS);
   const registry = measureRegistry(snapshot, splits, universe614);
 
   // Bootstrap rank ranges: resample the priced comps, refit the value model,
@@ -1081,6 +1259,8 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
       tvl_usd: c.tvl_usd,
       mcap_usd: c.mcap_usd ?? 0,
     }));
+    const shareValue = entry.p25 * FARM_DEFAULTS.dropShare;
+    const cappedShare = Math.min(shareValue, FARM_DEFAULTS.allocationCap);
     rows.push({
       rank: idx + 1,
       slug: p.slug,
@@ -1098,6 +1278,15 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
       rank_lo: Math.round(quantile(ranks, 0.1)),
       rank_hi: Math.round(quantile(ranks, 0.9)),
       farm: { ...econ, ...params },
+      waterfall: valueWaterfall(valueModel.fit, p, valueModel.calib, valueModel.sigma),
+      plan: {
+        breakdown: farmCostBreakdown(p),
+        shareValue,
+        cappedShare,
+        wasCapped: shareValue > FARM_DEFAULTS.allocationCap,
+        breakEvenOdds: cappedShare > 0 ? econ.cost / cappedShare : 0,
+        coverMultiple: econ.cost > 0 ? econ.gross / econ.cost : 0,
+      },
       farm_steps: farmSteps(p, entry.p25, entry.odds, econ, params, FARM_DEFAULTS.horizonWeeks),
       why,
       scenarios: {
@@ -1122,6 +1311,7 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
     rows,
     measure614,
     measure758,
+    placebo614,
     registry,
     worstBlock: { worstBlindRep, worstWfFold: foldAucs.length > 0 ? Math.min(...foldAucs) : null },
   };

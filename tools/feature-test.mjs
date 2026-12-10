@@ -251,6 +251,38 @@ try {
   await ev(`document.getElementById('d-back').click()`);
   report(22, 'Detail sections §1–§9 in visual order', inOrder, `section numbers in DOM order: ${nums.join(',')}; titles: ${secOrder.join(' | ')}`);
 
+  // ---- round 4: waterfall, plan derivation, cover placebo ----
+
+  // 23 — §1 term-by-term waterfall for the #1 case reconciles with the model
+  await ev(`document.querySelector('#board-body tr').click()`);
+  const top = FVR.rows[0];
+  const money = (x) => '$' + Math.round(x).toLocaleString('en-US');
+  const money2 = (x) => '$' + (Math.round(x * 100) / 100).toLocaleString('en-US');
+  const wfRows = await ev(`document.querySelectorAll('#detail-body table.wf tr').length`);
+  const wfSubs = await ev(`document.querySelectorAll('#detail-body table.wf tr.wf-sub').length`);
+  const s1Text = await ev(`document.querySelectorAll('#detail-body .card')[0].textContent.replace(/\\s+/g, ' ')`);
+  const wfSum = top.waterfall.terms.reduce((s, t) => s + t.log, 0);
+  const wfOk = Math.abs(wfSum - top.waterfall.logP25) < 0.002 && Math.abs(Math.pow(10, top.waterfall.logP25) / top.fitted_p25 - 1) < 0.01;
+  report(23, 'Case §1 term-by-term waterfall reconciles', wfRows === 10 && wfSubs === 2 && wfOk && s1Text.includes('TERM BY TERM') && s1Text.includes(money(top.fitted_p50)) && s1Text.includes(money(top.fitted_p25)) && s1Text.includes(money(top.implied_value_usd)), `rows=${wfRows} (8 terms + P50 subtotal + P25 total); sum of term logs=${wfSum.toFixed(4)} vs logP25=${top.waterfall.logP25}; 10^logP25 within 1% of fitted_p25=${wfOk}; §1 prints P50 ${money(top.fitted_p50)}, P25 ${money(top.fitted_p25)}, implied ${money(top.implied_value_usd)}`);
+
+  // 24 — §7 plan derivation shows reward / cost / break-even with arithmetic
+  const s7Text = await ev(`document.querySelectorAll('#detail-body .card')[6].textContent.replace(/\\s+/g, ' ')`);
+  const eTop = econ(top);
+  const cappedShare = Math.min(top.fitted_p25 * 0.001, CAP_USD);
+  const bePct = (eTop.cost / cappedShare * 100).toFixed(2) + '%';
+  const planOk24 = s7Text.includes('Reward, derived') && s7Text.includes('Cost, derived') && s7Text.includes('Break-even') &&
+    s7Text.includes(money2(eTop.gross)) && s7Text.includes(money2(eTop.cost)) && s7Text.includes(bePct) &&
+    Math.abs(top.plan.breakEvenOdds * 100 - parseFloat(bePct)) < 0.011 && Math.abs(top.plan.cappedShare - cappedShare) < 0.01;
+  report(24, 'Case §7 plan derivation (reward / cost / break-even)', planOk24, `§7 shows reward ${money2(eTop.gross)}, cost ${money2(eTop.cost)}, break-even odds ${bePct}; payload plan agrees (breakEvenOdds=${(top.plan.breakEvenOdds * 100).toFixed(2)}%, cappedShare=${money(top.plan.cappedShare)})`);
+  await ev(`document.getElementById('d-back').click()`);
+
+  // 25 — cover prints the label-shuffle placebo for the odds model
+  const panelText = await ev(`document.querySelectorAll('.panel')[3].textContent.replace(/\\s+/g, ' ')`);
+  const pl = FVR.model.placebo614;
+  const num4 = (x) => x.toFixed(4);
+  const plOk = panelText.includes('Placebo') && panelText.includes(num4(pl.mean)) && pl.mean > 0.35 && pl.mean < 0.65 && pl.mean < FVR.model.measure614.blind.mean - 0.2 && pl.reps.length === 10;
+  report(25, 'Cover placebo (labels shuffled, refit)', plOk, `panel 04 prints placebo AUC ${num4(pl.mean)} ± ${pl.sd.toFixed(4)} over ${pl.reps.length} reps; real-label blind=${num4(FVR.model.measure614.blind.mean)}; chance=0.50`);
+
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
   const failed = results.filter((r) => !r.pass);

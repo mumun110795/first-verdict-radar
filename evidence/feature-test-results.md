@@ -1,10 +1,12 @@
-# Feature test results — 16 mandatory features + 6 parity extensions
+# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits
 
 Run: `node tools/feature-test.mjs` against the built dashboard in `out/`,
 headless Chromium, every expectation recomputed independently from
-`window.FVR`. Result: **22/22 PASS, 0 console errors.** Checks 17–22 are the
+`window.FVR`. Result: **25/25 PASS, 0 console errors.** Checks 17–22 are the
 round-3 Evidence-Court parity extensions: every control on Yuko's dashboard
-is exercised, not just present in markup.
+is exercised, not just present in markup. Checks 23–25 are the round-4
+exhibits: the §1 term-by-term waterfall, the §7 plan derivation and the
+cover placebo.
 
 | # | Feature | Evidence |
 | --- | --- | --- |
@@ -30,6 +32,9 @@ is exercised, not just present in markup.
 | 20 | Ledger class filter + search (parity) | Ranked shows 198 of 758; live-token class shows 416 of 758; search narrows to the independently computed count |
 | 21 | Comps tab + KPI cards + formula strip (parity) | Comps tab renders all 128 priced peers; 6 KPI cards on the cover; formula strip printed |
 | 22 | Detail §1–§9 in visual order (parity) | Section numbers in DOM order: 1,2,3,4,5,6,7,8,9 |
+| 23 | Case §1 term-by-term waterfall (round 4) | 10 rows (8 terms + P50 subtotal + P25 total); the term logs sum to logP25 (7.6102 vs 7.6101 at 4 dp) and 10^logP25 lands within 1% of fitted_p25; §1 prints P50 $149,087,232, P25 $40,751,885, implied $15,335,726 for Anemoy Capital |
+| 24 | Case §7 plan derivation (round 4) | §7 shows reward $1,128.96, cost $31.40 and break-even odds 1.05% with the arithmetic; the payload plan agrees (breakEvenOdds 1.05%, capped share $3,000) |
+| 25 | Cover placebo — labels shuffled, refit (round 4) | Panel 04 prints placebo AUC 0.4957 ± 0.0554 over 10 reps (chance 0.50) against the real-label blind 0.8456 |
 
 Board arithmetic (verified outside the browser): 198 rows; implied values
 strictly decreasing; 0 nulls; every row carries exactly 9 farm steps of

@@ -51,8 +51,23 @@ train ≤ 2024-12-31 → test 2025-01-11..13; train ≤ 2025-01-13 → test ≥
 
 ### all758
 
-- Pooled AUC 0.6603, Brier 0.2631, n = 469
+- Pooled AUC 0.6603, Brier 0.2757, n = 469
 - WF1: 0.5680 (n = 150) · WF2: n/a (n = 1) · WF3: 0.6796 (n = 318)
+
+## Label-shuffle placebo (rank614)
+
+The blind protocol re-run with the training labels destroyed: for each of
+the 10 locked repetitions, the (symbol, gecko_id) pairs of the training rows
+were permuted among themselves (seeded mulberry32, seed = rep seed + 7919;
+the label count is preserved exactly), the full shipped pipeline — design,
+target encodings, ridge fit — was rebuilt on the shuffled labels, and the
+result scored against the test rows' true labels.
+
+- Per-repetition AUC: 0.457, 0.518, 0.474, 0.566, 0.527, 0.478, 0.535, 0.436,
+  0.566, 0.401
+- Mean AUC **0.4957** ± 0.0554 — at chance (0.50), against 0.8456 on the true
+  labels. The pipeline finds no signal in shuffled labels; the blind score
+  is not a leak artifact. The cover's Token Odds panel prints this result.
 
 ## Worst block
 
@@ -80,9 +95,26 @@ Residual σ = 0.8351 log10. Quotes sit at P25; calibration factor = clamp of the
 held-out median ratio to [0.5, 1] = 1.0000. Two sealed half-split held-out
 tests: median miss 4.226× and 4.102×.
 
+Term-removal test, computed on the pooled held-out predictions of both
+halves (one aggregation for the reference and for every row): the full
+model's pooled median miss is 4.179×. Refitting with one term struck:
+log10 TVL 4.290× (×1.03 of full), log10 chains 4.069× (×0.97), age 4.549×
+(×1.09), 7d growth 3.560× (×0.85 — striking it improves the held-out miss;
+the shipped model keeps it, and the table on the Model & validation tab
+prints the ×0.85 openly), category offset 4.449× (×1.06).
+
+Case derivation: every board row's case file (§1) carries the model's own
+term-by-term waterfall for that case — each term with the actual input the
+protocol fed it and its exact log10 contribution, summing to the row's P25
+quote. For the #1 case (Anemoy Capital): baseline +3.005, TVL +3.771
+($27,927,845), chains +0.118 (3 chains), age −0.105 (1.9 years), 7d growth
++1.302 (−72.7%), category offset +0.083 (RWA), P25 quote −0.563,
+calibration +0.000 → log10 7.6101 → $40,751,885, × odds 0.37632 =
+$15,335,726, the board's implied value.
+
 ## Determinism
 
 Two full runs of `main.ts` produce byte-identical `board.json`
 (sha256 eed389e40c818fad65ad71ee3022259799f9b5712e79d768e1cab74f35ff79d7)
 and byte-identical `dossier.json`
-(sha256 d295ea42e0afb40cf046bca6985320d7701f1fa04fb3954083871e4668d11878).
+(sha256 80d5bf15d443764e6b095cdc7c554d514b9fde1531d1c7656c51e6576e5868a8).
