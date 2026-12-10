@@ -49,21 +49,24 @@ untuk re-run mandiri Yua, bukti H2/H6/H7/H8 di bawah.
   **0,5061 ± 0,0525**. Value miss dua uji held-out: sealed halves
   3,63× / 3,96× (pooled 3,81×), time-split 3,01×, CV 3,78×.
 - **H4 (transkrip + kit):** bundle transkrip `transcripts.tar.gz`
-  8.524.893 B, sha256
-  `e038006f6ec77a21ef357f25ea5bd7f93bcd995a599009d49b5c46b005bc29df`,
-  32 sesi muse-app, 229 usage record terpasang. Kit check
+  8.634.091 B, sha256
+  `a6669dfe362dd1db61fdff68b251d45bbc05ad57708e350a676cf580f09009a4`,
+  33 sesi muse-app, 230 usage record terpasang (usage row sesi
+  packaging sebelumnya kini terpasang sesudah sesi itu selesai).
+  Kit check
   `--worktree --transcripts transcripts.tar.gz`: **14 pass / 0 fail /
   7 skip / 5 at-submission**, ok true; `transcripts_present` PASS
-  (32 sesi terparse), `thinking_reproduces` PASS **37,0%**
-  (5.339/14.423 baris terhitung authored, 0 pasted; main.ts 191 baris
-  authored), `thinking_priced` PASS (229 usage record),
+  (33 sesi terparse), `thinking_reproduces` PASS **37,4%**
+  (5.444/14.531 baris terhitung authored, 0 pasted; main.ts 191 baris
+  authored), `thinking_priced` PASS (230 usage record),
   `thinking_revised` PASS, `transcripts_run_record` PASS. Tanpa
   transkrip, baseline kit check persis seperti ronde-ronde sebelumnya:
   5 pass / 1 fail (`transcripts_present`) / 15 skip / 5 at-submission.
-  Catatan jujur: sesi packaging terakhir (subagent) belum punya usage
-  row saat bundle dibuat — bundle final untuk submit wajib di-re-run
-  oleh agen top-level sesudah sesi itu selesai agar usage row-nya
-  terpasang; SHA di atas adalah SHA bundle saat setor ulang ini.
+  Catatan jujur: sesi re-bundle terakhir ikut ter-discovery sebagai
+  sesi ke-33 dan belum punya usage row saat bundle dibuat; kit lokal
+  level 181 sedangkan situs di level 186 — bundle/check final sebelum
+  submit sebaiknya diulang dengan kit terbaru sesudah sesi terakhir
+  selesai; SHA di atas adalah SHA bundle saat setor ulang ini.
 - **H5 (self-check reproduksibel):** feature test **34/34 PASS**,
   0 console error; dua build penuh byte-identical — `board.json`
   sha256 `11b06fa7e9d48588e87caa547b576d7e646aa5991eee9e02e5d3b711f1e39466`
