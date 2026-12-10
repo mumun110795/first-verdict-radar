@@ -314,6 +314,26 @@ try {
   report(27, 'Case §6 exhibits: ≥3 priced peers with fitted value + miss', peersOk, `exhibit rows=${peerRowCount}; expected peers ${expPeers.map((c) => `${c.name} (fitted ${money(c.fitted_p50)}, miss ${c.miss.toFixed(2)}×)`).join(' · ')}`);
   await ev(`document.getElementById('d-back').click()`);
 
+  // 28 — case §7 reward-vs-cost bars + decision rule (round 6: the kv rows
+  // for reward / cost / carry became scaled bars on one shared scale, each
+  // carrying its figure, followed by the gate's decision rule with the
+  // case's own net/hr, verdict and break-even odds).
+  await ev(`document.querySelector('#board-body tr').click()`);
+  const barRows = await ev(`[...document.querySelectorAll('#detail-body .card')[6].querySelectorAll('.fbar')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())`);
+  const barWidths = await ev(`[...document.querySelectorAll('#detail-body .card')[6].querySelectorAll('.fb-fill')].map(f => parseFloat(f.style.width))`);
+  const s7Text28 = await ev(`document.querySelectorAll('#detail-body .card')[6].textContent.replace(/\\s+/g, ' ')`);
+  const fbMax = Math.max(eTop.gross, eTop.cost, eTop.carry);
+  const expWidths = [eTop.gross, eTop.cost, eTop.carry].map((v) => Math.max(2, Math.round(v / fbMax * 100)));
+  const barsOk = barRows.length === 3 &&
+    barRows[0].includes('Expected reward') && barRows[0].includes(money2(eTop.gross)) &&
+    barRows[1].includes('Cash cost') && barRows[1].includes(money2(eTop.cost)) &&
+    barRows[2].includes('T-bill carry') && barRows[2].includes(money2(eTop.carry)) &&
+    JSON.stringify(barWidths) === JSON.stringify(expWidths) &&
+    s7Text28.includes('Decision rule:') && s7Text28.includes('Farm now ≥ $25/hr') && s7Text28.includes('Marginal ≥ $0/hr') &&
+    s7Text28.includes(`${money2(eTop.nethr)}/hr → ${eTop.verdict}`) && s7Text28.includes(`break-even odds ${bePct}`);
+  report(28, 'Case §7 reward-vs-cost bars + decision rule', barsOk, `bars="${barRows.join(' | ')}"; widths=${JSON.stringify(barWidths)} (expected ${JSON.stringify(expWidths)} on the shared max ${money2(fbMax)}); rule states ${money2(eTop.nethr)}/hr → ${eTop.verdict}, break-even ${bePct}`);
+  await ev(`document.getElementById('d-back').click()`);
+
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
   const failed = results.filter((r) => !r.pass);

@@ -3,14 +3,15 @@
 - **Gate (rank614):** blind (A) 0.8486 ± 0.0136 ≥ 0.83 **PASS**; walk-forward
   pooled 0.7272 ≥ 0.70 **PASS**. Full numbers: `measurement-report.md`.
 - **Transparency (all758):** blind 0.7806 ± 0.0146; walk-forward 0.6663.
-- **Features:** 27/27 checks functionally tested in a headless browser
+- **Features:** 28/28 checks functionally tested in a headless browser
   against independent recomputation — the 16 mandatory gate features plus 6
   Evidence-Court parity extensions (horizon slider, TVL/net-per-hour sorts,
   single tabs view switcher with no header buttons, ledger filter + search,
   comps tab, §1–§9 order) plus 3 round-4 exhibits (§1 term-by-term value
   waterfall, §7 plan derivation, cover placebo) plus 1 gate v1.6.1 check
   (farm-bar sensitivity on the cover) plus 1 round-5 exhibit (§6 priced
-  peers with fitted value + miss) — `feature-test-results.md`.
+  peers with fitted value + miss) plus 1 round-6 exhibit (§7 reward-vs-cost
+  bars + decision rule) — `feature-test-results.md`.
   The duplicated gold header pills were removed on the CEO's order: the
   header's right side is the plain-text snapshot block, and the tabs row
   below the panels is the only view switcher, exactly as on Yuko's
@@ -58,8 +59,44 @@
   the cover, a bold odds × P25 = EV equation line in §3, and horizontal
   bars on the §1 waterfall terms. `board.json` is byte-identical to the
   revision's (sha256 11b06fa7…); every number above is unchanged.
-- **Screenshots:** 01-board.jpg 242,180 B · 02-case-detail.jpg 234,035 B ·
-  03-model-validation.jpg 182,014 B — all 1440×900, ≤ 512 KiB, rendered from
+- **Round-6 legibility fixes (presentation only; model and numbers
+  frozen):** the round-5 H9 duel passed Set 1 (7/10 + 8/10 vs Yuko) but
+  failed Set 2 on one judge (7/10 + 4/10 vs First Bell); both judges in
+  both sets still took readability and visual polish, and Judge 2's Set-2
+  farm-plan and overall calls turned on First Bell's reward-vs-cost bars
+  being "concrete and immediately legible" against economics "buried in
+  small print". Round 6 answers exactly that. (1) §7 now carries
+  horizontal reward-vs-cost bars on one shared scale — expected reward
+  $28.11 (gold, 27% of the scale) against cash cost $103.80 (ink, 100%)
+  and T-bill carry $92.31 (grey, 89%) for the #1 case, every bar labelled
+  with its figure — followed by the decision rule in one line (Farm now
+  ≥ $25/hr net · Marginal ≥ $0/hr · below → Skip; this case nets
+  $−3.74/hr → Skip; break-even odds 169.71%, above 100%, so no feasible
+  launch odds break even). The bars replace the three kv rows they
+  duplicate; the §7 derivation paragraphs below them are unchanged, and
+  the model's own exit rule stays where it always was, in §9 step 9.
+  (2) A global legibility pass on the capture styles: cover panel text
+  11.5px → 12.1px, board table 12.3px → 13px with looser leading, KPI
+  values 17px → 19px (the top-EV anchor at 21px in gold), case text
+  11.6px → 12px, the §1 waterfall 10.5px → 11px, the
+  §6 peer table 11.8px → 12.2px, model tables 12px → 12.6px and model
+  card text 12.3px → 12.8px; the §9 steps, which a specificity accident
+  had left to the card rule, get their own capture rule at 11.3px. (3) Cover grouping: deeper panel and KPI
+  borders with a soft shadow, and the formula band ruled in gold on the
+  left, so the cover reads as bands rather than a wall of text. The
+  space is funded by trims of redundancy, not proof: the accounting
+  legend drops its "(e.g. …)" example lists (the counts stay; the ledger
+  tab carries the per-protocol reasons), the board-reading panel drops
+  its first-case line (the same figure is the cover's accent KPI), the
+  Token Odds panel drops its "full tables: frame 3" pointer, §7 drops
+  its range recap (printed in §1 and §8, as the line itself said) and
+  its slider hint, and dashboard comments were pruned so the dossier
+  text keeps every file whole. All three frames still close inside
+  900px: frame 1 ends on its pager (y=895), frame 2's §9 card ends at
+  y=887, frame 3's grid ends at y=873. `board.json` is byte-identical
+  to the revision's (sha256 11b06fa7…); every number above is unchanged.
+- **Screenshots:** 01-board.jpg 252,157 B · 02-case-detail.jpg 243,954 B ·
+  03-model-validation.jpg 183,548 B — all 1440×900, ≤ 512 KiB, rendered from
   the real dashboard with 0 console errors. Frame 1 shows 20 rows per page
   with the filter toolbar above the table and closes on its pager;
   frame 2 shows the §1 waterfall with bars, the §7 derivation and all
@@ -69,9 +106,9 @@
   03-model-validation.jpg (verdict fix: the file is the Model & validation
   view); the historical H9 ballot keys still name the old file and were left
   untouched.
-- **Sizes:** board.json 341,214 B (sha256 11b06fa7…); dossier.json 1,219,726 B
-  (sha256 d08583ce…; cap 1,572,864 B); dashboard source 65,231 B (dossier
-  text 65,502 B of the 65,536 B cap, no file cut).
+- **Sizes:** board.json 341,214 B (sha256 11b06fa7…); dossier.json 1,258,707 B
+  (sha256 d051ab07…; cap 1,572,864 B); dashboard source 65,045 B (dossier
+  text 65,314 B of the 65,536 B cap, no file cut).
 - **Tail honesty:** the weakest case carries a $3,852 EV (Shift DeFi) — that
   is the peer fit's honest output for the smallest, worst-offset protocols,
   printed as-is rather than floored. No row sits under $1,000 EV.

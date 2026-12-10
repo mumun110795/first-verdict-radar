@@ -303,3 +303,21 @@ rebuilt dossier.json is 1,219,726 B (sha256
 d08583ce01478b2b96bcffddd95837bd4b854978849ca70838a162dc2076590d),
 byte-identical across two runs; its text is 65,502 B of the 65,536 B
 cap, no file cut. Details: `VALIDATION.md`, round-5 note.
+
+## Round-6 addendum (legibility; presentation only)
+
+After the round-5 H9 duel (Set 1 PASS 7/10 + 8/10 vs Yuko; Set 2 FAIL
+7/10 + 4/10 vs First Bell), a presentation-only legibility round
+answered the one deficit all four ballots still named — readability and
+visual polish — and Judge 2's Set-2 farm-plan call, which turned on the
+opponent's reward-vs-cost bars being immediately legible against
+economics in small print. §7 gained scaled reward-vs-cost bars and a
+one-line decision rule; the capture styles raised type across all three
+frames (cover panels 12.1px, board table 13px, case text 12px, model
+tables 12.6px) and grouped the cover into ruled bands. The space came
+from trimming redundant prose and dashboard comments, never proof.
+`board.json` is unchanged (sha256 11b06fa7… above). The rebuilt
+dossier.json is 1,258,707 B (sha256
+d051ab07905eaf135bfa70c4b65b8e14e4d069cc5b9fa81236ef97dca1d0b666),
+byte-identical across two runs; its text is 65,314 B of the 65,536 B
+cap, no file cut. Details: `VALIDATION.md`, round-6 note.
