@@ -275,7 +275,7 @@ try {
   const eTop = econ(top);
   const rewardBase = top.fitted_p25 * (10000 / top.tvl_usd);
   const bePct = ((eTop.cost + eTop.carry) / rewardBase * 100).toFixed(2) + '%';
-  const planOk24 = s7Text.includes('Reward, derived') && s7Text.includes('Cost, derived') && s7Text.includes('Carry, derived') && s7Text.includes('Break-even') &&
+  const planOk24 = s7Text.includes('Reward:') && s7Text.includes('Cost:') && s7Text.includes('Carry:') && s7Text.includes('Break-even') &&
     s7Text.includes(money2(eTop.gross)) && s7Text.includes(money2(eTop.cost)) && s7Text.includes(money2(eTop.carry)) && s7Text.includes(bePct) &&
     Math.abs(top.plan.breakEvenOdds * 100 - parseFloat(bePct)) < 0.011 && Math.abs(top.plan.rewardBase - rewardBase) < 0.01 && Math.abs(top.plan.carry - eTop.carry) < 0.02 && top.plan.capital === 10000;
   report(24, 'Case §7 plan derivation (reward / cost / carry / break-even)', planOk24, `§7 shows reward ${money2(eTop.gross)}, cost ${money2(eTop.cost)}, carry ${money2(eTop.carry)}, break-even odds ${bePct}; payload plan agrees (breakEvenOdds=${(top.plan.breakEvenOdds * 100).toFixed(2)}%, rewardBase=${money(top.plan.rewardBase)}, carry=${money2(top.plan.carry)})`);
@@ -367,11 +367,11 @@ try {
     s7Text30.includes('Pool share') && s7Text30.includes(shareStr30) &&
     s7Text30.includes(`${money(10000)} \u00f7 ${money(top.tvl_usd)} TVL`) &&
     s7Text30.includes('Weekly upkeep') && s7Text30.includes(`${top.farm.weeklyHours.toFixed(2)} hrs`) &&
-    s7Text30.includes('Cadence:') && s7Text30.includes('Wk 1 setup + first core action') &&
-    s7Text30.includes('Wks 2\u201311 repeat core action + log') && s7Text30.includes('Wk 12 close') &&
+    s7Text30.includes('Cadence:') && s7Text30.includes('Wk 1 setup + first vault deposit') &&
+    s7Text30.includes('Wks 2\u201311 weekly vault deposit + log') && !s7Text30.includes('core action') && s7Text30.includes('Wk 12 close') &&
     s7Text30.includes('Exit:') && s7Text30.includes('extend \u226414d only if net/hr > $0') &&
     s7Text30.includes('Derived from the filed cost model');
-  report(30, 'Case \u00a77 campaign tangibility (operator hours + pool share + cadence + exit, derived)', campOk, `operator ${eTop.hours.toFixed(1)} hrs = ${top.farm.setupHours.toFixed(1)} setup + ${top.farm.weeklyHours.toFixed(2)}\u00d712; pool share ${shareStr30} = $10,000 \u00f7 ${money(top.tvl_usd)} TVL; cadence Wk 1 setup \u00b7 Wks 2\u201311 repeat + log \u00b7 Wk 12 close, extend \u226414d only if net/hr > $0`);
+  report(30, 'Case \u00a77 campaign tangibility (operator hours + pool share + cadence + exit, derived)', campOk, `operator ${eTop.hours.toFixed(1)} hrs = ${top.farm.setupHours.toFixed(1)} setup + ${top.farm.weeklyHours.toFixed(2)}\u00d712; pool share ${shareStr30} = $10,000 \u00f7 ${money(top.tvl_usd)} TVL; cadence Wk 1 setup + first vault deposit \u00b7 Wks 2\u201311 weekly vault deposit + log \u00b7 Wk 12 close, extend \u226414d only if net/hr > $0`);
   await ev(`document.getElementById('d-back').click()`);
 
   // 31 — cover top-5 EV strip + formula prominence (round 8).
@@ -391,7 +391,8 @@ try {
   const m614 = FVR.model.measure614, m758 = FVR.model.measure758, f32 = FVR.formula;
   const evOk = valuePanelText.includes('VALUE EVIDENCE') &&
     valuePanelText.includes(`${f32.heldOutMisses[0].toFixed(2)}× / ${f32.heldOutMisses[1].toFixed(2)}×`) &&
-    valuePanelText.includes(`${f32.comps} · σ ${f32.sigma.toFixed(3)}`) &&
+    valuePanelText.includes('Halves miss') && valuePanelText.includes('Time-split miss3.01×') &&
+    valuePanelText.includes('Priced peers' + f32.comps) && valuePanelText.includes(`σ ${f32.sigma.toFixed(3)}`) &&
     oddsPanelText.includes('ODDS EVIDENCE') &&
     oddsPanelText.includes(num4(m614.blind.mean)) && oddsPanelText.includes(`Brier ${m614.blind.meanBrier.toFixed(4)}`) &&
     oddsPanelText.includes(num4(m614.wf.pooledAuc)) && oddsPanelText.includes(`Brier ${m614.wf.pooledBrier.toFixed(4)}`) &&
@@ -414,12 +415,50 @@ try {
   const varOk = varPanelText.includes(`VARIANTS TRIED \u00b7 ${reg33.length}`) &&
     varPanelText.includes('No encodings') && varPanelText.includes(num4(reg33[0].blind614)) &&
     varPanelText.includes('Category only') && varPanelText.includes(num4(reg33[1].blind614)) &&
-    varPanelText.includes('ridge 6') && varPanelText.includes(num4(reg33[5].blind614)) &&
-    varPanelText.includes('ridge 24') && varPanelText.includes(num4(shipped33.blind614)) &&
+    varPanelText.includes('Ridge 6') && varPanelText.includes(num4(reg33[5].blind614)) &&
+    varPanelText.includes('Ridge 24') && varPanelText.includes(num4(shipped33.blind614)) &&
     shipped33.shipped === true && varPanelText.includes('SHIPPED') &&
     farmText33.includes('Plan basis: $10,000 capital') && farmText33.includes('12 wk horizon') &&
     farmText33.includes('T-bill carry 4.00%') && top5Label33.includes(top5Share33);
   report(33, 'Cover variants table + farm plan basis + top-5 pool share', varOk, `variants="${varPanelText}"; registry n=${reg33.length}, shipped blind614=${num4(shipped33.blind614)}; top-5 label="${top5Label33}" (expected share ${top5Share33})`);
+
+  // 34 — farm step specificity + two-test term-removal (round 11):
+  // §9 steps name the concrete category actions (curated-vault deposit /
+  // second tranche / weekly share-price log for the #1 Risk Curators case)
+  // with filed amounts and triggers, no generic "core action"; card C
+  // presents two distinct held-out tests (sealed halves pooled + time-split,
+  // CV corroborating) with per-term removal misses. Time-split/CV figures
+  // are verified against evidence/measurement-report.md, per-term figures
+  // recomputed from the payload.
+  await ev(`document.querySelector('#board-body tr').click()`);
+  const stepsText34 = await ev(`document.querySelectorAll('#detail-body .card')[8].textContent.replace(/\\s+/g, ' ')`);
+  const stepCount34 = await ev(`document.querySelectorAll('#detail-body .steps li').length`);
+  await ev(`document.getElementById('d-back').click()`);
+  await ev(`document.querySelector('[data-tab="model"]').click()`);
+  const cardC34 = await ev(`document.querySelectorAll('.model-grid .card')[2].textContent.replace(/\\s+/g, ' ')`);
+  await ev(`document.querySelector('[data-tab="board"]').click()`);
+  const mr34 = readFileSync(join(repo, 'evidence', 'measurement-report.md'), 'utf8');
+  const shippedRow34 = mr34.match(/drop 7d growth, shrink 16[^|]*\| \*\*([0-9.]+)\u00d7\*\* \| \*\*([0-9.]+)\u00d7\*\* \| \*\*([0-9.]+)\u00d7\*\* \| \*\*([0-9.]+)\u00d7\*\* \| \*\*([0-9.]+)\u00d7\*\*/);
+  const cv34 = shippedRow34 && parseFloat(shippedRow34[1]).toFixed(2);
+  const pooled34 = shippedRow34 && parseFloat(shippedRow34[2]).toFixed(2);
+  const time34 = shippedRow34 && parseFloat(shippedRow34[5]).toFixed(2);
+  const f34 = FVR.formula;
+  const stepsOk34 = stepCount34 === 9 && !stepsText34.includes('core action') &&
+    stepsText34.includes('curated vault') && stepsText34.includes('Second tranche') &&
+    stepsText34.includes('share price') && stepsText34.includes('Re-verify at +24h') &&
+    stepsText34.includes(money(10000) + ' capital') && stepsText34.includes('cash budget ' + money(eTop.cost)) &&
+    stepsText34.includes(money(eTop.carry) + ' T-bill carry') &&
+    stepsText34.includes('net ' + money2(eTop.net)) && stepsText34.includes(money2(eTop.nethr) + '/hr') &&
+    stepsText34.includes('extend \u226414d only if net/hr > $0');
+  const termsOk34 = !!shippedRow34 && cardC34.includes('Two held-out tests') &&
+    cardC34.includes('halves pooled ' + pooled34 + '\u00d7') &&
+    cardC34.includes('time-split ' + time34 + '\u00d7') && cardC34.includes('CV ' + cv34 + '\u00d7') &&
+    cardC34.includes('Term-removal, sealed halves') &&
+    f34.terms.every((t) => cardC34.includes(t.term) && cardC34.includes(t.missWithout.toFixed(2) + '\u00d7') &&
+      cardC34.includes('\u00d7' + (t.missWithout / t.missFull).toFixed(2))) &&
+    Math.abs(parseFloat(pooled34) - f34.terms[0].missFull) < 0.005;
+  report(34, 'Farm step specificity (concrete actions, filed amounts) + two-test term-removal', stepsOk34 && termsOk34,
+    `steps=${stepCount34}, no generic core action=${!stepsText34.includes('core action')}, vault actions + ${money(10000)} capital / cash ${money(eTop.cost)} / carry ${money(eTop.carry)} / net ${money2(eTop.net)}; card C halves pooled ${pooled34}\u00d7, time-split ${time34}\u00d7, CV ${cv34}\u00d7 (measurement-report shipped row), per-term ${f34.terms.map((t) => t.term + ' ' + t.missWithout.toFixed(2) + '\u00d7').join(' · ')}`);
 
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);

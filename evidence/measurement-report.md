@@ -384,3 +384,37 @@ fc4d5a40440e0db9994a3156766ab614d13526cd2de464362512fd3fe0616cea),
 byte-identical across two runs; its text is 65,460 B of the 65,536 B
 cap (headroom 76 B), no file cut. Details: `VALIDATION.md`, round-10
 note.
+
+## Round-11 addendum (frame fixes; presentation only)
+
+After the round-10 H9 duel (Set 1 7/10 + 8/10 vs Yuko — PASS, strongest
+yet; Set 2 7/10 + 5/10 vs First Bell — FAIL; readability/polish 0-for-4
+again), a presentation-only round answers the two named Set 2 gaps.
+(1) Farm step specificity: the nine §9 steps and the §7 cadence now name
+the concrete operator action for the case's category (for the #1 Risk
+Curators case: flagship curated-vault deposit, second tranche in a
+different strategy with APY + exit queue noted, weekly share-price/APY/
+balance log, rewards claimed only when they beat gas, +24h re-verify,
+token-announcement reprice trigger, close/extend rule) with the filed
+amounts and triggers ($10,000 capital, cash budget, T-bill carry, net,
+extend ≤14d only if net/hr > $0) — no generic "core action" remains.
+Wording only, dashboard-side; every number is the filed plan's.
+(2) Value term-removal depth: panel 03 and frame-3 card C now present
+two distinct held-out tests of the full model — sealed halves pooled
+3.81× (3.63× / 3.96×) and time-split 3.01× (fit ≤2023), CV 3.78×
+corroborating — with the per-term removal table labelled as the sealed-
+halves test (log10 TVL 4.31× ×1.13 · log10 chains 3.77× ×0.99 · age
+3.82× ×1.00 · category offset 3.71× ×0.97), figures copied from the
+shipped row above and the payload exactly. (3) Readability/polish:
+board, panel, detail and model type rise again with more air, funded by
+copy trims and source compaction (nested shot-mode CSS, grouped
+declarations, helper extraction); the cover top region declutters
+(shorter tagline, single-line evidence rows). Frames close inside
+900px: frame 1 pager y=892 with 20 rows, frame 2 §9 complete (bottom
+y=896), frame 3 cards bottom y=890. `board.json` is byte-identical
+(sha256 11b06fa7…); dashboard source 64,557 B, dossier text 64,826 B of
+the 65,536 B cap (headroom 710 B, no file cut); dossier.json 1,290,350 B
+(sha256 c2ae773c…), byte-identical across two builds. Feature test
+34/34 (check 34 is step specificity + two-test term-removal); kit check
+at baseline (5 passed / 1 failed transcripts_present / 15 skipped / 5
+at submission). Details: `VALIDATION.md`, round-11 note.

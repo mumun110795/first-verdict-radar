@@ -199,3 +199,31 @@
   Feature test 33/33 (check 33 is the variants table + farm plan
   basis); kit check at baseline (5 passed / 1 failed
   transcripts_present / 15 skipped / 5 at submission).
+
+- **Round-11 note (presentation only; model and board frozen).** After
+  the round-10 duel (Set 1 PASS 7+8 vs Yuko, Set 2 FAIL 7+5 vs First
+  Bell; farm lost on vault-route specificity — our steps "remain generic
+  repetitions of the protocol's 'core action'"; value credibility lost
+  to First Bell's two-test term-removal depth; readability/polish
+  0-for-4), three fixes. (1) §9 steps + §7 cadence rewritten
+  dashboard-side to name the concrete category action per step
+  (curated-vault deposit / second tranche / weekly share-price log for
+  the #1 Risk Curators case; an 11-group category action map covers the
+  board) with filed amounts/triggers; no "core action" text remains.
+  The payload's own `farm_steps` are unchanged (`board.json`
+  byte-identical), so the dashboard wording is more concrete than the
+  exported steps while every figure is the filed plan's. (2) Panel 03
+  gains a time-split miss row (3.01×, full model) beside halves miss
+  3.63× / 3.96×; card C states two held-out tests (halves pooled 3.81×,
+  time-split 3.01×, CV 3.78×) and labels the per-term table as the
+  sealed-halves removal test — figures copied from the measurement
+  report's shipped row and the payload, verified by feature check 34.
+  (3) Type rises across board/panels/detail/model with more air, funded
+  by copy trims + source compaction (dashboard 65,191 → 64,557 B);
+  cover declutters (shorter tagline, single-line evidence rows).
+  Frames close in 900px (pager y=892, §9 bottom y=896, model bottom
+  y=890; 20 rows + pager, §9 complete, per-term table in frame).
+  Dossier text 64,826 B of 65,536 B (headroom 710 B, no file cut);
+  dossier.json 1,290,350 B (sha256 c2ae773c…), byte-identical across
+  two builds; feature test 34/34, 0 console errors; kit check baseline
+  5/1/15/5.

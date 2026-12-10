@@ -1,8 +1,8 @@
-# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits + 1 gate v1.6.1 check + 1 round-5 exhibit + 1 round-6 exhibit + 1 round-7 exhibit + 2 round-8 exhibits + 1 round-9 exhibit + 1 round-10 exhibit
+# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits + 1 gate v1.6.1 check + 1 round-5 exhibit + 1 round-6 exhibit + 1 round-7 exhibit + 2 round-8 exhibits + 1 round-9 exhibit + 1 round-10 exhibit + 1 round-11 exhibit
 
 Run: `node tools/feature-test.mjs` against the built dashboard in `out/`,
 headless Chromium, every expectation recomputed independently from
-`window.FVR`. Result: **33/33 PASS, 0 console errors.** Checks 17–22 are the
+`window.FVR`. Result: **34/34 PASS, 0 console errors.** Checks 17–22 are the
 round-3 Evidence-Court parity extensions: every control on Yuko's dashboard
 is exercised, not just present in markup. Checks 23–25 are the round-4
 exhibits: the §1 term-by-term waterfall, the §7 plan derivation and the
@@ -29,7 +29,16 @@ Check 33 is the round-10 cover variants table: panel 02 BOARD READING
 became VARIANTS TRIED · 18 after the round-9 duel's deciding loss
 (evidence placement vs Yuko's variant tables), so the check verifies
 the four registry blind AUCs, the SHIPPED mark, the farm plan-basis
-line and the top-5 pool share against the payload.
+line and the top-5 pool share against the payload. Check 34 is the
+round-11 farm-step specificity + two-test term-removal exhibit: §9 steps
+name the concrete category actions with filed amounts/triggers (no
+generic "core action"), verified against the payload plan; card C's
+two held-out tests (sealed halves pooled + time-split, CV corroborating)
+are verified against the shipped row of `measurement-report.md`, and the
+per-term removal misses against the payload. Checks 24, 30 and 32 had
+their expected wording updated for the round-11 declutter (derivation
+labels, vault-deposit cadence, halves/time-split panel rows); the
+figures checked are unchanged.
 
 | # | Feature | Evidence |
 | --- | --- | --- |
@@ -62,10 +71,11 @@ line and the top-5 pool share against the payload.
 | 27 | Case §6 exhibits: ≥3 priced peers with fitted value + miss (round 5) | Exhibit shows 4 rows — Api3 (same category; fitted $4,851,022, miss 7.22×) · Babylon Protocol ($78,965,772, 1.62×) · Polygon Bridge ($95,600,631, 9.43×) · MEXC ($149,735,901, 1.16×) — each name, fitted value and miss recomputed independently from the priced-comp payload; the #1 case's category holds only one priced peer, so the old per-case list showed Api3 alone |
 | 28 | Case §7 reward-vs-cost bars + decision rule (round 6) | Three bars on one shared scale (max = cash cost $103.80): Expected reward $28.11 at 27% width · Cash cost $103.80 at 100% · T-bill carry $92.31 at 89% — labels, figures and widths all match the independent recomputation; the decision-rule line states the gate bars (Farm now ≥ $25/hr, Marginal ≥ $0/hr) and the case's own line: $−3.74/hr → Skip, break-even odds 169.71% |
 | 29 | Case §8 bootstrap range bars (round 7) | Rank span #1–#3 drawn at left 0% / width 1.5% on the #1..#198 track; P25 quote span $23.1M–$39.7M at left 52% / width 37.3% with the filed-P25 tick at 71.5% — geometry recomputed independently from the payload's rank/value ranges |
-| 30 | Case §7 campaign tangibility (round 8) | Operator time 44.9 hrs = 15.5 setup + 2.45×12 wk; pool share 0.00036% = $10,000 ÷ $2,753,981,495 TVL; weekly upkeep 2.45 hrs + $2.90 fees; cadence Wk 1 setup + first core action · Wks 2–11 repeat core action + log · Wk 12 close; exit extend ≤14d only if net/hr > $0 — all recomputed independently from the filed cost model, no new inputs |
+| 30 | Case §7 campaign tangibility (round 8) | Operator time 44.9 hrs = 15.5 setup + 2.45×12 wk; pool share 0.00036% = $10,000 ÷ $2,753,981,495 TVL; weekly upkeep 2.45 hrs + $2.90 fees; cadence Wk 1 setup + first vault deposit · Wks 2–11 weekly vault deposit + log · Wk 12 close (round-11 wording); exit extend ≤14d only if net/hr > $0 — all recomputed independently from the filed cost model, no new inputs |
 | 31 | Cover top-5 EV strip + formula headline (round 8) | Strip shows #1 Steakhouse Financial $7,742,059 Skip · #2 Veda $6,204,223 Skip · #3 Defi Saver Asset Management $5,179,472 Marginal · #4 Polymarket International $4,789,761 Marginal · #5 USDD $4,585,221 Skip (full names, EV and verdict recomputed from the payload); formula row carries the gold headline "EV = odds × P25 quote" |
-| 32 | Cover evidence panels (round 9) | Panel 03 VALUE EVIDENCE prints sealed-half miss 3.63× / 3.96×, 128 priced peers · σ 0.869, P25 quote ×0.26 (calib ×1.000), struck term 7d growth; panel 04 ODDS EVIDENCE prints blind AUC 0.8486 (Brier 0.1451, PASS ≥0.83), walk-forward 0.7272 (Brier 0.2659, PASS ≥0.70), placebo 0.5061 ± 0.0525, all758 0.7806 / 0.6663; integrity strip carries the method line (10 seeded reps · rank614 gate, all758 transparency) — every figure recomputed independently from the payload |
-| 33 | Cover variants table + farm plan basis (round 10) | Panel 02 VARIANTS TRIED · 18 prints registry blind AUCs — no encodings 0.7988, category only 0.8382, full · ridge 6 0.8456, full · ridge 24 0.8486 SHIPPED; farm panel prints plan basis $10,000 capital · 12 wk horizon · T-bill carry 4.00%; top-5 label carries 15.9% of pool — every figure recomputed independently from the payload |
+| 32 | Cover evidence panels (round 9) | Panel 03 VALUE EVIDENCE prints halves miss 3.63× / 3.96×, time-split miss 3.01× (round-11 two-test row), priced peers 128 · σ 0.869, struck term 7d growth; panel 04 ODDS EVIDENCE prints blind AUC 0.8486 (Brier 0.1451, PASS ≥0.83), walk-forward 0.7272 (Brier 0.2659, PASS ≥0.70), placebo 0.5061 ± 0.0525, all758 0.7806 / 0.6663; integrity strip carries the method line (10 seeded reps · rank614 gate, all758 transparency) — every figure recomputed independently from the payload |
+| 33 | Cover variants table + farm plan basis (round 10) | Panel 02 VARIANTS TRIED · 18 prints registry blind AUCs — no encodings 0.7988, category only 0.8382, Ridge 6 0.8456, Ridge 24 0.8486 SHIPPED; farm panel prints plan basis $10,000 capital · 12 wk horizon · T-bill carry 4.00%; top-5 label carries 15.9% of pool — every figure recomputed independently from the payload |
+| 34 | Farm step specificity + two-test term-removal (round 11) | §9 shows 9 steps with no generic "core action": curated-vault deposit, second tranche with APY + exit queue, weekly share-price/APY/balance log, +24h re-verify, $10,000 capital / cash budget $104 / $92 T-bill carry / net $-167.99 (−$3.74/hr), extend ≤14d only if net/hr > $0 — all recomputed from the payload plan. Card C: two held-out tests, halves pooled 3.81× (3.63× / 3.96×) · time-split 3.01× · CV 3.78×, verified against the shipped row of measurement-report.md (3.812× / 3.007× / 3.781×); per-term removal (sealed halves) log10 TVL 4.31× ×1.13 · log10 chains 3.77× ×0.99 · age 3.82× ×1.00 · category offset 3.71× ×0.97, recomputed from the payload |
 
 Board arithmetic (verified outside the browser): 198 rows; EVs strictly
 decreasing; 0 nulls; every row carries exactly 9 farm steps of 20–600
