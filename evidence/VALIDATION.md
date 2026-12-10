@@ -137,3 +137,35 @@
   with 20 rows, frame 2's §9 shows all nine steps, frame 3 closes on its
   card boundary. `board.json` is byte-identical (sha256 11b06fa7…); every
   number above is unchanged.
+
+- **Round-9 frame fixes (presentation only; model and numbers frozen):**
+  the round-8 H9 duel regressed (Set 1 5/10 + 7/10 vs Yuko, Set 2 6/10 +
+  5/10 vs First Bell) even though farm-plan went 4-for-4 and the Set 1
+  cover won both ballots: evidence/proof visibility flipped to 0-for-4
+  because both opponents put evidence tables ON the cover in readable
+  panels while our proof was compressed into small cover text or deferred
+  to frame 3; readability and polish stayed 0-for-4 and the Set 2 cover
+  read as visually busier. Round 9 answers exactly that. (1) Panels 03/04
+  become VALUE EVIDENCE and ODDS EVIDENCE tables on the cover: label +
+  15.5px gold figure + note rows with hairline rules — sealed-half miss
+  3.63× / 3.96×, 128 priced peers · σ 0.869, P25 quote ×0.26 (calib
+  ×1.000), struck term 7d growth; blind AUC 0.8486 (Brier 0.1451, PASS
+  ≥0.83), walk-forward 0.7272 (Brier 0.2659, PASS ≥0.70), placebo 0.5061
+  ± 0.0525 shuffled labels, all758 0.7806 / 0.6663 transparency — every
+  figure copied from the payload exactly as frame 3 prints it. Panels
+  02/05 take the same row structure (top-5 EV share, median EV, watchlist
+  top 20; worst rep/fold, median range, resamples) so the five panels
+  read as one system. (2) The integrity strip drops its duplicated
+  held-out line for the method line ("10 seeded reps · rank614 gate,
+  all758 transparency") and its green is softened; panel widths rebalance
+  toward the evidence tables and strip/KPI/top-5 paddings trim 1–2px to
+  fund the taller panel row. Farm tangibility, the top-5 strip and the
+  formula headline are untouched. All three frames close inside 900px:
+  frame 1 ends on its pager (y=896) with 20 rows, frame 2's §9 shows all
+  nine steps, frame 3 closes on its card boundary. `board.json` is
+  byte-identical (sha256 11b06fa7…); dashboard source 65,218 B, dossier
+  text 65,487 B of the 65,536 B cap (headroom 49 B, no file cut);
+  dossier.json 1,263,632 B (sha256 a1af2041…), byte-identical across two
+  builds. Feature test 32/32 (check 32 is the cover evidence panels);
+  kit check at baseline (5 passed / 1 failed transcripts_present / 15
+  skipped / 5 at submission).

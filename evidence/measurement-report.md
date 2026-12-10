@@ -339,3 +339,27 @@ above). The rebuilt dossier.json is 1,252,437 B (sha256
 61365cad14273197b1fe64449b0a92da628afeb0932ebbab3e5aff48f39428c5),
 byte-identical across two runs; its text is 65,488 B of the 65,536 B cap
 (headroom 48 B), no file cut. Details: `VALIDATION.md`, round-8 note.
+
+## Round-9 addendum (frame fixes; presentation only)
+
+After the round-8 H9 duel regressed (Set 1 5/10 + 7/10 vs Yuko; Set 2
+6/10 + 5/10 vs First Bell — farm-plan 4-for-4 and the Set 1 cover won,
+but evidence/proof visibility flipped to 0-for-4, readability and polish
+0-for-4, Set 2 cover lost both), a presentation-only round put the proof
+on the cover. Panels 03/04 are now VALUE EVIDENCE and ODDS EVIDENCE
+tables (label + 15.5px gold figure + note, hairline rows): sealed-half
+miss 3.63× / 3.96×, 128 priced peers · σ 0.869, P25 quote ×0.26 (calib
+×1.000), struck term 7d growth; blind AUC 0.8486 (Brier 0.1451, PASS
+≥0.83), walk-forward 0.7272 (Brier 0.2659, PASS ≥0.70), placebo 0.5061
+± 0.0525, all758 0.7806 / 0.6663 — copied from the payload exactly as
+frame 3 prints them, no number recomputed or re-rounded. Panels 02/05
+take the same row structure; the integrity strip trades its duplicated
+held-out line for the method line (10 seeded reps · rank614 gate, all758
+transparency) under a softened green; panel widths rebalance toward the
+evidence tables and cover paddings trim 1–2px to fund the taller panel
+row (frame 1 pager closes at y=896, 20 rows). Farm tangibility, top-5
+strip and formula headline untouched. `board.json` is unchanged (sha256
+11b06fa7… above). The rebuilt dossier.json is 1,263,632 B (sha256
+a1af204156a81a1d20c40f9cf13eb26bf7cde7cc6a80e9a173a15474dce1301b),
+byte-identical across two runs; its text is 65,487 B of the 65,536 B cap
+(headroom 49 B), no file cut. Details: `VALIDATION.md`, round-9 note.

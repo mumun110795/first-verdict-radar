@@ -382,6 +382,24 @@ try {
     fEv.includes('EV = odds \u00d7 P25 quote');
   report(31, 'Cover top-5 EV strip + formula headline', top5Ok, `strip="${top5Items.join(' | ')}"; formula headline="${fEv}"`);
 
+  // 32 — cover evidence panels (round 9): value + odds proof tables on
+  // frame 1 with the method line in the integrity strip; every figure
+  // recomputed independently from the payload.
+  const valuePanelText = await ev(`document.querySelectorAll('.panel')[2].textContent.replace(/\\s+/g, ' ')`);
+  const oddsPanelText = await ev(`document.querySelectorAll('.panel')[3].textContent.replace(/\\s+/g, ' ')`);
+  const stripText32 = await ev(`document.getElementById('integrity').textContent.replace(/\\s+/g, ' ')`);
+  const m614 = FVR.model.measure614, m758 = FVR.model.measure758, f32 = FVR.formula;
+  const evOk = valuePanelText.includes('VALUE EVIDENCE') &&
+    valuePanelText.includes(`${f32.heldOutMisses[0].toFixed(2)}× / ${f32.heldOutMisses[1].toFixed(2)}×`) &&
+    valuePanelText.includes(`${f32.comps} · σ ${f32.sigma.toFixed(3)}`) &&
+    oddsPanelText.includes('ODDS EVIDENCE') &&
+    oddsPanelText.includes(num4(m614.blind.mean)) && oddsPanelText.includes(`Brier ${m614.blind.meanBrier.toFixed(4)}`) &&
+    oddsPanelText.includes(num4(m614.wf.pooledAuc)) && oddsPanelText.includes(`Brier ${m614.wf.pooledBrier.toFixed(4)}`) &&
+    oddsPanelText.includes('PASS ≥0.83') && oddsPanelText.includes('PASS ≥0.70') &&
+    oddsPanelText.includes(`${num4(m758.blind.mean)} / ${num4(m758.wf.pooledAuc)}`) &&
+    stripText32.includes('10 seeded reps') && stripText32.includes('rank614 gate, all758 transparency');
+  report(32, 'Cover evidence panels (value + odds proof tables, method line)', evOk, `value="${valuePanelText}"; odds="${oddsPanelText}"; method in integrity strip=${stripText32.includes('10 seeded reps')}`);
+
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
   const failed = results.filter((r) => !r.pass);
