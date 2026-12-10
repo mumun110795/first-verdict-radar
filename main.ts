@@ -127,7 +127,9 @@ function dataScript(radar: Radar): string {
   const rankedTvl = classified.ranked.reduce((s, p) => s + p.tvl_usd, 0);
   const evPool = rows.reduce((s, r) => s + r.implied_value_usd, 0);
   const sortedImplied = [...rows.map((r) => r.implied_value_usd)].sort((a, b) => a - b);
-  const medianImplied = sortedImplied[Math.floor(sortedImplied.length / 2)]!;
+  // Standard median: for an even count, the mean of the two middle values.
+  const mid = sortedImplied.length / 2;
+  const medianImplied = Math.round((sortedImplied[mid - 1]! + sortedImplied[mid]!) / 2);
 
   const asideGroups = new Map<string, { reason: string; n: number; examples: string[] }>();
   for (const p of classified.aside) {

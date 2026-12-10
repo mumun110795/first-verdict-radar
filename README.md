@@ -31,7 +31,7 @@ covering the house watchlist 40/40.
   The board ranks by EV, strictly descending; `board.json` carries the EV as
   both `implied_value_usd` and `expected_value_usd`, with the fitted
   P25–P75 value range beside it. Top EV $7,530,137 (Steakhouse Financial);
-  median EV $518,360; EV pool $164,066,787.
+  median EV $518,322; EV pool $164,066,787.
 - **Measurement, both universes, on the record.** Blind protocol (10 frozen
   stratified repetitions) on the rankable universe: AUC **0.8492**, Brier
   0.1453; walk-forward AUC **0.7290**, WF Brier 0.2441. The same model on
