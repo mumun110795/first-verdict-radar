@@ -185,6 +185,65 @@ try {
   const backOk = await ev(`!document.getElementById('view-board').hidden`);
   report(16, 'Protocol detail frame with the 9-step plan', detailOk && backOk, `detail opened with 9 steps=${detailOk}; back to board=${backOk}`);
 
+  // ---- Yuko parity extensions (round 3): every Evidence Court control exercised ----
+
+  // 17 — horizon slider recomputes verdicts live (Yuko parity: both sliders)
+  await setInput('f-weeks', '16');
+  const weeksLabel = await ev(`document.getElementById('weeks-val').textContent`);
+  const chipsWeeks = await ev(`[...document.querySelectorAll('#chips .chip')].map(c => c.textContent.replace(/\s+/g, ' ').trim()).join(' | ')`);
+  const expWeeks = { 'Farm now': 0, Skip: 0 };
+  FVR.rows.forEach((r) => expWeeks[econ(r, 0.1, 16).verdict]++);
+  await setInput('f-weeks', '8');
+  report(17, 'Horizon slider recomputes verdicts live', weeksLabel === '16 wk' && chipsWeeks.includes(`Farm now ${expWeeks['Farm now']}`) && chipsWeeks.includes(`Skip ${expWeeks['Skip']}`), `at 16 wk chips="${chipsWeeks}"; expected Farm now ${expWeeks['Farm now']}, Skip ${expWeeks['Skip']}`);
+
+  // 18 — sort by TVL and by net/hour (remaining sort orders)
+  await setSelect('f-sort', 'tvl');
+  const firstByTvl = await ev(`document.querySelector('#board-body tr td:nth-child(4)').textContent.trim()`);
+  const maxTvl = '$' + Math.round(Math.max(...FVR.rows.map((r) => r.tvl_usd))).toLocaleString('en-US');
+  await setSelect('f-sort', 'nethr');
+  const firstByNethr = await ev(`document.querySelector('#board-body tr td:nth-child(8)').textContent.trim()`);
+  const maxNethr = '$' + (Math.round(Math.max(...FVR.rows.map((r) => econ(r).nethr)) * 100) / 100).toLocaleString('en-US');
+  await setSelect('f-sort', 'rank');
+  report(18, 'Sort by TVL / net per hour', firstByTvl === maxTvl && firstByNethr === maxNethr, `TVL sort leads with ${firstByTvl} (max ${maxTvl}); net/hr sort leads with ${firstByNethr} (max ${maxNethr})`);
+
+  // 19 — header nav pills jump between views
+  await ev(`document.querySelector('[data-goto="model"]').click()`);
+  const pillModel = await ev(`!document.getElementById('tab-model').hidden && document.getElementById('tab-board').hidden`);
+  await ev(`document.querySelector('[data-goto="board"]').click()`);
+  const pillBoard = await ev(`!document.getElementById('tab-board').hidden`);
+  report(19, 'Header nav pills jump to views', pillModel && pillBoard, `pill→model visible=${pillModel}; pill→board visible=${pillBoard}`);
+
+  // 20 — ledger tab: class filter + search + pagination count
+  await ev(`document.querySelector('[data-tab="ledger"]').click()`);
+  await setSelect('l-class', 'ranked');
+  const ledRanked = await ev(`document.getElementById('l-count').textContent`);
+  await setSelect('l-class', 'live');
+  const ledLive = await ev(`document.getElementById('l-count').textContent`);
+  const ledProbe = FVR.ledger.find((r) => r.cls === 'live');
+  await setInput('l-q', ledProbe.name.slice(0, 5).toLowerCase());
+  const ledSearch = await ev(`document.getElementById('l-count').textContent`);
+  const ledSearchExp = FVR.ledger.filter((r) => r.cls === 'live' && (r.name.toLowerCase().includes(ledProbe.name.slice(0, 5).toLowerCase()) || r.slug.includes(ledProbe.name.slice(0, 5).toLowerCase()))).length;
+  await setInput('l-q', '');
+  await setSelect('l-class', 'all');
+  await ev(`document.querySelector('[data-tab="board"]').click()`);
+  report(20, 'Ledger class filter + search', ledRanked.startsWith('198 protocols shown') && ledLive.startsWith('416 protocols shown') && ledSearch.startsWith(`${ledSearchExp} protocols shown`), `ranked="${ledRanked}"; live="${ledLive}"; search="${ledSearch}" (expected ${ledSearchExp})`);
+
+  // 21 — comps tab renders the full priced peer set; KPI cards + formula strip on the cover
+  await ev(`document.querySelector('[data-tab="comps"]').click()`);
+  const compsRows = await ev(`document.querySelectorAll('#comps-body tr').length`);
+  await ev(`document.querySelector('[data-tab="board"]').click()`);
+  const kpiCount = await ev(`document.querySelectorAll('#kpis .kpi').length`);
+  const formulaText = await ev(`document.getElementById('formula-row').textContent.replace(/\s+/g, ' ')`);
+  report(21, 'Comps tab (128 peers) + 6 KPI cards + formula strip', compsRows === FVR.comps.length && kpiCount === 6 && formulaText.length > 20, `comps rows=${compsRows} (data ${FVR.comps.length}); KPI cards=${kpiCount}; formula="${formulaText.slice(0, 80)}…"`);
+
+  // 22 — detail sections numbered in visual (DOM) order §1..§9
+  await ev(`document.querySelector('#board-body tr').click()`);
+  const secOrder = await ev(`[...document.querySelectorAll('#detail-body .card h3')].map(h => h.textContent.replace(/\s+/g, ' ').trim())`);
+  const nums = secOrder.map((t) => { const m = t.match(/§(\d)/); return m ? parseInt(m[1], 10) : null; });
+  const inOrder = JSON.stringify(nums) === JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  await ev(`document.getElementById('d-back').click()`);
+  report(22, 'Detail sections §1–§9 in visual order', inOrder, `section numbers in DOM order: ${nums.join(',')}; titles: ${secOrder.join(' | ')}`);
+
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
   const failed = results.filter((r) => !r.pass);

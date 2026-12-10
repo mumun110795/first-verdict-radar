@@ -7,7 +7,7 @@ html, body { margin: 0; padding: 0; }
 body {
   background: #f3efe4;
   color: #17202b;
-  font: 14px/1.45 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 15px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; }
 button, input, select { font: inherit; }
@@ -44,9 +44,9 @@ td.num, th.num { text-align: right; }
   background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px;
   padding: 7px 11px 6px; box-shadow: 0 1px 2px rgba(23, 32, 43, .05);
 }
-.kpi .k-label { font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase; color: #68707c; }
+.kpi .k-label { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: #68707c; }
 .kpi .k-value { font-size: 21px; font-weight: 700; margin: 1px 0; font-variant-numeric: tabular-nums; }
-.kpi .k-sub { font-size: 11.5px; color: #68707c; }
+.kpi .k-sub { font-size: 12px; color: #68707c; }
 .kpi.accent { border-color: #c79a3b; box-shadow: inset 0 2px 0 #c79a3b, 0 1px 2px rgba(23,32,43,.05); }
 .kpi.accent .k-value { color: #a07f36; }
 
@@ -88,7 +88,7 @@ td.num, th.num { text-align: right; }
   margin: 8px 14px 0; padding: 7px 11px; background: #fffdf7;
   border: 1px solid #ece8dd; border-radius: 10px;
 }
-.ctl { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: #68707c; }
+.ctl { display: flex; flex-direction: column; gap: 3px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #68707c; }
 .ctl.grow { flex: 1 1 130px; }
 .ctl input, .ctl select {
   padding: 5px 7px; border: 1px solid #d9d2bd; border-radius: 6px; background: #fff;
@@ -111,28 +111,28 @@ td.num, th.num { text-align: right; }
 /* ---- panels ---- */
 .panels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 8px 14px 0; }
 .panel {
-  background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px; padding: 7px 10px;
+  background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px; padding: 10px 12px;
   box-shadow: 0 1px 2px rgba(23, 32, 43, .05);
 }
 .panel h3 {
-  margin: 0 0 4px; font-size: 12.5px; letter-spacing: .4px; color: #17202b;
-  border-bottom: 1px solid #efeade; padding-bottom: 4px;
+  margin: 0 0 5px; font-size: 13.5px; letter-spacing: .4px; color: #17202b;
+  border-bottom: 1px solid #efeade; padding-bottom: 5px;
 }
 .panel h3 .p-no { color: #c79a3b; margin-right: 5px; }
-.panel p { margin: 2px 0; font-size: 12px; line-height: 1.38; color: #3c434c; }
+.panel p { margin: 3px 0; font-size: 12.8px; line-height: 1.45; color: #3c434c; }
 .panel b { color: #17202b; font-variant-numeric: tabular-nums; }
 .panel .pass { color: #2e5b2e; font-weight: 700; }
 .panel .gold { color: #a07f36; font-weight: 700; }
 
 /* ---- tables ---- */
 .table-wrap { margin: 6px 14px 0; background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px; overflow: hidden; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 thead th {
-  background: #17202b; color: #f5efdd; text-align: left; padding: 5px 9px;
-  font-size: 10.8px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 600;
+  background: #17202b; color: #f5efdd; text-align: left; padding: 6px 10px;
+  font-size: 11.2px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 600;
   position: sticky; top: 0;
 }
-tbody td { padding: 4px 9px; border-top: 1px solid #efeade; vertical-align: middle; }
+tbody td { padding: 6px 10px; border-top: 1px solid #efeade; vertical-align: middle; }
 tbody tr:hover { background: #fdf6e0; }
 tbody tr.clickable { cursor: pointer; }
 .rankcell { font-weight: 700; }
@@ -166,30 +166,31 @@ tbody tr.clickable { cursor: pointer; }
 }
 .pager .pbtn:disabled { opacity: .4; cursor: default; }
 .pager .pinfo { font-variant-numeric: tabular-nums; }
-.note { margin: 8px 14px 14px; color: #68707c; font-size: 12.5px; }
+.note { margin: 8px 14px 14px; color: #68707c; font-size: 13px; }
 
 /* ---- detail view ---- */
 #view-detail { padding: 12px 14px 20px; position: relative; }
 #d-back { position: absolute; top: 14px; right: 14px; }
 .case-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
 .case-head h2 { margin: 0; font-size: 25px; }
-/* The case file is composed to close inside one screen: claim and why-this-
-   rank share the first row, the three scenarios the second, exhibits / farm
-   economics / range honesty the third, and the nine-step court order closes
-   the file full-width with its steps in three columns. */
+/* The case file is composed to close inside one screen, and its sections
+   read in their numbered order: claim and why-this-rank share the first
+   row, the three scenarios the second, exhibits / farm economics / range
+   honesty the third, and the nine-step court order closes the file
+   full-width with its steps in three columns. */
 .case-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-top: 8px; }
 .case-grid .card:nth-child(1) { grid-column: 1 / span 6; grid-row: 1; }
-.case-grid .card:nth-child(3) { grid-column: 7 / span 6; grid-row: 1; }
-.case-grid .card:nth-child(2) { grid-column: 1 / span 4; grid-row: 2; }
+.case-grid .card:nth-child(2) { grid-column: 7 / span 6; grid-row: 1; }
+.case-grid .card:nth-child(3) { grid-column: 1 / span 4; grid-row: 2; }
 .case-grid .card:nth-child(4) { grid-column: 5 / span 4; grid-row: 2; }
-.case-grid .card:nth-child(6) { grid-column: 9 / span 4; grid-row: 2; }
-.case-grid .card:nth-child(5) { grid-column: 1 / span 5; grid-row: 3; }
+.case-grid .card:nth-child(5) { grid-column: 9 / span 4; grid-row: 2; }
+.case-grid .card:nth-child(6) { grid-column: 1 / span 5; grid-row: 3; }
 .case-grid .card:nth-child(7) { grid-column: 6 / span 4; grid-row: 3; }
 .case-grid .card:nth-child(8) { grid-column: 10 / span 3; grid-row: 3; }
 .case-grid .card:nth-child(9) { grid-column: 1 / -1; grid-row: 4; }
 #view-detail .card { padding: 9px 11px; }
 #view-detail .card h3 { font-size: 13px; margin-bottom: 5px; padding-bottom: 4px; }
-#view-detail .card p, #view-detail .card li { font-size: 12px; line-height: 1.38; }
+#view-detail .card p, #view-detail .card li { font-size: 12.8px; line-height: 1.45; }
 #view-detail .card p { margin: 5px 0; }
 #view-detail table.mini { font-size: 11.8px; }
 #view-detail .kv { font-size: 12px; gap: 2px 10px; }
@@ -212,7 +213,7 @@ tbody tr.clickable { cursor: pointer; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; columns: 3; column-gap: 22px; }
 .steps li {
   break-inside: avoid; display: flex; align-items: flex-start; gap: 9px;
-  padding: 5px 0; border-top: 1px solid #efeade; font-size: 12px; line-height: 1.38; color: #3c434c;
+  padding: 5px 0; border-top: 1px solid #efeade; font-size: 12.8px; line-height: 1.45; color: #3c434c;
 }
 .steps li::before {
   counter-increment: step; content: counter(step);
@@ -246,51 +247,92 @@ table.mini thead th { background: #3c434c; }
    The three frames are captured through deep links (#shot=board|detail|
    model, tools/render-screenshots.mjs). Capture density tightens spacing
    only — palette, layout and every word stay the shipped ones — so each
-   frame's composition closes inside 1440x900: the board frame ends on a
-   clean row boundary with its pager, the case frame shows all nine farm
-   steps, and the model frame shows the full per-term tables. */
+   frame's composition closes inside 1440x900: the board frame carries the
+   full cover stack, the filter toolbar above the table and all 20 rows of
+   page 1 above its pager, ending on a clean row boundary; the case frame
+   shows all nine farm steps; and the model frame shows the full per-term
+   tables. */
 
-/* board frame: cover kept whole, board page sized by #perpage */
-body.shot-board .kpis { padding-top: 6px; }
+/* board frame: cover kept whole, toolbar above the table, 20 rows a page */
+body.shot-board .band { padding: 5px 20px 4px; }
+body.shot-board .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
+body.shot-board .band h1 { font-size: 20px; }
+body.shot-board .tagline { font-size: 11px; line-height: 1.22; max-width: 830px; margin-top: 1px; }
+body.shot-board .band-right { gap: 4px; }
+body.shot-board .pill { padding: 1px 10px; font-size: 11.5px; }
+body.shot-board .snapshot { grid-template-columns: auto auto auto auto; gap: 0 10px; font-size: 11.5px; }
+body.shot-board .snapshot dt { font-size: 9.5px; }
+body.shot-board .kpis { padding-top: 4px; gap: 8px; }
 body.shot-board .kpi { padding: 3px 10px 2px; }
-body.shot-board .kpi .k-value { font-size: 17px; }
-body.shot-board .kpi .k-label { font-size: 10px; }
-body.shot-board .kpi .k-sub { font-size: 11px; }
-body.shot-board .integrity { margin-top: 5px; padding: 3px 12px; }
-body.shot-board .formula-row { margin-top: 4px; padding: 3px 12px; }
-body.shot-board .accounting { margin-top: 4px; padding: 4px 12px; }
-body.shot-board .segbar { height: 12px; }
-body.shot-board .legend { font-size: 11.5px; margin-top: 3px; }
-body.shot-board .legend .fine { font-size: 11px; }
-body.shot-board .tabs { margin-top: 6px; }
-body.shot-board .toolbar { margin-top: 6px; padding: 5px 10px; gap: 4px 10px; }
-body.shot-board .ctl { gap: 2px; }
+body.shot-board .kpi .k-value { font-size: 15px; margin: 0; }
+body.shot-board .kpi .k-label { font-size: 9.8px; }
+body.shot-board .kpi .k-sub { font-size: 10.8px; }
+body.shot-board .integrity { margin-top: 3px; padding: 2px 12px; font-size: 11.5px; }
+body.shot-board .formula-row { margin-top: 3px; padding: 2px 12px; font-size: 11.5px; }
+body.shot-board .formula-row .f-label { font-size: 10px; }
+body.shot-board .accounting { margin-top: 3px; padding: 3px 12px; }
+body.shot-board .segbar { height: 9px; }
+body.shot-board .legend { font-size: 10.8px; margin-top: 2px; gap: 1px 14px; }
+body.shot-board .legend .fine { font-size: 10px; }
+body.shot-board .tabs { margin-top: 4px; }
+body.shot-board .tab { padding: 3px 12px; font-size: 12.5px; }
+body.shot-board .toolbar { margin-top: 4px; padding: 4px 10px; gap: 3px 10px; align-items: center; }
+body.shot-board .ctl { flex-direction: row; align-items: center; gap: 4px; font-size: 9.5px; }
+body.shot-board .ctl.grow { flex: 0 1 168px; }
 body.shot-board .ctl input, body.shot-board .ctl select { padding: 1px 6px; font-size: 12px; }
-body.shot-board .chip { padding: 3px 10px; font-size: 12px; }
-body.shot-board .panels { margin-top: 4px; gap: 8px; }
-body.shot-board .panel { padding: 5px 9px; }
-body.shot-board .panel h3 { font-size: 12px; margin-bottom: 3px; padding-bottom: 2px; }
-body.shot-board .panel p { font-size: 11.3px; line-height: 1.24; margin: 1px 0; }
+body.shot-board .ctl input[type="range"] { width: 84px; }
+body.shot-board .chip { padding: 2px 10px; font-size: 12px; }
+body.shot-board .btn { padding: 3px 10px; font-size: 12px; }
+body.shot-board .panels { margin-top: 3px; gap: 7px; }
+body.shot-board .panel { padding: 5px 8px; }
+body.shot-board .panel h3 { font-size: 11.8px; margin-bottom: 2px; padding-bottom: 2px; }
+body.shot-board .panel p { font-size: 11px; line-height: 1.22; margin: 1px 0; }
 body.shot-board #pager-top { display: none; }
-body.shot-board .table-wrap { margin-top: 4px; }
-body.shot-board #board-table thead th { padding: 2px 9px; }
-body.shot-board #board-table tbody td { padding: 2px 9px; line-height: 1.2; }
-body.shot-board #board-table .pname { font-size: 13px; }
-body.shot-board #board-table .pslug { font-size: 10.8px; }
+body.shot-board .table-wrap { margin-top: 3px; }
+body.shot-board #board-table { font-size: 12.3px; }
+body.shot-board #board-table thead th { padding: 1px 8px; font-size: 10.5px; }
+body.shot-board #board-table tbody td { padding: 0 8px; line-height: 1.16; }
+body.shot-board #board-table td br { display: none; }
+body.shot-board #board-table .pname { font-size: 12.3px; }
+body.shot-board #board-table .pslug { font-size: 10.5px; margin-left: 6px; }
+body.shot-board #board-table .status-pill { padding: 0 8px; font-size: 10.5px; }
+body.shot-board #board-table .status-plain { font-size: 10.8px; }
+body.shot-board #board-table .vchip { padding: 1px 9px; font-size: 11px; }
+body.shot-board #board-table .range-track { display: inline-block; width: 62px; height: 7px; min-width: 0; vertical-align: middle; }
+body.shot-board #board-table .range-txt { font-size: 10.5px; margin-left: 5px; }
+body.shot-board .pager { margin-top: 5px; font-size: 12px; }
+body.shot-board .pager .pbtn { padding: 3px 11px; }
 body.shot-board .note { display: none; }
 
 /* case frame: a touch tighter than the shipped case file */
-body.shot-detail #view-detail { padding-top: 8px; }
-body.shot-detail .case-head { margin-top: 6px; }
-body.shot-detail .case-head h2 { font-size: 23px; }
-body.shot-detail #view-detail .card { padding: 8px 10px; }
-body.shot-detail #view-detail .card h3 { margin-bottom: 4px; padding-bottom: 2px; }
-body.shot-detail .case-grid { gap: 7px; }
-body.shot-detail .steps li { font-size: 11.4px; line-height: 1.3; padding: 4px 0; }
+body.shot-detail .band { padding: 5px 20px 4px; }
+body.shot-detail .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
+body.shot-detail .band h1 { font-size: 20px; }
+body.shot-detail .tagline { font-size: 11px; line-height: 1.22; max-width: 830px; margin-top: 1px; }
+body.shot-detail .band-right { gap: 4px; }
+body.shot-detail .pill { padding: 1px 10px; font-size: 11.5px; }
+body.shot-detail .snapshot { grid-template-columns: auto auto auto auto; gap: 0 10px; font-size: 11.5px; }
+body.shot-detail .snapshot dt { font-size: 9.5px; }
+body.shot-detail #view-detail { padding-top: 6px; }
+body.shot-detail .case-head { margin-top: 4px; }
+body.shot-detail .case-head h2 { font-size: 22px; }
+body.shot-detail #view-detail .card { padding: 7px 10px; }
+body.shot-detail #view-detail .card h3 { margin-bottom: 3px; padding-bottom: 2px; }
+body.shot-detail #view-detail .card p, body.shot-detail #view-detail .card li { font-size: 12.2px; line-height: 1.36; }
+body.shot-detail .case-grid { gap: 6px; }
+body.shot-detail .steps li { font-size: 11.6px; line-height: 1.28; padding: 3px 0; }
 
 /* model frame: the board cover blocks belong to the board view; the model
    frame carries the measurement tables and closes on their card boundary,
    with the remaining exhibits continuing below on the live tab */
+body.shot-model .band { padding: 5px 20px 4px; }
+body.shot-model .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
+body.shot-model .band h1 { font-size: 20px; }
+body.shot-model .tagline { font-size: 11px; line-height: 1.22; max-width: 830px; margin-top: 1px; }
+body.shot-model .band-right { gap: 4px; }
+body.shot-model .pill { padding: 1px 10px; font-size: 11.5px; }
+body.shot-model .snapshot { grid-template-columns: auto auto auto auto; gap: 0 10px; font-size: 11.5px; }
+body.shot-model .snapshot dt { font-size: 9.5px; }
 body.shot-model .kpis, body.shot-model .integrity,
 body.shot-model .formula-row, body.shot-model .accounting,
 body.shot-model .panels { display: none; }
@@ -298,8 +340,8 @@ body.shot-model .tabs { margin-top: 4px; }
 body.shot-model .model-grid { margin-top: 6px; gap: 8px; }
 body.shot-model .card { padding: 9px 11px; }
 body.shot-model .card h3 { font-size: 13px; margin-bottom: 5px; padding-bottom: 4px; }
-body.shot-model .card p { font-size: 11.8px; margin: 4px 0; }
-body.shot-model table.mini { font-size: 11.5px; line-height: 1.3; }
+body.shot-model .card p { font-size: 12.3px; margin: 4px 0; }
+body.shot-model table.mini { font-size: 12px; line-height: 1.35; }
 body.shot-model table.mini thead th { padding: 3px 7px; }
 body.shot-model table.mini tbody td { padding: 2px 7px; }
 body.shot-model .exhibits { display: none; }

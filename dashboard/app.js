@@ -14,6 +14,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function money(x) { return '$' + Math.round(x).toLocaleString('en-US'); }
   function money2(x) { return '$' + (Math.round(x * 100) / 100).toLocaleString('en-US'); }
+  function moneyM(x) { return x >= 1e6 ? '$' + (Math.round(x / 1e5) / 10).toLocaleString('en-US') + 'M' : money(x); }
   function pct(x) { return (x * 100).toFixed(1) + '%'; }
   function num4(x) { return x == null ? 'n/a' : x.toFixed(4); }
   function tierOf(tvl) { return tvl >= 1e9 ? 'T1' : tvl >= 1e8 ? 'T2' : tvl >= 1e7 ? 'T3' : 'T4'; }
@@ -128,29 +129,30 @@
     var top = null;
     rows.forEach(function (r) { counts[r._e.verdict]++; if (!top || r._e.nethr > top._e.nethr) top = r; });
     var plan = planSelection();
-    var farmPanel = '<p><b>' + counts['Farm now'] + '</b> Farm now · <b>' + counts['Marginal'] + '</b> Marginal · <b>' + counts['Skip'] + '</b> Skip at the current sliders</p>' +
-      '<p>Best case: <b>' + esc(top.name) + '</b> at <b>' + money2(top._e.nethr) + '</b> net per hour</p>' +
+    var farmPanel = '<p><b>' + counts['Farm now'] + '</b> Farm now · <b>' + counts['Marginal'] + '</b> Marginal · <b>' + counts['Skip'] + '</b> Skip at current sliders</p>' +
+      '<p>Best: <b>' + esc(top.name) + '</b> at <b>' + money2(top._e.nethr) + '</b> net per hour · rank range <b>#' + top.rank_lo + '–#' + top.rank_hi + '</b></p>' +
       (plan ? '<p>Plan under the cap: <b>' + plan.count + ' cases</b>, ' + money(plan.spent) + ' of ' + money(S.cap) + ' spent, ' + money(plan.net) + ' expected net</p>'
-            : '<p>Set a plan cap to build a funded shortlist from these verdicts.</p>');
+            : '<p>Set a plan cap for a funded shortlist.</p>');
     var top5 = D.rows.slice(0, 5).reduce(function (s, r) { return s + r.implied_value_usd; }, 0);
     var inTop20 = D.rows.slice(0, 20).filter(function (r) { return r.watchlist; }).length;
     var boardPanel = '<p>Top 5 cases hold <b>' + (top5 / D.meta.evPool * 100).toFixed(1) + '%</b> of the EV pool</p>' +
-      '<p>Median implied value <b>' + money(D.meta.medianImplied) + '</b> · <b>' + inTop20 + '</b> of the top 20 stand on the watchlist</p>' +
+      '<p>Median implied <b>' + money(D.meta.medianImplied) + '</b> · <b>' + inTop20 + '</b> of the top 20 on the watchlist</p>' +
       '<p>First case: <b>' + esc(D.meta.topName) + '</b> at <b>' + money(D.meta.topImplied) + '</b></p>';
     var f = D.formula;
-    var valuePanel = '<p>Fitted on <b>' + f.comps + '</b> priced peers · residual spread σ <b>' + f.sigma.toFixed(3) + '</b> log10</p>' +
-      '<p>Held-out median miss <b>' + f.heldOutMisses[0].toFixed(2) + '×</b> and <b>' + f.heldOutMisses[1].toFixed(2) + '×</b> on two sealed tests</p>' +
-      '<p>Quotes sit at the <b>P25</b> of the fit, calibration ×<b>' + f.calib.toFixed(3) + '</b></p>';
+    var valuePanel = '<p>Fit on <b>' + f.comps + '</b> priced peers · residual σ <b>' + f.sigma.toFixed(3) + '</b> log10</p>' +
+      '<p>Held-out median miss <b>' + f.heldOutMisses[0].toFixed(2) + '×</b> / <b>' + f.heldOutMisses[1].toFixed(2) + '×</b> on two sealed tests</p>' +
+      '<p>Quotes at the <b>P25</b> of the fit · calibration ×<b>' + f.calib.toFixed(3) + '</b></p>';
     var b6 = D.model.measure614, b7 = D.model.measure758;
     var oddsPanel = '<p>Blind (A) rank614: <b>' + num4(b6.blind.mean) + '</b> ± ' + b6.blind.sd.toFixed(4) + ' — <span class="pass">PASS ≥ 0.83</span></p>' +
       '<p>Walk-forward rank614: <b>' + num4(b6.wf.pooledAuc) + '</b> — <span class="pass">PASS ≥ 0.70</span></p>' +
       '<p>Same model on all758: blind ' + num4(b7.blind.mean) + ' · WF ' + num4(b7.wf.pooledAuc) + '</p>' +
-      '<p>Full per-term tables: <b>frame 3</b> — the Model &amp; validation view.</p>';
+      '<p>Full per-term tables: <b>frame 3</b>.</p>';
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });
     var medWidth = widths[Math.floor(widths.length / 2)];
+    var topRow = D.rows[0];
     var rangePanel = '<p>Worst blind repetition: <b>' + num4(D.model.worstBlock.worstBlindRep) + '</b> · worst WF fold: <b>' + num4(D.model.worstBlock.worstWfFold) + '</b></p>' +
-      '<p>Median bootstrap rank range spans <b>' + medWidth + '</b> places (48 comp resamples)</p>' +
-      '<p>Ranges are printed, not hidden: a wide range is a weak case.</p>';
+      '<p>Median bootstrap rank range spans <b>' + medWidth + '</b> places (48 resamples)</p>' +
+      '<p>Top case spans <b>#' + topRow.rank_lo + '–#' + topRow.rank_hi + '</b> · <b>' + moneyM(topRow.value_lo) + '–' + moneyM(topRow.value_hi) + '</b> — widest range on the board.</p>';
     var panels = [
       ['01', 'FARM PANEL', farmPanel], ['02', 'BOARD READING', boardPanel], ['03', 'VALUE MODEL', valuePanel],
       ['04', 'TOKEN ODDS', oddsPanel], ['05', 'RANGE HONESTY', rangePanel]
@@ -273,24 +275,24 @@
       return '<tr><td>' + esc(r.name) + '</td><td class="num">' + num4(r.blind758) + '</td><td class="num">' + num4(r.blind614) + '</td><td>' + (r.shipped ? '<b>SHIPPED</b>' : 'measured') + '</td></tr>';
     }).join('');
     $('model-body').innerHTML = '<div class="model-grid">' +
-      measureCard('C · MEASUREMENT — RANK614, THE GATE UNIVERSE', mo.measure614, true) +
-      measureCard('D · MEASUREMENT — ALL758, TRANSPARENCY', mo.measure758, false) +
-      '<div class="card"><h3><span class="p-no">A</span>VALUE MODEL — FITTED PEER VALUE</h3>' +
+      measureCard('A · MEASUREMENT — RANK614, THE GATE UNIVERSE', mo.measure614, true) +
+      measureCard('B · MEASUREMENT — ALL758, TRANSPARENCY', mo.measure758, false) +
+      '<div class="card"><h3><span class="p-no">C</span>VALUE MODEL — FITTED PEER VALUE</h3>' +
       '<p>log10 launch value = ' + f.beta.map(function (b, i) { return b.toFixed(3) + '·x' + i; }).join(' + ') + ' + category offset (shrunk n/(n+8), capped ±0.75)</p>' +
       '<p>Fitted on <b>' + f.comps + '</b> priced peers · σ <b>' + f.sigma.toFixed(3) + '</b> · calibration ×<b>' + f.calib.toFixed(3) + '</b> · quotes at P25</p>' +
       '<p>Two held-out tests (sealed halves): median miss <b>' + f.heldOutMisses[0].toFixed(2) + '×</b> / <b>' + f.heldOutMisses[1].toFixed(2) + '×</b></p>' +
       '<table class="mini"><thead><tr><th>Term</th><th class="num">Miss, full</th><th class="num">Miss, term removed</th></tr></thead><tbody>' + valueTerms + '</tbody></table></div>' +
-      '<div class="card"><h3><span class="p-no">F</span>RANGE HONESTY — THE WORST BLOCK</h3>' +
+      '<div class="card"><h3><span class="p-no">D</span>RANGE HONESTY — THE WORST BLOCK</h3>' +
       '<p>Worst blind repetition across both universes: <b>' + num4(mo.worstBlock.worstBlindRep) + '</b></p>' +
       '<p>Worst walk-forward fold: <b>' + num4(mo.worstBlock.worstWfFold) + '</b> — the earliest fold, where the court knows least.</p>' +
       '<p>Rank ranges on the board come from 48 bootstrap resamples of the priced peer set with the value model refitted each time; odds are held fixed. A case with a wide range is a case the evidence cannot place tightly, and the board says so.</p></div>' +
       '</div>' +
       '<div class="exhibits"><h3 class="exhibits-title">MORE EXHIBITS — ODDS TERMS, BANNED FIELDS AND THE SELECTION RECORD</h3><div class="model-grid">' +
-      '<div class="card"><h3><span class="p-no">B</span>TOKEN ODDS — RIDGE LOGISTIC, TRAIN-ONLY ENCODINGS</h3>' +
+      '<div class="card"><h3><span class="p-no">E</span>TOKEN ODDS — RIDGE LOGISTIC, TRAIN-ONLY ENCODINGS</h3>' +
       '<table class="mini"><thead><tr><th>Term</th><th class="num">Coefficient</th><th>Status</th></tr></thead><tbody>' + oddsTerms + '</tbody></table>' +
       '<p>Calibration shift on out-of-fold logits: <b>' + mo.calibShift.toFixed(2) + '</b>. Label: ' + esc(mo.labelNote) + '.</p>' +
       '<table class="mini"><thead><tr><th>Banned field</th><th>Status</th><th>Reason</th></tr></thead><tbody>' + banned + '</tbody></table></div>' +
-      '<div class="card"><h3><span class="p-no">E</span>CANDIDATE REGISTRY — SELECTION ON THE RECORD</h3>' +
+      '<div class="card"><h3><span class="p-no">F</span>CANDIDATE REGISTRY — SELECTION ON THE RECORD</h3>' +
       '<table class="mini"><thead><tr><th>Design family</th><th class="num">Blind all758</th><th class="num">Blind rank614</th><th>State</th></tr></thead><tbody>' + registry + '</tbody></table>' +
       '<p>Every family the build measured is listed, shipped or not. The shipped design is the one whose numbers appear on the cover.</p></div>' +
       '</div></div>';
@@ -321,16 +323,16 @@
       '<dt>TVL</dt><dd>' + money(row.tvl_usd) + '</dd>' +
       '<dt>Bootstrap rank range</dt><dd>#' + row.rank_lo + ' – #' + row.rank_hi + '</dd>' +
       '<dt>Bootstrap value range</dt><dd>' + money(row.value_lo) + ' – ' + money(row.value_hi) + '</dd></dl></div>' +
-      '<div class="card scenario base"><h3><span class="p-no">§2</span>SCENARIO COURT — BASE</h3><div class="s-value">' + money(row.scenarios.base) + '</div>' +
+      '<div class="card"><h3><span class="p-no">§2</span>WHY THIS RANK</h3><ul class="why-list">' + why + '</ul></div>' +
+      '<div class="card scenario base"><h3><span class="p-no">§3</span>SCENARIO COURT — BASE</h3><div class="s-value">' + money(row.scenarios.base) + '</div>' +
       '<p>The claim as filed: P25 peer quote times calibrated odds. This is the number the board ranks by.</p></div>' +
-      '<div class="card"><h3><span class="p-no">§3</span>WHY THIS RANK</h3><ul class="why-list">' + why + '</ul></div>' +
       '<div class="card scenario bear"><h3><span class="p-no">§4</span>SCENARIO COURT — BEAR</h3><div class="s-value">' + money(row.scenarios.bear) + '</div>' +
       '<p>The quote holds but the launch slips and the odds decay: 55% of the base claim survives.</p></div>' +
-      '<div class="card"><h3><span class="p-no">§5</span>THE EXHIBITS — NEAREST PRICED PEERS</h3>' +
+      '<div class="card scenario bull"><h3><span class="p-no">§5</span>SCENARIO COURT — BULL</h3><div class="s-value">' + money(row.scenarios.bull) + '</div>' +
+      '<p>The P75 quote with odds lifted by a third: the claim if the category heats up before the launch.</p></div>' +
+      '<div class="card"><h3><span class="p-no">§6</span>THE EXHIBITS — NEAREST PRICED PEERS</h3>' +
       '<table class="mini"><thead><tr><th>Peer</th><th class="num">TVL</th><th class="num">Market cap</th></tr></thead><tbody>' + comps + '</tbody></table>' +
       '<p>Peers are live-token protocols in the same category, nearest in TVL. The full peer set and the fit are on the Model &amp; validation tab.</p></div>' +
-      '<div class="card scenario bull"><h3><span class="p-no">§6</span>SCENARIO COURT — BULL</h3><div class="s-value">' + money(row.scenarios.bull) + '</div>' +
-      '<p>The P75 quote with odds lifted by a third: the claim if the category heats up before the launch.</p></div>' +
       '<div class="card"><h3><span class="p-no">§7</span>FARM ECONOMICS AT THE DEFAULT PLAN</h3><dl class="kv">' +
       '<dt>Hours (setup + upkeep)</dt><dd>' + e.hours.toFixed(1) + '</dd>' +
       '<dt>Cash cost</dt><dd>' + money2(e.cost) + '</dd>' +
@@ -338,6 +340,7 @@
       '<dt>Net</dt><dd>' + money2(e.net) + '</dd>' +
       '<dt>Net per hour</dt><dd>' + money2(e.nethr) + '</dd>' +
       '<dt>Verdict</dt><dd>' + e.verdict + '</dd></dl>' +
+      '<p>Priced at the P25 quote. The range behind this verdict — ranks <b>#' + row.rank_lo + '–#' + row.rank_hi + '</b>, values <b>' + money(row.value_lo) + ' – ' + money(row.value_hi) + '</b> — is printed in §1 and §8: at the wide end, the verdict is an estimate, not a promise.</p>' +
       '<p>Move the farmer-share and horizon sliders on the board and this case re-prices live.</p></div>' +
       '<div class="card"><h3><span class="p-no">§8</span>RANGE HONESTY FOR THIS CASE</h3>' +
       '<p>Across 48 bootstrap resamples of the peer set this case ranked between <b>#' + row.rank_lo + '</b> and <b>#' + row.rank_hi + '</b>, with P25 quotes between <b>' + money(row.value_lo) + '</b> and <b>' + money(row.value_hi) + '</b>. The width of that range is part of the verdict, not a footnote.</p></div>' +

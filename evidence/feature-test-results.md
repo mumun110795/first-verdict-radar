@@ -1,8 +1,10 @@
-# Feature test results — 16 mandatory features
+# Feature test results — 16 mandatory features + 6 parity extensions
 
 Run: `node tools/feature-test.mjs` against the built dashboard in `out/`,
 headless Chromium, every expectation recomputed independently from
-`window.FVR`. Result: **16/16 PASS, 0 console errors.**
+`window.FVR`. Result: **22/22 PASS, 0 console errors.** Checks 17–22 are the
+round-3 Evidence-Court parity extensions: every control on Yuko's dashboard
+is exercised, not just present in markup.
 
 | # | Feature | Evidence |
 | --- | --- | --- |
@@ -22,6 +24,12 @@ headless Chromium, every expectation recomputed independently from
 | 14 | Protocol accounting | 416 already tokened / 198 ranked / 144 set aside; 560 never reached the board; 158 ranked not on the watchlist |
 | 15 | Integrity strip | "Ledger closed: 416 + 198 + 144 = 758 · Watchlist 40/40 · Board recomputed 198/198 · Two runs byte-identical · blind 0.8456 / WF 0.7267" |
 | 16 | Protocol detail frame (frame 2) | Row click opens the case file with the §9 court order holding exactly 9 steps; back button returns to the board |
+| 17 | Horizon slider recomputes live (parity) | 16 wk → chips Farm now 51 / Skip 66 = independent recompute at 16 weeks; label reads "16 wk" |
+| 18 | Sort by TVL / net per hour (parity) | TVL sort leads with $2,757,585,593 (board max); net/hr sort leads with $172.3 (board max) |
+| 19 | Header nav pills (parity) | Pill → Model & validation shows the model tab; pill → The Board returns to the board |
+| 20 | Ledger class filter + search (parity) | Ranked shows 198 of 758; live-token class shows 416 of 758; search narrows to the independently computed count |
+| 21 | Comps tab + KPI cards + formula strip (parity) | Comps tab renders all 128 priced peers; 6 KPI cards on the cover; formula strip printed |
+| 22 | Detail §1–§9 in visual order (parity) | Section numbers in DOM order: 1,2,3,4,5,6,7,8,9 |
 
 Board arithmetic (verified outside the browser): 198 rows; implied values
 strictly decreasing; 0 nulls; every row carries exactly 9 farm steps of

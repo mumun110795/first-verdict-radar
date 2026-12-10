@@ -1,13 +1,13 @@
 // Render the hand-in screenshots from the real dashboard in out/ with
 // headless Chromium at 1440x900. The three frames are composed through
-// deep links so each one closes inside the frame: the board cover with a
-// board page sized to end on a clean row boundary above its pager
-// (#shot=board, #perpage=4), the top case file with all nine farm steps
-// visible (#shot=detail), and the Model & validation view carrying the
-// full per-term tables (#shot=model). A fourth capture — the board under
-// an active Farm-now filter — is saved as an extra repo file; it is not
-// one of the three submitted frames. Fails if any page logs a console
-// error or a frame exceeds 512 KiB after quality stepping.
+// deep links so each one closes inside the frame: the board cover with
+// the full stack, the filter toolbar above the table and all 20 rows of
+// page 1 above its pager (#shot=board), the top case file with all nine
+// farm steps visible (#shot=detail), and the Model & validation view
+// carrying the full per-term tables (#shot=model). A fourth capture —
+// the board under an active Farm-now filter — is saved as an extra repo
+// file; it is not one of the three submitted frames. Fails if any page
+// logs a console error or a frame exceeds 512 KiB after quality stepping.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,10 +24,10 @@ const topSlug = board.rows[0].slug;
 const dashUrl = pathToFileURL(join(outDir, 'dashboard', 'index.html')).href;
 
 const frames = [
-  { name: '01-board.jpg', url: `${dashUrl}#perpage=4&shot=board`, label: 'board cover, page sized to close on a row boundary, filter bar below the board' },
+  { name: '01-board.jpg', url: `${dashUrl}#shot=board`, label: 'board cover, filter toolbar above the table, 20 rows of page 1 above the pager' },
   { name: '02-case-detail.jpg', url: `${dashUrl}#case=${encodeURIComponent(topSlug)}&shot=detail`, label: `case file for ${topSlug}, nine-step plan in frame` },
   { name: '03-farm-now-filter.jpg', url: `${dashUrl}#tab=model&shot=model`, label: 'model & validation — full per-term tables' },
-  { name: 'extra-farm-filtered.jpg', url: `${dashUrl}#chip=${encodeURIComponent('Farm now')}&perpage=4&shot=board`, label: 'extra (not a submitted frame): board filtered to Farm now' },
+  { name: 'extra-farm-filtered.jpg', url: `${dashUrl}#chip=${encodeURIComponent('Farm now')}&shot=board`, label: 'extra (not a submitted frame): board filtered to Farm now' },
 ];
 
 mkdirSync(shotsDir, { recursive: true });
@@ -46,7 +46,9 @@ try {
       continue;
     }
     let buf = null;
-    for (const q of [85, 75, 65, 55, 45]) {
+    // Quality ladder starts at 72 (round 3): at 85 the three frames pushed
+    // dossier.json past token-radar-01's 1,572,864-byte dossier_size cap.
+    for (const q of [72, 65, 58, 50, 45]) {
       buf = await page.screenshotJpeg(q);
       if (buf.length <= MAX_BYTES) break;
     }
