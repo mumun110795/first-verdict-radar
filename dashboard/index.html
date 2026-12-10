@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>First Verdict Radar — 758 accounted, 198 ranked by fitted value × calibrated odds, held-out proof on the cover</title>
+<title>First Verdict Radar — 758 accounted, 198 ranked by expected value (EV): calibrated odds × P25 fitted value, held-out proof on the cover</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -47,11 +47,11 @@
       <label class="ctl">Plan cap $
         <input id="f-cap" type="number" min="0" step="10" placeholder="no cap">
       </label>
-      <label class="ctl grow">Farmer share <span id="share-val"></span>
-        <input id="f-share" type="range" min="0.02" max="0.5" step="0.01" value="0.1">
+      <label class="ctl grow">Capital <span id="capital-val"></span>
+        <input id="f-capital" type="range" min="1000" max="50000" step="1000" value="10000">
       </label>
       <label class="ctl grow">Horizon <span id="weeks-val"></span>
-        <input id="f-weeks" type="range" min="2" max="16" step="1" value="8">
+        <input id="f-weeks" type="range" min="2" max="16" step="1" value="12">
       </label>
       <label class="ctl">Search
         <input id="f-q" type="search" placeholder="name or slug">
@@ -65,7 +65,7 @@
       <label class="ctl">Sort
         <select id="f-sort">
           <option value="rank">Rank</option>
-          <option value="value">Implied value</option>
+          <option value="value">Expected value (EV)</option>
           <option value="odds">Launch odds</option>
           <option value="tvl">TVL</option>
           <option value="nethr">Net per hour</option>
@@ -80,7 +80,7 @@
       <table id="board-table">
         <thead><tr>
           <th class="num">Rank</th><th>Protocol</th><th>Status</th><th class="num">TVL</th>
-          <th class="num">Implied value</th><th class="num">Odds</th><th>Rank range</th>
+          <th class="num">Expected value (EV)</th><th class="num">Odds</th><th>Rank range</th>
           <th class="num">Net / hour</th><th>Verdict</th>
         </tr></thead>
         <tbody id="board-body"></tbody>

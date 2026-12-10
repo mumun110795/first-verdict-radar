@@ -641,7 +641,7 @@ export interface ValueWaterfall {
 }
 
 /**
- * One case's implied value, decomposed term by term from the shipped fit:
+ * One case's expected value (EV), decomposed term by term from the shipped fit:
  * every model term with the actual input this protocol fed it and the exact
  * log10 contribution it made, then the P25 quote adjustment and the held-out
  * calibration. The six model terms sum to predictValueLog for the case, and
@@ -989,13 +989,26 @@ export function measureRegistry(
   splits: SplitFile,
   universe614: Set<string>,
 ): { name: string; blind758: number; blind614: number; shipped: boolean }[] {
+  const G = (over: Partial<OddsConfig>): OddsConfig => ({ ...SHIPPED_ODDS, lambda: 6, ...over });
   const variants: { name: string; config: OddsConfig; shipped: boolean }[] = [
-    { name: 'Continuous base only, no target encodings, ridge 6', config: { ...SHIPPED_ODDS, teMode: 'none', catHot: false }, shipped: false },
-    { name: 'Base + category encoding only, ridge 6', config: { ...SHIPPED_ODDS, teMode: 'cat', catHot: false }, shipped: false },
-    { name: 'Full encodings, plain rate form (no leave-one-out, no log-odds)', config: { ...SHIPPED_ODDS, loo: false, stdTe: false, logOddsTe: false }, shipped: false },
+    { name: 'Continuous base only, no target encodings, ridge 6', config: { ...SHIPPED_ODDS, lambda: 6, teMode: 'none', catHot: false }, shipped: false },
+    { name: 'Base + category encoding only, ridge 6', config: { ...SHIPPED_ODDS, lambda: 6, teMode: 'cat', catHot: false }, shipped: false },
+    { name: 'Full encodings, plain rate form (no leave-one-out, no log-odds)', config: { ...SHIPPED_ODDS, lambda: 6, loo: false, stdTe: false, logOddsTe: false }, shipped: false },
     { name: 'Full encodings with leave-one-out, ridge 3', config: { ...SHIPPED_ODDS, lambda: 3 }, shipped: false },
     { name: 'Full encodings with leave-one-out, ridge 12', config: { ...SHIPPED_ODDS, lambda: 12 }, shipped: false },
-    { name: 'Shipped: full encodings, leave-one-out, log-odds form, ridge 6', config: { ...SHIPPED_ODDS }, shipped: true },
+    { name: 'Full encodings, leave-one-out, log-odds form, ridge 6 (round-4 ship)', config: { ...SHIPPED_ODDS, lambda: 6 }, shipped: false },
+    { name: 'Gate v1.6 grind: ridge 1', config: G({ lambda: 1 }), shipped: false },
+    { name: 'Gate v1.6 grind: ridge 2', config: G({ lambda: 2 }), shipped: false },
+    { name: 'Gate v1.6 grind: category encoding + indicators, ridge 6', config: G({ teMode: 'cat' }), shipped: false },
+    { name: 'Gate v1.6 grind: category encoding only, ridge 6', config: G({ teMode: 'cat', catHot: false }), shipped: false },
+    { name: 'Gate v1.6 grind: no encodings + indicators, ridge 6', config: G({ teMode: 'none' }), shipped: false },
+    { name: 'Gate v1.6 grind: drop era + quarter encodings, ridge 6', config: G({ teDrop: ['era', 'quarter'] }), shipped: false },
+    { name: 'Gate v1.6 grind: drop name + trigram encodings, ridge 6', config: G({ teDrop: ['name', 'tri'] }), shipped: false },
+    { name: 'Gate v1.6 grind: drop chain-set encoding, ridge 6', config: G({ teDrop: ['chain'] }), shipped: false },
+    { name: 'Gate v1.6 grind: recency half-life 3y, ridge 6', config: G({ recencyHalfLifeYears: 3 }), shipped: false },
+    { name: 'Gate v1.6 grind: recency half-life 1.5y, ridge 6', config: G({ recencyHalfLifeYears: 1.5 }), shipped: false },
+    { name: 'Gate v1.6 grind: drop era + quarter encodings, ridge 3', config: G({ lambda: 3, teDrop: ['era', 'quarter'] }), shipped: false },
+    { name: 'Shipped (gate v1.6): full encodings, leave-one-out, log-odds form, ridge 24', config: { ...SHIPPED_ODDS }, shipped: true },
   ];
   return variants.map((v) => ({
     name: v.name,
@@ -1007,9 +1020,21 @@ export function measureRegistry(
 
 // ---------------------------------------------------------------- farm plan
 
-export const FARM_DEFAULTS = { horizonWeeks: 8, dropShare: 0.001, allocationCap: 3000 };
-export const FARM_NOW_MIN = 30;
-export const MARGINAL_MIN = 8;
+/**
+ * The farm plan's basis since gate v1.6: $10,000 of working capital per
+ * case, a 12-week horizon, and a T-bill carry charge — the plan must beat
+ * leaving the same capital in 3-month T-bills at a stated 4.00%
+ * annualised. The fee schedule below is unchanged from the first build.
+ *
+ * The board's ranking key is EV (expected launch value) = launch odds ×
+ * the P25 launch-value quote; the full definition sits above buildRadar.
+ */
+export const FARM_DEFAULTS = { horizonWeeks: 12, capital: 10000, tbillAnnual: 0.04 };
+/** Verdict bars since gate v1.6.1 (Yua seq 9681): Farm now at $25 net per
+ *  hour or better, Marginal at $0 or better — a case that does not lose
+ *  money is Marginal, a case that pays $25 an hour is worth farming now. */
+export const FARM_NOW_MIN = 25;
+export const MARGINAL_MIN = 0;
 
 export interface FarmParams {
   setupHours: number;
@@ -1052,24 +1077,27 @@ export function farmParams(p: Protocol): FarmParams {
   };
 }
 
-/** The default plan's derivation for one case, at full precision: what the
- *  reward is paid on, and the odds at which the plan breaks even. */
+/** The default plan's derivation for one case, at full precision. */
 export interface PlanDetail {
   breakdown: FarmCostBreakdown;
-  /** Fitted P25 quote × the default farmer share, before the per-wallet cap. */
-  shareValue: number;
-  /** min(shareValue, allocation cap): the launch value the expected reward is paid on. */
-  cappedShare: number;
-  wasCapped: boolean;
-  /** Cash cost ÷ capped share: the launch odds at which expected reward covers cost. */
+  /** Working capital committed to the case at the default plan. */
+  capital: number;
+  /** The farmer's slice of the protocol: capital ÷ snapshot TVL. */
+  share: number;
+  /** Share × P25 quote: the launch-value slice the expected reward is paid on. */
+  rewardBase: number;
+  /** T-bill carry charged against the plan over the horizon. */
+  carry: number;
+  /** (Cash cost + carry) ÷ reward base: the launch odds at which the plan breaks even. */
   breakEvenOdds: number;
-  /** Expected reward ÷ cash cost at the default plan. */
+  /** Expected reward ÷ (cash cost + carry) at the default plan. */
   coverMultiple: number;
 }
 
 export interface FarmEconomics {
   hours: number;
   cost: number;
+  carry: number;
   gross: number;
   net: number;
   netPerHour: number;
@@ -1077,25 +1105,32 @@ export interface FarmEconomics {
 }
 
 /**
- * Farm economics at a given slider state. The expected personal reward is the
- * launch odds times a personal share of the P25 launch value, with the share
- * capped per wallet (allocation caps are the norm at real launches); costs
- * are cash fees only, and the verdict reads net dollars per hour of upkeep.
+ * Farm economics at a given plan state, on the gate v1.6 basis. The farmer
+ * commits `capital` of working capital to the case for `horizonWeeks`;
+ * their slice of the protocol is capital ÷ TVL, and if the token launches
+ * the expected reward is the launch odds times that slice of the P25
+ * launch value. Against the reward stand the cash fees and the T-bill
+ * carry the same capital would have earned risk-free (capital × 4.00% ×
+ * weeks/52): net is the excess over both, and the verdict reads net
+ * dollars per hour of upkeep.
  */
 export function farmEconomics(
   fittedP25: number,
   odds: number,
+  tvlUsd: number,
   params: FarmParams,
   horizonWeeks: number,
-  dropShare: number,
+  capital: number,
 ): FarmEconomics {
   const hours = params.setupHours + params.weeklyHours * horizonWeeks;
   const cost = params.fixedCost + params.weeklyCost * horizonWeeks;
-  const gross = odds * Math.min(fittedP25 * dropShare, FARM_DEFAULTS.allocationCap);
-  const net = gross - cost;
+  const share = tvlUsd > 0 ? capital / tvlUsd : 0;
+  const gross = odds * share * fittedP25;
+  const carry = capital * FARM_DEFAULTS.tbillAnnual * (horizonWeeks / 52);
+  const net = gross - cost - carry;
   const netPerHour = net / hours;
   const verdict = netPerHour >= FARM_NOW_MIN ? 'Farm now' : netPerHour >= MARGINAL_MIN ? 'Marginal' : 'Skip';
-  return { hours, cost, gross, net, netPerHour, verdict };
+  return { hours, cost, carry, gross, net, netPerHour, verdict };
 }
 
 const CATEGORY_ACTIONS: Record<string, { open: string; core: string; second: string; weekly: string }> = {
@@ -1165,19 +1200,41 @@ export function farmSteps(p: Protocol, quoted: number, odds: number, econ: FarmE
   const oddsPct = `${(odds * 100).toFixed(1)}%`;
   return [
     `Open a case file for ${p.name}: ${act.open} Work on ${chainList}; budget ${params.setupHours.toFixed(1)} setup hours before any funds move.`,
-    `Fund a fresh wallet on ${chain} with gas plus working capital. The full cash budget for this case is ${money(econ.cost)} over ${horizonWeeks} weeks, fees included.`,
+    `Fund a fresh wallet on ${chain} with gas plus working capital. The plan commits ${money(FARM_DEFAULTS.capital)} of working capital over ${horizonWeeks} weeks; the full cash budget for this case is ${money(econ.cost)}, fees included, and the plan must also beat the ${money(econ.carry)} of T-bill carry that capital would earn risk-free.`,
     `${act.core} Keep the first position small: the radar prices this launch at ${money(quoted)} with ${oddsPct} calibrated odds.`,
     `${act.second} Record the transaction hashes in the case ledger the same day.`,
     `Enter the position in a weekly activity log: date, action, balance after, and any points or eligibility the protocol shows. Five minutes, once a week.`,
     `${act.weekly} Weekly upkeep is priced at ${params.weeklyHours.toFixed(2)} hours and ${money(params.weeklyCost)} of fees per week.`,
     `Re-verify 24 hours after the first deposit: confirm the position is visible in the app and the wallet still qualifies for any future distribution.`,
     `Watch the token question weekly: if ${p.name} announces a token, reprice this case against the announcement before adding a single dollar.`,
-    `Close or extend at week ${horizonWeeks}: the plan nets ${money(econ.net)} (${money(econ.netPerHour)} per hour) at the default settings. Extend at most 14 days, and only while net per hour stays above ${money(MARGINAL_MIN)}.`,
+    `Close or extend at week ${horizonWeeks}: the plan nets ${money(econ.net)} (${money(econ.netPerHour)} per hour) above its cash costs and the T-bill carry at the default settings. Extend at most 14 days, and only while net per hour stays above ${money(MARGINAL_MIN)}.`,
   ];
 }
 
 // ------------------------------------------------------------------- board
 
+/**
+ * Expected value (EV) — the board's ranking key since gate v1.6.
+ *
+ *   EV = launch odds × P25 launch-value quote
+ *
+ * - Launch-value quote: the value model's P25 — the 25th percentile of
+ *   the peer-fitted log-linear launch value (fit on the 128 priced
+ *   peers): what the protocol's token would be worth at launch, quoted
+ *   conservatively.
+ * - Launch odds: this entry's own calibrated ridge-logistic probability
+ *   that a protocol records a token — the frozen snapshot's launch
+ *   label — fitted on the sealed snapshot and measured under the locked
+ *   blind (A) and walk-forward protocols. No external or rival figure
+ *   enters either factor; both are re-derived from the snapshot and the
+ *   model code in this repository on every run.
+ * - Horizon: the odds are the snapshot's calibrated launch probability;
+ *   the farm plan underwrites them over a 12-week horizon on a $10,000
+ *   capital base (FARM_DEFAULTS).
+ *
+ * board.json's implied_value_usd carries the row's EV in whole dollars,
+ * and the board ranks by EV, strictly descending.
+ */
 export interface BoardRow {
   rank: number;
   slug: string;
@@ -1286,11 +1343,11 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
   let previousImplied = Number.POSITIVE_INFINITY;
   prelim.forEach((entry, idx) => {
     const { p } = entry;
-    let implied = Math.max(1, Math.round(entry.score));
-    if (implied >= previousImplied) implied = previousImplied - 1;
-    previousImplied = implied;
+    let ev = Math.max(1, Math.round(entry.score));
+    if (ev >= previousImplied) ev = previousImplied - 1;
+    previousImplied = ev;
     const params = farmParams(p);
-    const econ = farmEconomics(entry.p25, entry.odds, params, FARM_DEFAULTS.horizonWeeks, FARM_DEFAULTS.dropShare);
+    const econ = farmEconomics(entry.p25, entry.odds, p.tvl_usd, params, FARM_DEFAULTS.horizonWeeks, FARM_DEFAULTS.capital);
     const ranks = bootRanks.get(p.slug)!;
     const values = bootValues.get(p.slug)!;
     const why: string[] = [];
@@ -1298,7 +1355,7 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
       `TVL ${money(p.tvl_usd)} ranks #${tvlRankOf.get(p.slug)} of the ${classified.ranked.length} ranked protocols; the peer fit prices a launch at ${money(entry.p50)} before the conservative P25 quote of ${money(entry.p25)}.`,
     );
     why.push(
-      `Calibrated launch odds of ${(entry.odds * 100).toFixed(1)}% against a board median of ${(medianOdds * 100).toFixed(1)}%; odds times the P25 quote gives the implied value that sets this rank.`,
+      `Calibrated launch odds of ${(entry.odds * 100).toFixed(1)}% against a board median of ${(medianOdds * 100).toFixed(1)}%; odds times the P25 quote gives the expected value (EV) that sets this rank.`,
     );
     why.push(
       entry.p50 >= medianFitted
@@ -1320,8 +1377,8 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
       tvl_usd: c.tvl_usd,
       mcap_usd: c.mcap_usd ?? 0,
     }));
-    const shareValue = entry.p25 * FARM_DEFAULTS.dropShare;
-    const cappedShare = Math.min(shareValue, FARM_DEFAULTS.allocationCap);
+    const share = p.tvl_usd > 0 ? FARM_DEFAULTS.capital / p.tvl_usd : 0;
+    const rewardBase = share * entry.p25;
     rows.push({
       rank: idx + 1,
       slug: p.slug,
@@ -1333,7 +1390,7 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
       fitted_p50: Math.round(entry.p50),
       fitted_p25: Math.round(entry.p25),
       odds: entry.odds,
-      implied_value_usd: implied,
+      implied_value_usd: ev,
       value_lo: Math.round(quantile(values, 0.25)),
       value_hi: Math.round(quantile(values, 0.75)),
       rank_lo: Math.round(quantile(ranks, 0.1)),
@@ -1342,17 +1399,18 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
       waterfall: valueWaterfall(valueModel.fit, p, valueModel.calib, valueModel.sigma, valueModel.config.dropTerms),
       plan: {
         breakdown: farmCostBreakdown(p),
-        shareValue,
-        cappedShare,
-        wasCapped: shareValue > FARM_DEFAULTS.allocationCap,
-        breakEvenOdds: cappedShare > 0 ? econ.cost / cappedShare : 0,
-        coverMultiple: econ.cost > 0 ? econ.gross / econ.cost : 0,
+        capital: FARM_DEFAULTS.capital,
+        share,
+        rewardBase,
+        carry: econ.carry,
+        breakEvenOdds: rewardBase > 0 ? (econ.cost + econ.carry) / rewardBase : 0,
+        coverMultiple: econ.cost + econ.carry > 0 ? econ.gross / (econ.cost + econ.carry) : 0,
       },
       farm_steps: farmSteps(p, entry.p25, entry.odds, econ, params, FARM_DEFAULTS.horizonWeeks),
       why,
       scenarios: {
         bear: Math.round(entry.p25 * entry.odds * 0.55),
-        base: implied,
+        base: ev,
         bull: Math.round(entry.p75 * Math.min(0.95, entry.odds * 1.35)),
       },
       comps,
@@ -1378,6 +1436,52 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
   };
 }
 
+/** One row of the farm-bar sensitivity table: verdict counts for a stated
+ *  basis (capital, horizon, carry) under a stated pair of bars, recomputed
+ *  from the shipped rows' own odds, P25 quotes, TVLs and fee schedules.
+ *  `yuaReported` carries Yua's seq 9681 figures for the same row, quoted
+ *  as reported — the recomputation and the quote are kept side by side so
+ *  the bar change stays transparent rather than hidden. */
+export interface FarmSensitivityRow {
+  basis: string;
+  farmBar: number;
+  marginalBar: number;
+  farm: number;
+  marginal: number;
+  skip: number;
+  yuaReported: string;
+}
+
+export function farmSensitivity(rows: BoardRow[]): FarmSensitivityRow[] {
+  const count = (capital: number, weeks: number, carry: boolean, farmBar: number, marginalBar: number): [number, number, number] => {
+    let farm = 0;
+    let marginal = 0;
+    let skip = 0;
+    for (const r of rows) {
+      const params = r.farm;
+      const hours = params.setupHours + params.weeklyHours * weeks;
+      const cost = params.fixedCost + params.weeklyCost * weeks;
+      const share = r.tvl_usd > 0 ? capital / r.tvl_usd : 0;
+      const gross = r.odds * share * r.fitted_p25;
+      const carryCost = carry ? capital * FARM_DEFAULTS.tbillAnnual * (weeks / 52) : 0;
+      const nph = (gross - cost - carryCost) / hours;
+      if (nph >= farmBar) farm++;
+      else if (nph >= marginalBar) marginal++;
+      else skip++;
+    }
+    return [farm, marginal, skip];
+  };
+  const row = (basis: string, capital: number, weeks: number, carry: boolean, farmBar: number, marginalBar: number, yuaReported: string): FarmSensitivityRow => {
+    const [farm, marginal, skip] = count(capital, weeks, carry, farmBar, marginalBar);
+    return { basis, farmBar, marginalBar, farm, marginal, skip, yuaReported };
+  };
+  return [
+    row('Old basis: $5,000 capital, 12 weeks, no T-bill carry', 5000, 12, false, 30, 8, '11/29/158'),
+    row('Re-base + carry: $10,000 capital, 12 weeks, T-bill carry, old bars (Marginal only reported)', 10000, 12, true, 30, 8, '4'),
+    row('Re-base + carry: $10,000 capital, 12 weeks, T-bill carry, gate v1.6.1 bars', 10000, 12, true, FARM_NOW_MIN, MARGINAL_MIN, '11/14/173'),
+  ];
+}
+
 /** The gate's shape, checked before anything is written. Null means valid. */
 export function boardIssue(rows: BoardRow[], snapshot: Snapshot): string | null {
   if (rows.length < 100 || rows.length > 4000) return `board holds ${rows.length} rows`;
@@ -1385,7 +1489,7 @@ export function boardIssue(rows: BoardRow[], snapshot: Snapshot): string | null 
   for (const row of rows) {
     if (seen.has(row.slug)) return `slug ${row.slug} appears twice`;
     seen.add(row.slug);
-    if (!(row.implied_value_usd > 0)) return `row ${row.slug} has no positive implied value`;
+    if (!(row.implied_value_usd > 0)) return `row ${row.slug} has no positive expected value (EV)`;
     if (row.farm_steps.length < 3 || row.farm_steps.length > 12) return `row ${row.slug} has ${row.farm_steps.length} farm steps`;
     for (const step of row.farm_steps) {
       const len = step.trim().length;
@@ -1398,7 +1502,7 @@ export function boardIssue(rows: BoardRow[], snapshot: Snapshot): string | null 
   const byRank = [...rows].sort((a, b) => a.rank - b.rank);
   for (let i = 0; i < byRank.length; i++) {
     if (byRank[i]!.rank !== i + 1) return 'ranks are not exactly 1..N';
-    if (i > 0 && byRank[i]!.implied_value_usd > byRank[i - 1]!.implied_value_usd) return 'implied value rises with rank';
+    if (i > 0 && byRank[i]!.implied_value_usd > byRank[i - 1]!.implied_value_usd) return 'expected value (EV) rises with rank';
   }
   return null;
 }

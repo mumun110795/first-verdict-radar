@@ -26,7 +26,7 @@ const dashUrl = pathToFileURL(join(outDir, 'dashboard', 'index.html')).href;
 const frames = [
   { name: '01-board.jpg', url: `${dashUrl}#shot=board`, label: 'board cover, filter toolbar above the table, 20 rows of page 1 above the pager' },
   { name: '02-case-detail.jpg', url: `${dashUrl}#case=${encodeURIComponent(topSlug)}&shot=detail`, label: `case file for ${topSlug}, nine-step plan in frame` },
-  { name: '03-farm-now-filter.jpg', url: `${dashUrl}#tab=model&shot=model`, label: 'model & validation — full per-term tables' },
+  { name: '03-model-validation.jpg', url: `${dashUrl}#tab=model&shot=model`, label: 'model & validation — full per-term tables' },
   { name: 'extra-farm-filtered.jpg', url: `${dashUrl}#chip=${encodeURIComponent('Farm now')}&shot=board`, label: 'extra (not a submitted frame): board filtered to Farm now' },
 ];
 

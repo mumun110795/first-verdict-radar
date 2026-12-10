@@ -1,7 +1,4 @@
-/* First Verdict Radar — courtroom paper-and-ink theme.
-   Palette: ink #17202b, field #f3efe4, card #fffdf7, gold #a07f36-#c79a3b,
-   nav gold #e5c878, pale gold #fff3cf, integrity green #e9f2e4,
-   label gray #68707c, hairlines #ece8dd-#efeade. */
+/* Courtroom paper-and-ink theme. Palette: ink #17202b, field #f3efe4, card #fffdf7, gold #a07f36-#c79a3b, strip #e9f2e4. */
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
@@ -166,11 +163,7 @@ tbody tr.clickable { cursor: pointer; }
 #d-back { position: absolute; top: 14px; right: 14px; }
 .case-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
 .case-head h2 { margin: 0; font-size: 25px; }
-/* The case file is composed to close inside one screen, and its sections
-   read in their numbered order: claim and why-this-rank share the first
-   row, the three scenarios the second, exhibits / farm economics / range
-   honesty the third, and the nine-step court order closes the file
-   full-width with its steps in three columns. */
+/* Case file: claim + why share row 1, scenarios row 2, exhibits / farm / range row 3, the nine-step order closes full-width in three columns. */
 .case-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-top: 8px; }
 .case-grid .card:nth-child(1) { grid-column: 1 / span 6; grid-row: 1; }
 .case-grid .card:nth-child(2) { grid-column: 7 / span 6; grid-row: 1; }
@@ -188,9 +181,7 @@ tbody tr.clickable { cursor: pointer; }
 #view-detail table.mini { font-size: 11.8px; }
 #view-detail .kv { font-size: 12px; gap: 2px 10px; }
 #view-detail .scenario .s-value { font-size: 19px; }
-/* The claim's seven figures read as two pairs per line. */
 .case-grid .card:nth-child(1) .kv { grid-template-columns: auto 1fr auto 1fr; }
-/* So do the farm-economics figures in §7. */
 .case-grid .card:nth-child(7) .kv { grid-template-columns: auto 1fr auto 1fr; }
 .card {
   background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px; padding: 11px 13px;
@@ -245,18 +236,10 @@ table.mini thead th { background: #3c434c; }
   .steps { columns: 1; }
 }
 
-/* ---- capture density for the hand-in frames (body.shot-*) ----
-   The three frames are captured through deep links (#shot=board|detail|
-   model, tools/render-screenshots.mjs). Capture density tightens spacing
-   only — palette, layout and every word stay the shipped ones — so each
-   frame's composition closes inside 1440x900: the board frame carries the
-   full cover stack, the filter toolbar above the table and all 20 rows of
-   page 1 above its pager, ending on a clean row boundary; the case frame
-   shows all nine farm steps; and the model frame shows the full per-term
-   tables. */
+/* Capture density: spacing only — palette, layout and every word stay shipped — so each frame closes inside 1440x900. */
 
 /* board frame: cover kept whole, toolbar above the table, 20 rows a page */
-body.shot-board .band { padding: 13px 20px 13px; }
+body.shot-board .band { padding: 8px 20px 10px; }
 body.shot-board .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
 body.shot-board .band h1 { font-size: 20px; }
 body.shot-board .tagline { font-size: 11px; line-height: 1.22; max-width: 830px; margin-top: 1px; }
@@ -287,12 +270,12 @@ body.shot-board .btn { padding: 3px 10px; font-size: 12px; }
 body.shot-board .panels { margin-top: 2px; gap: 7px; }
 body.shot-board .panel { padding: 4px 8px; }
 body.shot-board .panel h3 { font-size: 11.8px; margin-bottom: 1px; padding-bottom: 1px; }
-body.shot-board .panel p { font-size: 11px; line-height: 1.22; margin: 1px 0; }
+body.shot-board .panel p { font-size: 11px; line-height: 1.15; margin: 1px 0; }
 body.shot-board #pager-top { display: none; }
 body.shot-board .table-wrap { margin-top: 3px; }
 body.shot-board #board-table { font-size: 12.3px; }
 body.shot-board #board-table thead th { padding: 1px 8px; font-size: 10.5px; }
-body.shot-board #board-table tbody td { padding: 0 8px; line-height: 1.13; }
+body.shot-board #board-table tbody td { padding: 0 8px; line-height: 1.08; }
 body.shot-board #board-table td br { display: none; }
 body.shot-board #board-table .pname { font-size: 12.3px; }
 body.shot-board #board-table .pslug { font-size: 10.5px; margin-left: 6px; }
@@ -305,9 +288,7 @@ body.shot-board .pager { margin-top: 5px; font-size: 12px; }
 body.shot-board .pager .pbtn { padding: 3px 11px; }
 body.shot-board .note { display: none; }
 
-/* case frame: a touch tighter than the shipped case file — round 4 also
-   recovers the height the §1 term waterfall and the §7 plan derivation add,
-   so the nine-step court order still closes inside the frame */
+/* Case frame: tighter than the shipped case file, so the nine steps still close inside the frame. */
 body.shot-detail .band { padding: 7px 20px 7px; }
 body.shot-detail .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
 body.shot-detail .band h1 { font-size: 20px; }
@@ -330,9 +311,7 @@ body.shot-detail #view-detail .scenario .s-value { font-size: 17px; }
 body.shot-detail table.wf { font-size: 10.9px; line-height: 1.12; }
 body.shot-detail table.wf td { padding: 0 5px; }
 
-/* model frame: the board cover blocks belong to the board view; the model
-   frame carries the measurement tables and closes on their card boundary,
-   with the remaining exhibits continuing below on the live tab */
+/* Model frame: cover blocks hidden; the measurement tables close on their card boundary. */
 body.shot-model .band { padding: 13px 20px 13px; }
 body.shot-model .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
 body.shot-model .band h1 { font-size: 20px; }

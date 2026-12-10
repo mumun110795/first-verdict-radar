@@ -1,4 +1,4 @@
-// Functional test of the 16 mandatory dashboard features against the built
+// Functional test of the dashboard's feature set against the built
 // dashboard in out/, driven through headless Chromium. Every expectation is
 // recomputed independently here from window.FVR (the same data file main.ts
 // wrote) — the page is never trusted to grade itself.
@@ -17,16 +17,20 @@ rmSync(dlDir, { recursive: true, force: true });
 mkdirSync(dlDir, { recursive: true });
 
 // ---- independent model of the page's economics (spec constants) ----
+// Gate v1.6 basis, v1.6.1 bars: $10,000 capital per case, 12-week horizon,
+// T-bill carry at 4.00% annual; Farm now at $25 net/hour, Marginal at $0.
+const TBILL_ANNUAL = 0.04;
 const dataJs = readFileSync(join(outDir, 'data.js'), 'utf8');
 const FVR = new Function(`${dataJs.replace('window.FVR =', 'return')}`)();
-const CAP_USD = 3000;
-function econ(r, sharePct = 0.1, weeks = 8) {
+function econ(r, capital = 10000, weeks = 12) {
   const hours = r.farm.setupHours + r.farm.weeklyHours * weeks;
   const cost = r.farm.fixedCost + r.farm.weeklyCost * weeks;
-  const gross = r.odds * Math.min(r.fitted_p25 * (sharePct / 100), CAP_USD);
-  const net = gross - cost;
+  const share = r.tvl_usd > 0 ? capital / r.tvl_usd : 0;
+  const gross = r.odds * share * r.fitted_p25;
+  const carry = capital * TBILL_ANNUAL * (weeks / 52);
+  const net = gross - cost - carry;
   const nethr = net / hours;
-  return { hours, cost, gross, net, nethr, verdict: nethr >= 30 ? 'Farm now' : nethr >= 8 ? 'Marginal' : 'Skip' };
+  return { hours, cost, carry, gross, net, nethr, verdict: nethr >= 25 ? 'Farm now' : nethr >= 0 ? 'Marginal' : 'Skip' };
 }
 const tierOf = (tvl) => (tvl >= 1e9 ? 'T1' : tvl >= 1e8 ? 'T2' : tvl >= 1e7 ? 'T3' : 'T4');
 const countWhere = (fn) => FVR.rows.filter(fn).length;
@@ -79,23 +83,23 @@ try {
   report(3, 'Tier filter', t1Shown === t1Exp, `Tier 1 shows ${t1Shown}, independently computed ${t1Exp}`);
 
   // 4 — plan cap builds a funded shortlist
-  const cap = 500;
+  const cap = 35000;
   await setInput('f-cap', String(cap));
   const planText = await ev(`document.querySelectorAll('.panel')[0].textContent.replace(/\\s+/g, ' ')`);
   const cands = FVR.rows.map((r) => ({ r, e: econ(r) })).filter((x) => x.e.net > 0).sort((a, b) => b.e.nethr - a.e.nethr);
   let spent = 0, chosen = 0;
-  for (const c of cands) { if (spent + c.e.cost <= cap) { spent += c.e.cost; chosen++; } }
-  const planOk = planText.includes(`${chosen} cases`) && planText.includes(`$${Math.round(spent).toLocaleString('en-US')} of $${cap}`);
+  for (const c of cands) { const commit = 10000 + c.e.cost; if (spent + commit <= cap) { spent += commit; chosen++; } }
+  const planOk = planText.includes(`${chosen} cases`) && planText.includes(`$${Math.round(spent).toLocaleString('en-US')} of $${cap.toLocaleString('en-US')}`);
   await setInput('f-cap', '');
   report(4, 'Plan cap shortlist', planOk, `panel says "${planText.slice(0, 140)}…"; independent plan: ${chosen} cases, $${Math.round(spent)} of $${cap}`);
 
-  // 5 — farmer-share slider recomputes verdicts live
-  await setInput('f-share', '0.5');
+  // 5 — capital slider recomputes verdicts live
+  await setInput('f-capital', '25000');
   const chipsAfter = await ev(`[...document.querySelectorAll('#chips .chip')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);
   const expAfter = { 'Farm now': 0, Marginal: 0, Skip: 0 };
-  FVR.rows.forEach((r) => expAfter[econ(r, 0.5).verdict]++);
-  await setInput('f-share', '0.1');
-  report(5, 'Slider recomputes verdicts live', chipsAfter.includes(`Farm now ${expAfter['Farm now']}`) && chipsAfter.includes(`Skip ${expAfter['Skip']}`), `at 0.50% share chips="${chipsAfter}"; expected Farm now ${expAfter['Farm now']}, Skip ${expAfter['Skip']}`);
+  FVR.rows.forEach((r) => expAfter[econ(r, 25000).verdict]++);
+  await setInput('f-capital', '10000');
+  report(5, 'Capital slider recomputes verdicts live', chipsAfter.includes(`Farm now ${expAfter['Farm now']}`) && chipsAfter.includes(`Skip ${expAfter['Skip']}`), `at $25,000 capital chips="${chipsAfter}"; expected Farm now ${expAfter['Farm now']}, Skip ${expAfter['Skip']}`);
 
   // 6 — search
   const probe = FVR.rows[40];
@@ -134,11 +138,12 @@ try {
 
   // 10 — reset restores defaults
   await ev(`[...document.querySelectorAll('#chips .chip')].find(c => c.getAttribute('data-chip') === 'Skip').click()`);
-  await setInput('f-share', '0.4');
+  await setInput('f-capital', '25000');
   await ev(`document.getElementById('f-reset').click()`);
   const afterReset = await matchCount();
-  const shareLabel = await ev(`document.getElementById('share-val').textContent`);
-  report(10, 'Reset restores defaults', afterReset === 198 && shareLabel === '0.10%', `after reset: ${afterReset} cases match, share label ${shareLabel}`);
+  const capitalLabel = await ev(`document.getElementById('capital-val').textContent`);
+  const weeksLabel10 = await ev(`document.getElementById('weeks-val').textContent`);
+  report(10, 'Reset restores defaults', afterReset === 198 && capitalLabel === '$10,000' && weeksLabel10 === '12 wk', `after reset: ${afterReset} cases match, capital label ${capitalLabel}, weeks label ${weeksLabel10}`);
 
   // 11 — exports download the full filtered set
   const waitForFile = async (suffix, tries = 40) => {
@@ -192,8 +197,8 @@ try {
   const weeksLabel = await ev(`document.getElementById('weeks-val').textContent`);
   const chipsWeeks = await ev(`[...document.querySelectorAll('#chips .chip')].map(c => c.textContent.replace(/\s+/g, ' ').trim()).join(' | ')`);
   const expWeeks = { 'Farm now': 0, Skip: 0 };
-  FVR.rows.forEach((r) => expWeeks[econ(r, 0.1, 16).verdict]++);
-  await setInput('f-weeks', '8');
+  FVR.rows.forEach((r) => expWeeks[econ(r, 10000, 16).verdict]++);
+  await setInput('f-weeks', '12');
   report(17, 'Horizon slider recomputes verdicts live', weeksLabel === '16 wk' && chipsWeeks.includes(`Farm now ${expWeeks['Farm now']}`) && chipsWeeks.includes(`Skip ${expWeeks['Skip']}`), `at 16 wk chips="${chipsWeeks}"; expected Farm now ${expWeeks['Farm now']}, Skip ${expWeeks['Skip']}`);
 
   // 18 — sort by TVL and by net/hour (remaining sort orders)
@@ -263,17 +268,17 @@ try {
   const s1Text = await ev(`document.querySelectorAll('#detail-body .card')[0].textContent.replace(/\\s+/g, ' ')`);
   const wfSum = top.waterfall.terms.reduce((s, t) => s + t.log, 0);
   const wfOk = Math.abs(wfSum - top.waterfall.logP25) < 0.002 && Math.abs(Math.pow(10, top.waterfall.logP25) / top.fitted_p25 - 1) < 0.01;
-  report(23, 'Case §1 term-by-term waterfall reconciles', wfRows === 10 && wfSubs === 2 && wfOk && s1Text.includes('TERM BY TERM') && s1Text.includes(money(top.fitted_p50)) && s1Text.includes(money(top.fitted_p25)) && s1Text.includes(money(top.implied_value_usd)), `rows=${wfRows} (8 terms + P50 subtotal + P25 total); sum of term logs=${wfSum.toFixed(4)} vs logP25=${top.waterfall.logP25}; 10^logP25 within 1% of fitted_p25=${wfOk}; §1 prints P50 ${money(top.fitted_p50)}, P25 ${money(top.fitted_p25)}, implied ${money(top.implied_value_usd)}`);
+  report(23, 'Case §1 term-by-term waterfall reconciles', wfRows === 10 && wfSubs === 2 && wfOk && s1Text.includes('TERM BY TERM') && s1Text.includes(money(top.fitted_p50)) && s1Text.includes(money(top.fitted_p25)) && s1Text.includes(money(top.implied_value_usd)), `rows=${wfRows} (8 terms + P50 subtotal + P25 total); sum of term logs=${wfSum.toFixed(4)} vs logP25=${top.waterfall.logP25}; 10^logP25 within 1% of fitted_p25=${wfOk}; §1 prints P50 ${money(top.fitted_p50)}, P25 ${money(top.fitted_p25)}, EV ${money(top.implied_value_usd)}`);
 
-  // 24 — §7 plan derivation shows reward / cost / break-even with arithmetic
+  // 24 — §7 plan derivation shows reward / cost / carry / break-even with arithmetic
   const s7Text = await ev(`document.querySelectorAll('#detail-body .card')[6].textContent.replace(/\\s+/g, ' ')`);
   const eTop = econ(top);
-  const cappedShare = Math.min(top.fitted_p25 * 0.001, CAP_USD);
-  const bePct = (eTop.cost / cappedShare * 100).toFixed(2) + '%';
-  const planOk24 = s7Text.includes('Reward, derived') && s7Text.includes('Cost, derived') && s7Text.includes('Break-even') &&
-    s7Text.includes(money2(eTop.gross)) && s7Text.includes(money2(eTop.cost)) && s7Text.includes(bePct) &&
-    Math.abs(top.plan.breakEvenOdds * 100 - parseFloat(bePct)) < 0.011 && Math.abs(top.plan.cappedShare - cappedShare) < 0.01;
-  report(24, 'Case §7 plan derivation (reward / cost / break-even)', planOk24, `§7 shows reward ${money2(eTop.gross)}, cost ${money2(eTop.cost)}, break-even odds ${bePct}; payload plan agrees (breakEvenOdds=${(top.plan.breakEvenOdds * 100).toFixed(2)}%, cappedShare=${money(top.plan.cappedShare)})`);
+  const rewardBase = top.fitted_p25 * (10000 / top.tvl_usd);
+  const bePct = ((eTop.cost + eTop.carry) / rewardBase * 100).toFixed(2) + '%';
+  const planOk24 = s7Text.includes('Reward, derived') && s7Text.includes('Cost, derived') && s7Text.includes('Carry, derived') && s7Text.includes('Break-even') &&
+    s7Text.includes(money2(eTop.gross)) && s7Text.includes(money2(eTop.cost)) && s7Text.includes(money2(eTop.carry)) && s7Text.includes(bePct) &&
+    Math.abs(top.plan.breakEvenOdds * 100 - parseFloat(bePct)) < 0.011 && Math.abs(top.plan.rewardBase - rewardBase) < 0.01 && Math.abs(top.plan.carry - eTop.carry) < 0.02 && top.plan.capital === 10000;
+  report(24, 'Case §7 plan derivation (reward / cost / carry / break-even)', planOk24, `§7 shows reward ${money2(eTop.gross)}, cost ${money2(eTop.cost)}, carry ${money2(eTop.carry)}, break-even odds ${bePct}; payload plan agrees (breakEvenOdds=${(top.plan.breakEvenOdds * 100).toFixed(2)}%, rewardBase=${money(top.plan.rewardBase)}, carry=${money2(top.plan.carry)})`);
   await ev(`document.getElementById('d-back').click()`);
 
   // 25 — cover prints the label-shuffle placebo for the odds model
@@ -282,6 +287,17 @@ try {
   const num4 = (x) => x.toFixed(4);
   const plOk = panelText.includes('Placebo') && panelText.includes(num4(pl.mean)) && pl.mean > 0.35 && pl.mean < 0.65 && pl.mean < FVR.model.measure614.blind.mean - 0.2 && pl.reps.length === 10;
   report(25, 'Cover placebo (labels shuffled, refit)', plOk, `panel 04 prints placebo AUC ${num4(pl.mean)} ± ${pl.sd.toFixed(4)} over ${pl.reps.length} reps; real-label blind=${num4(FVR.model.measure614.blind.mean)}; chance=0.50`);
+
+  // 26 — farm-bar sensitivity (gate v1.6.1) is on the cover and matches the payload
+  const farmPanelText = await ev(`document.querySelectorAll('.panel')[0].textContent.replace(/\\s+/g, ' ')`);
+  const fs = FVR.model.farmSensitivity;
+  const sensOk = farmPanelText.includes('Bars (gate v1.6.1): Farm now ≥ $25/hr, Marginal ≥ $0/hr') &&
+    farmPanelText.includes('Sensitivity (Yua 9681 vs recomputed)') && fs.length === 3 &&
+    farmPanelText.includes(`${fs[0].farm}/${fs[0].marginal}/${fs[0].skip}`) &&
+    farmPanelText.includes(`M${fs[1].yuaReported} vs ${fs[1].marginal}`) &&
+    farmPanelText.includes(`${fs[2].farm}/${fs[2].marginal}/${fs[2].skip}`) &&
+    farmPanelText.includes(fs[0].yuaReported) && farmPanelText.includes(fs[2].yuaReported);
+  report(26, 'Farm-bar sensitivity on the cover (Yua vs recomputed)', sensOk, `farm panel: "${farmPanelText.slice(0, 320)}…"; payload rows: ${fs.map((s) => `${s.farm}/${s.marginal}/${s.skip} (Yua ${s.yuaReported})`).join(' · ')}`);
 
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
