@@ -1,4 +1,3 @@
-/* First Verdict Radar. */
 (function () {
   'use strict';
   var D = window.FVR;
@@ -19,7 +18,6 @@
   var S = { chip: 'All', tier: 'all', cap: null, capital: 10000, weeks: 12, q: '', category: 'all', chain: 'all', sort: 'rank', page: 1 };
   var L = { q: '', cls: 'all', page: 1 };
 
-  /* Live economics; mirrors lib/model.ts. */
   function econ(row) {
     var hours = row.farm.setupHours + row.farm.weeklyHours * S.weeks;
     var cost = row.farm.fixedCost + row.farm.weeklyCost * S.weeks;
@@ -76,27 +74,27 @@
     D.rows.forEach(function (r) { counts[r.verdict]++; });
     var kpis = [
       ['Ranked protocols', String(m.ranked), 'of ' + m.total + ' accounted', false],
-      ['Watchlist covered', m.watchlist + ' / ' + m.watchlist, 'every house case on board', false],
+      ['Watchlist covered', m.watchlist + ' / ' + m.watchlist, 'all on the board', false],
       ['Top expected value (EV)', money(m.topImplied), esc(m.topName), true],
-      ['Median expected value (EV)', money(m.medianImplied), 'across the ' + m.ranked + ' cases', false],
-      ['EV pool', money(m.evPool), 'sum of expected values (EV)', false],
-      ['Farm now verdicts', String(counts['Farm now']), 'at the default plan settings', false]
+      ['Median expected value', money(m.medianImplied), 'across ' + m.ranked + ' cases', false],
+      ['EV pool', money(m.evPool), 'sum of all EV', false],
+      ['Farm now verdicts', String(counts['Farm now']), 'at the default plan', false]
     ];
     $('kpis').innerHTML = kpis.map(function (k) {
       return '<div class="kpi' + (k[3] ? ' accent' : '') + '"><div class="k-label">' + k[0] + '</div><div class="k-value">' + k[1] + '</div><div class="k-sub">' + k[2] + '</div></div>';
     }).join('');
     var b = D.model.measure614.blind, w = D.model.measure614.wf;
     $('integrity').innerHTML =
-      '<span>Ledger closed: <b>' + m.live + ' + ' + m.ranked + ' + ' + m.aside + ' = ' + m.total + '</b></span>' +
-      '<span>Watchlist <b>' + m.watchlist + '/' + m.watchlist + '</b> on board</span>' +
-      '<span>Board recomputed <b>' + m.ranked + '/' + m.ranked + '</b> from the sealed snapshot</span>' +
+      '<span>Ledger <b>' + m.live + ' + ' + m.ranked + ' + ' + m.aside + ' = ' + m.total + '</b></span>' +
+      '<span>Watchlist <b>' + m.watchlist + '/' + m.watchlist + '</b></span>' +
+      '<span>Recomputed <b>' + m.ranked + '/' + m.ranked + '</b> from the sealed snapshot</span>' +
       '<span>Two runs <b>byte-identical</b></span>' +
-      '<span>Held-out proof: blind <b>' + num4(b.mean) + '</b> · walk-forward <b>' + num4(w.pooledAuc) + '</b> (rank614)</span>';
+      '<span>Held-out: blind <b>' + num4(b.mean) + '</b> · WF <b>' + num4(w.pooledAuc) + '</b> (rank614)</span>';
     var f = D.formula, beta = f.beta;
     var growthSeg = f.droppedTerms.indexOf('7d growth') >= 0 ? '' : ' − ' + Math.abs(beta[4]).toFixed(2) + '·7d growth';
-    $('formula-row').innerHTML = '<span class="f-label">Expected-value (EV) formula</span>' +
+    $('formula-row').innerHTML = '<span class="f-label">EV formula</span>' +
       'log10 launch value = ' + beta[0].toFixed(2) + ' + ' + beta[1].toFixed(2) + '·log10 TVL + ' + beta[2].toFixed(2) + '·log10(1+chains) ' + (beta[3] < 0 ? '− ' : '+ ') + Math.abs(beta[3]).toFixed(2) + '·age' + growthSeg + ' + category offset' +
-      ' → P25 quote (×' + (Math.pow(10, -0.6745 * f.sigma)).toFixed(2) + '), calibration ×' + f.calib.toFixed(2) + '; EV = odds × P25 quote — the board ranks by EV';
+      ' → P25 quote (×' + (Math.pow(10, -0.6745 * f.sigma)).toFixed(2) + '), calibration ×' + f.calib.toFixed(2) + ' · EV = odds × P25 quote · board ranks by EV';
     var a = D.accounting, total = m.total;
     var seg = a.segments.map(function (s, i) {
       var cls = ['live', 'ranked', 'aside'][i];
@@ -104,12 +102,12 @@
     }).join('');
     var legend = a.segments.map(function (s, i) {
       var cls = ['live', 'ranked', 'aside'][i];
-      var col = cls === 'live' ? '#17202b' : cls === 'ranked' ? '#b98f35' : '#eee0c0';
+      var col = cls === 'live' ? '#f5efdd' : cls === 'ranked' ? '#c79a3b' : 'rgba(245,239,221,.35)';
       return '<span><span class="sw" style="background:' + col + '"></span>' + s.label + ' <b>' + s.n + '</b></span>';
     }).join('');
-    var asideTxt = a.asideGroups.slice(0, 3).map(function (g) { return g.reason + ' ' + g.n; }).join('; ');
+    var asideTxt = a.asideGroups.slice(0, 3).map(function (g) { return g.reason.replace(/^category /, '') + ' ' + g.n; }).join(' · ');
     $('accounting').innerHTML = '<div class="segbar">' + seg + '</div><div class="legend">' + legend +
-      '<span class="fine">' + a.neverRanked + ' never reached the board · ' + a.rankedNotWatchlist + ' ranked protocols are not on the house watchlist · set aside: ' + esc(asideTxt) + '</span></div>';
+      '<span class="fine">' + a.neverRanked + ' never reached the board · ' + a.rankedNotWatchlist + ' ranked off-watchlist · set aside: ' + esc(asideTxt) + '</span></div>';
   }
 
   function renderChips() {
@@ -120,10 +118,9 @@
     }).join('');
   }
 
-  // Sensitivity.
   function sensitivityLine() {
     var fs = D.model.farmSensitivity;
-    return sensitivityShort().replace('M' + fs[1].yuaReported + ' vs', 'Marginal ' + fs[1].yuaReported + ' (Yua reported Marginal only) vs').replace('Sensitivity (Yua 9681 vs recomputed): ', 'Sensitivity — Yua seq 9681 vs recomputed from the frozen snapshot: ') + ' Yua\'s rows do not reproduce from the deposited model; the board ships the recomputed counts.';
+    return sensitivityShort().replace('M' + fs[1].yuaReported + ' vs', 'Marginal ' + fs[1].yuaReported + ' (Yua reported Marginal only) vs').replace('Sensitivity (Yua 9681 vs recomputed): ', 'Sensitivity — Yua seq 9681 vs recomputed from the frozen snapshot: ') + ' Yua\'s rows do not reproduce; the board ships recomputed counts.';
   }
 
   function sensitivityShort() {
@@ -137,30 +134,30 @@
     var top = null;
     rows.forEach(function (r) { counts[r._e.verdict]++; if (!top || r._e.nethr > top._e.nethr) top = r; });
     var plan = planSelection();
-    var farmPanel = '<p><b>' + counts['Farm now'] + '</b> Farm now · <b>' + counts['Marginal'] + '</b> Marginal · <b>' + counts['Skip'] + '</b> Skip at current sliders</p>' +
-      '<p>Best: <b>' + esc(top.name) + '</b> at <b>' + money2(top._e.nethr) + '</b> net per hour · rank range <b>#' + top.rank_lo + '–#' + top.rank_hi + '</b></p>' +
-      (plan ? '<p>Plan under the cap: <b>' + plan.count + ' cases</b>, ' + money(plan.spent) + ' of ' + money(S.cap) + ' committed, ' + money(plan.net) + ' expected net</p>'
-            : '<p>Set a plan cap for a funded shortlist.</p>') +
-      '<p>Bars (gate v1.6.1): Farm now ≥ $25/hr, Marginal ≥ $0/hr. ' + sensitivityShort() + '</p>';
+    var farmPanel = '<p class="p-big"><b>' + counts['Farm now'] + '</b> Farm now · <b>' + counts['Marginal'] + '</b> Marginal · <b>' + counts['Skip'] + '</b> Skip</p>' +
+      '<p>Best: <b>' + esc(top.name) + '</b> <b>' + money2(top._e.nethr) + '</b>/hr · ranks <b>#' + top.rank_lo + '–#' + top.rank_hi + '</b></p>' +
+      (plan ? '<p>Plan under the cap: <b>' + plan.count + ' cases</b>, ' + money(plan.spent) + ' of ' + money(S.cap) + ' committed, ' + money(plan.net) + ' expected net</p>' : '') +
+      '<p class="fine">Bars (gate v1.6.1): Farm now ≥ $25/hr, Marginal ≥ $0/hr. ' + sensitivityShort() + '</p>';
     var top5 = D.rows.slice(0, 5).reduce(function (s, r) { return s + r.implied_value_usd; }, 0);
     var inTop20 = D.rows.slice(0, 20).filter(function (r) { return r.watchlist; }).length;
-    var boardPanel = '<p>Top 5 cases hold <b>' + (top5 / D.meta.evPool * 100).toFixed(1) + '%</b> of the EV pool</p>' +
-      '<p>Median EV <b>' + money(D.meta.medianImplied) + '</b> · <b>' + inTop20 + '</b> of the top 20 on the watchlist</p>';
+    var boardPanel = '<p class="p-big">Top 5 hold <b>' + (top5 / D.meta.evPool * 100).toFixed(1) + '%</b> of the EV pool</p>' +
+      '<p>Median EV <b>' + money(D.meta.medianImplied) + '</b></p>' +
+      '<p><b>' + inTop20 + '</b> of the top 20 on the watchlist</p>';
     var f = D.formula;
-    var valuePanel = '<p>Fit on <b>' + f.comps + '</b> priced peers · residual σ <b>' + f.sigma.toFixed(3) + '</b> log10</p>' +
-      '<p>Held-out median miss <b>' + f.heldOutMisses[0].toFixed(2) + '×</b> / <b>' + f.heldOutMisses[1].toFixed(2) + '×</b> on two sealed tests</p>' +
-      '<p>Quotes at the <b>P25</b> of the fit · calibration ×<b>' + f.calib.toFixed(3) + '</b></p>';
+    var valuePanel = '<p class="p-big"><b>' + f.comps + '</b> priced peers · σ <b>' + f.sigma.toFixed(3) + '</b></p>' +
+      '<p>Held-out miss <b>' + f.heldOutMisses[0].toFixed(2) + '× / ' + f.heldOutMisses[1].toFixed(2) + '×</b></p>' +
+      '<p><b>P25</b> quotes · calibration ×<b>' + f.calib.toFixed(3) + '</b></p>';
     var b6 = D.model.measure614, b7 = D.model.measure758, pl = D.model.placebo614;
-    var oddsPanel = '<p>Blind (A) rank614: <b>' + num4(b6.blind.mean) + '</b> ± ' + b6.blind.sd.toFixed(4) + ' — <span class="pass">PASS ≥ 0.83</span></p>' +
-      '<p>Walk-forward rank614: <b>' + num4(b6.wf.pooledAuc) + '</b> — <span class="pass">PASS ≥ 0.70</span></p>' +
-      '<p>Same model on all758: blind ' + num4(b7.blind.mean) + ' · WF ' + num4(b7.wf.pooledAuc) + '</p>' +
-      '<p>Placebo — train labels shuffled, model refit: AUC <b>' + num4(pl.mean) + '</b> ± ' + pl.sd.toFixed(4) + ' over 10 reps; chance is 0.50, the real labels score ' + num4(b6.blind.mean) + '.</p>';
+    var oddsPanel = '<p class="p-big">Blind <b>' + num4(b6.blind.mean) + '</b> · WF <b>' + num4(b6.wf.pooledAuc) + '</b></p>' +
+      '<p>rank614 — <span class="pass">PASS ≥ 0.83 / ≥ 0.70</span> · ±' + b6.blind.sd.toFixed(4) + '</p>' +
+      '<p>all758: blind ' + num4(b7.blind.mean) + ' · WF ' + num4(b7.wf.pooledAuc) + '</p>' +
+      '<p>Placebo <b>' + num4(pl.mean) + '</b> ± ' + pl.sd.toFixed(4) + ' · chance 0.50</p>';
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });
     var medWidth = widths[Math.floor(widths.length / 2)];
     var topRow = D.rows[0];
-    var rangePanel = '<p>Worst blind repetition: <b>' + num4(D.model.worstBlock.worstBlindRep) + '</b> · worst WF fold: <b>' + num4(D.model.worstBlock.worstWfFold) + '</b></p>' +
-      '<p>Median bootstrap rank range spans <b>' + medWidth + '</b> places (48 resamples)</p>' +
-      '<p>Top case spans <b>#' + topRow.rank_lo + '–#' + topRow.rank_hi + '</b> · <b>' + moneyM(topRow.value_lo) + '–' + moneyM(topRow.value_hi) + '</b> — widest range on the board.</p>';
+    var rangePanel = '<p class="p-big">Worst rep/fold <b>' + num4(D.model.worstBlock.worstBlindRep) + ' / ' + num4(D.model.worstBlock.worstWfFold) + '</b></p>' +
+      '<p>Median range <b>' + medWidth + '</b> places · 48 resamples</p>' +
+      '<p>Top case <b>#' + topRow.rank_lo + '–#' + topRow.rank_hi + '</b> · <b>' + moneyM(topRow.value_lo) + '–' + moneyM(topRow.value_hi) + '</b></p>';
     var panels = [
       ['01', 'FARM PANEL', farmPanel], ['02', 'BOARD READING', boardPanel], ['03', 'VALUE MODEL', valuePanel],
       ['04', 'TOKEN ODDS', oddsPanel], ['05', 'RANGE HONESTY', rangePanel]
@@ -212,7 +209,7 @@
     var html = pagerHtml(S.page, pages, rows.length === 0 ? 0 : start + 1, Math.min(rows.length, start + PAGE), rows.length);
     $('pager-top').innerHTML = html;
     $('pager-bottom').innerHTML = html;
-    $('match-note').textContent = rows.length + ' of ' + D.rows.length + ' cases match the current filters. Click any row to open its case file.';
+    $('match-note').textContent = rows.length + ' of ' + D.rows.length + ' cases match. Click a row to open its case file.';
   }
 
   function filteredLedger() {
@@ -237,12 +234,12 @@
     var html = pagerHtml(L.page, pages, rows.length === 0 ? 0 : start + 1, Math.min(rows.length, start + PAGE), rows.length);
     $('l-pager-top').innerHTML = html;
     $('l-pager-bottom').innerHTML = html;
-    $('l-count').textContent = rows.length + ' protocols shown of ' + D.ledger.length + ' in the ledger.';
+    $('l-count').textContent = rows.length + ' protocols shown of ' + D.ledger.length + '.';
   }
 
   function renderComps() {
     var f = D.formula;
-    $('comps-note').textContent = 'The peer set: ' + D.comps.length + ' live-token protocols with a recorded market cap. The value model is fitted on these rows only; STATUS marks them as the peer set the court admits.';
+    $('comps-note').textContent = 'The peer set: ' + D.comps.length + ' live-token protocols with a recorded market cap — the only rows the value model is fitted on.';
     $('comps-body').innerHTML = D.comps.map(function (c) {
       return '<tr><td><span class="pname">' + esc(c.name) + '</span><br><span class="pslug">' + esc(c.slug) + '</span></td>' +
         '<td>' + esc(c.category || 'Uncategorized') + '</td><td class="num">' + money(c.tvl_usd) + '</td>' +
@@ -262,9 +259,9 @@
     var gateTxt = gate ? '<p>Gate: blind <b>' + num4(meas.blind.mean) + '</b> (bar 0.83) · WF <b>' + num4(meas.wf.pooledAuc) + '</b> (bar 0.70) — <span class="pass">BOTH PASS</span></p>' : '<p>Transparency universe: reported alongside, never gated on.</p>';
     return '<div class="card"><h3>' + title + '</h3>' +
       '<table class="mini"><thead><tr><th>Rep</th><th class="num">Seed</th><th class="num">Blind AUC</th><th class="num">Brier</th><th class="num">Test n</th></tr></thead><tbody>' + reps + '</tbody></table>' +
-      '<p>Blind (A), 10 repetitions: mean AUC <b>' + num4(meas.blind.mean) + '</b> ± ' + meas.blind.sd.toFixed(4) + ', range ' + num4(meas.blind.min) + '–' + num4(meas.blind.max) + ', mean Brier ' + meas.blind.meanBrier.toFixed(4) + '</p>' +
+      '<p>Blind (A) ×10: mean <b>' + num4(meas.blind.mean) + '</b> ± ' + meas.blind.sd.toFixed(4) + ' · range ' + num4(meas.blind.min) + '–' + num4(meas.blind.max) + ' · Brier ' + meas.blind.meanBrier.toFixed(4) + '</p>' +
       '<table class="mini"><thead><tr><th>Fold</th><th class="num">AUC</th><th class="num">Brier</th><th class="num">Test n</th></tr></thead><tbody>' + folds + '</tbody></table>' +
-      '<p>Walk-forward pooled AUC <b>' + num4(meas.wf.pooledAuc) + '</b>, Brier ' + meas.wf.pooledBrier.toFixed(4) + ', n=' + meas.wf.n + ' (' + meas.wf.excludedNoDate + ' protocols without a listing date sit out the walk-forward)</p>' + gateTxt + '</div>';
+      '<p>WF pooled <b>' + num4(meas.wf.pooledAuc) + '</b> · Brier ' + meas.wf.pooledBrier.toFixed(4) + ' · n=' + meas.wf.n + ' (' + meas.wf.excludedNoDate + ' without a listing date sit out)</p>' + gateTxt + '</div>';
   }
 
   function renderModel() {
@@ -286,17 +283,17 @@
       measureCard('B · MEASUREMENT — ALL758, TRANSPARENCY', mo.measure758, false) +
       '<div class="card"><h3><span class="p-no">C</span>VALUE MODEL — FITTED PEER VALUE</h3>' +
       '<p>log10 launch value = ' + f.beta.map(function (b, i) { return b.toFixed(3) + '·x' + i; }).join(' + ') + ' + category offset (shrunk n/(n+' + f.shrinkK + '), capped ±0.75)</p>' +
-      (f.droppedTerms.length ? '<p>Struck before fitting: <b>' + f.droppedTerms.join(', ') + '</b> — the gate v1.6 grind\'s refits without it missed less out of sample, so the shipped fit never carries it and it has no removal row below.</p>' : '') +
-      '<p>Fitted on <b>' + f.comps + '</b> priced peers · σ <b>' + f.sigma.toFixed(3) + '</b> · calibration ×<b>' + f.calib.toFixed(3) + '</b> · quotes at P25</p>' +
-      '<p>Two held-out tests (sealed halves): median miss <b>' + f.heldOutMisses[0].toFixed(2) + '×</b> / <b>' + f.heldOutMisses[1].toFixed(2) + '×</b></p>' +
-      '<p>Term-removal test on the pooled held-out pool: the full model\'s median miss is <b>' + f.terms[0].missFull.toFixed(2) + '×</b>; each row refits with one term struck, and the last column divides by the full model — below ×1.00 means the struck term was hurting out of sample.</p>' +
+      (f.droppedTerms.length ? '<p>Struck before fitting: <b>' + f.droppedTerms.join(', ') + '</b> — refits without it missed less out of sample; no removal row.</p>' : '') +
+      '<p>Fitted on <b>' + f.comps + '</b> priced peers · σ <b>' + f.sigma.toFixed(3) + '</b> · calibration ×<b>' + f.calib.toFixed(3) + '</b> · P25 quotes</p>' +
+      '<p>Held-out tests (sealed halves): median miss <b>' + f.heldOutMisses[0].toFixed(2) + '× / ' + f.heldOutMisses[1].toFixed(2) + '×</b></p>' +
+      '<p>Term-removal on the pooled held-out pool (full model <b>' + f.terms[0].missFull.toFixed(2) + '×</b>): each row refits with one term struck; below ×1.00, the term hurt out of sample.</p>' +
       '<table class="mini"><thead><tr><th>Term</th><th class="num">Miss, term removed</th><th class="num">vs full model</th></tr></thead><tbody>' + valueTerms + '</tbody></table></div>' +
       '<div class="card"><h3><span class="p-no">D</span>RANGE HONESTY — THE WORST BLOCK</h3>' +
-      '<p>Worst blind repetition across both universes: <b>' + num4(mo.worstBlock.worstBlindRep) + '</b></p>' +
-      '<p>Worst walk-forward fold: <b>' + num4(mo.worstBlock.worstWfFold) + '</b> — the earliest fold, where the court knows least.</p>' +
-      '<p>Rank ranges on the board come from 48 bootstrap resamples of the priced peer set with the value model refitted each time; odds are held fixed. A case with a wide range is a case the evidence cannot place tightly, and the board says so.</p></div>' +
+      '<p class="p-big">Worst blind rep <b>' + num4(mo.worstBlock.worstBlindRep) + '</b> · worst WF fold <b>' + num4(mo.worstBlock.worstWfFold) + '</b></p>' +
+      '<p>The worst fold is the earliest, where the court knows least.</p>' +
+      '<p>Board rank ranges: 48 bootstrap resamples of the peer set, value model refitted each time, odds held fixed. A wide range is a case the evidence cannot place tightly — and the board says so.</p></div>' +
       '</div>' +
-      '<div class="exhibits"><h3 class="exhibits-title">MORE EXHIBITS — ODDS TERMS, BANNED FIELDS AND THE SELECTION RECORD</h3><div class="model-grid">' +
+      '<div class="exhibits"><h3 class="exhibits-title">MORE EXHIBITS — ODDS TERMS, BANNED FIELDS, SELECTION RECORD</h3><div class="model-grid">' +
       '<div class="card"><h3><span class="p-no">E</span>TOKEN ODDS — RIDGE LOGISTIC, TRAIN-ONLY ENCODINGS</h3>' +
       '<table class="mini"><thead><tr><th>Term</th><th class="num">Coefficient</th><th>Status</th></tr></thead><tbody>' + oddsTerms + '</tbody></table>' +
       '<p>Calibration shift on out-of-fold logits: <b>' + mo.calibShift.toFixed(2) + '</b>. Label: ' + esc(mo.labelNote) + '.</p>' +
@@ -306,6 +303,18 @@
       '<p>Every family the build measured is listed, shipped or not. The shipped design is the one whose numbers appear on the cover.</p>' +
       '<p>' + sensitivityLine() + '</p></div>' +
       '</div></div>';
+  }
+
+  // §8 range bars (same numbers as §1).
+  function rangeBars(row) {
+    var n = D.rows.length, scale = row.value_hi * 1.12;
+    var pc = function (x) { return Math.round(x * 10) / 10; };
+    var rLeft = pc((row.rank_lo - 1) / n * 100), rWidth = Math.max(1.5, pc((row.rank_hi - row.rank_lo + 1) / n * 100));
+    var vLeft = pc(row.value_lo / scale * 100), vWidth = pc((row.value_hi - row.value_lo) / scale * 100), vMark = pc(row.fitted_p25 / scale * 100);
+    return '<div class="rbars">' +
+      '<div class="rbar"><span class="rb-label">Rank</span><span class="rb-track"><span class="rb-fill" style="left:' + rLeft + '%;width:' + rWidth + '%"></span></span><span class="rb-val">#' + row.rank_lo + '–#' + row.rank_hi + '</span></div>' +
+      '<div class="rbar"><span class="rb-label">P25 quote</span><span class="rb-track"><span class="rb-fill" style="left:' + vLeft + '%;width:' + vWidth + '%"></span><span class="rb-mark" style="left:' + vMark + '%"></span></span><span class="rb-val">' + moneyM(row.value_lo) + '–' + moneyM(row.value_hi) + '</span></div>' +
+      '<p class="fine">Gold span = bootstrap range · tick = filed P25 · rank track #1 → #' + n + '.</p></div>';
   }
 
   function openDetail(slug) {
@@ -342,7 +351,6 @@
       wf.terms.slice(6).map(wfRow).join('') +
       '<tr class="wf-sub"><td colspan="3">Quoted value (P25) · × odds ' + pct(row.odds) + ' → EV ' + money(row.implied_value_usd) + '</td><td class="num">' + totLog.toFixed(3) + '</td><td class="num">' + money(row.fitted_p25) + '</td></tr>' +
       '</tbody></table>';
-    // §7 derivation.
     var pl = row.plan;
     var share = row.tvl_usd > 0 ? S.capital / row.tvl_usd : 0;
     var rewardBase = share * row.fitted_p25;
@@ -352,11 +360,10 @@
       (pl.bridgeFee > 0 ? ' + ' + money2(pl.bridgeFee) + ' bridge fee' : '');
     var weeklyBits = money2(pl.weeklyBase) + (pl.extraChains > 0 ? ' + ' + pl.extraChains + ' × ' + money2(pl.weeklyPerChain) : '');
     var derivBlock = '<div class="deriv">' +
-      '<p><b>Reward, derived:</b> ' + (row.odds * 100).toFixed(2) + '% odds × (' + money(S.capital) + ' capital ÷ ' + money(row.tvl_usd) + ' TVL = ' + (share * 100).toFixed(3) + '% share × P25 quote ' + money(row.fitted_p25) + ' = ' + money2(rewardBase) + ' reward base) = <b>' + money2(e.gross) + '</b>.</p>' +
-      '<p><b>Cost, derived:</b> ' + money2(row.farm.fixedCost) + ' setup (' + costBits + ') + ' + money2(row.farm.weeklyCost) + '/wk (' + weeklyBits + ') × ' + S.weeks + ' wk = <b>' + money2(e.cost) + '</b>, over ' + e.hours.toFixed(1) + ' hours.</p>' +
-      '<p><b>Carry, derived:</b> ' + money(S.capital) + ' × 4.00% × ' + S.weeks + '/52 = <b>' + money2(e.carry) + '</b> — the T-bill yield the same capital would earn risk-free; the plan must beat it.</p>' +
-      '<p><b>Break-even:</b> ' + (beOdds * 100).toFixed(2) + '% odds (' + money2(e.cost + e.carry) + ' of cost and carry ÷ the ' + money2(rewardBase) + ' reward base) cover cost and carry' + (beOdds > 1 ? ' — above 100%, so no feasible launch odds break even on this case' : '') + ' — the fitted odds are ' + pct(row.odds) + ', the reward ' + (e.cost + e.carry > 0 ? (e.gross / (e.cost + e.carry)).toFixed(1) : '0') + '× cost and carry.</p></div>';
-    // §7 bars + decision rule.
+      '<p><b>Reward, derived:</b> ' + (row.odds * 100).toFixed(2) + '% × (' + money(S.capital) + ' ÷ ' + money(row.tvl_usd) + ' TVL × ' + money(row.fitted_p25) + ' P25 = ' + money2(rewardBase) + ' base) = <b>' + money2(e.gross) + '</b>.</p>' +
+      '<p><b>Cost, derived:</b> ' + money2(row.farm.fixedCost) + ' setup (' + costBits + ') + ' + money2(row.farm.weeklyCost) + '/wk (' + weeklyBits + ') × ' + S.weeks + ' = <b>' + money2(e.cost) + '</b> · ' + e.hours.toFixed(1) + ' hrs.</p>' +
+      '<p><b>Carry, derived:</b> ' + money(S.capital) + ' × 4.00% × ' + S.weeks + '/52 = <b>' + money2(e.carry) + '</b> — risk-free yield the plan must beat.</p>' +
+      '<p><b>Break-even:</b> ' + (beOdds * 100).toFixed(2) + '% odds (' + money2(e.cost + e.carry) + ' ÷ ' + money2(rewardBase) + ' base)' + (beOdds > 1 ? ' — above 100%, no feasible odds break even' : '') + '; fitted ' + pct(row.odds) + ', reward ' + (e.cost + e.carry > 0 ? (e.gross / (e.cost + e.carry)).toFixed(1) : '0') + '× cost+carry.</p></div>';
     var fbMax = Math.max(e.gross, e.cost, e.carry);
     var fbRow = function (label, val, cls) {
       return '<div class="fbar"><span class="fb-label">' + label + '</span><span class="fb-track"><span class="fb-fill ' + cls + '" style="width:' + Math.max(2, Math.round(val / fbMax * 100)) + '%"></span></span><span class="fb-val">' + money2(val) + '</span></div>';
@@ -375,21 +382,21 @@
       '<div class="card"><h3><span class="p-no">§2</span>WHY THIS RANK</h3><ul class="why-list">' + why + '</ul></div>' +
       '<div class="card scenario base"><h3><span class="p-no">§3</span>SCENARIO COURT — BASE</h3><div class="s-value">' + money(row.scenarios.base) + '</div>' +
       '<p class="eq">' + pct(row.odds) + ' odds × ' + money(row.fitted_p25) + ' P25 quote = ' + money(row.implied_value_usd) + ' EV</p>' +
-      '<p>The claim as filed: calibrated launch odds times the P25 peer quote — the case\'s expected value (EV). This is the number the board ranks by.</p></div>' +
+      '<p>The claim as filed — the number the board ranks by.</p></div>' +
       '<div class="card scenario bear"><h3><span class="p-no">§4</span>SCENARIO COURT — BEAR</h3><div class="s-value">' + money(row.scenarios.bear) + '</div>' +
-      '<p>The quote holds but the launch slips and the odds decay: 55% of the base claim survives.</p></div>' +
+      '<p>Quote holds, launch slips: 55% of base survives.</p></div>' +
       '<div class="card scenario bull"><h3><span class="p-no">§5</span>SCENARIO COURT — BULL</h3><div class="s-value">' + money(row.scenarios.bull) + '</div>' +
-      '<p>The P75 quote with odds lifted by a third: the claim if the category heats up before the launch.</p></div>' +
+      '<p>P75 quote, odds +⅓: the heated-category claim.</p></div>' +
       '<div class="card"><h3><span class="p-no">§6</span>THE EXHIBITS — NEAREST PRICED PEERS</h3>' +
       '<table class="mini"><thead><tr><th>Peer</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Fitted value</th><th class="num">Miss</th></tr></thead><tbody>' + comps + '</tbody></table>' +
-      '<p>The same-category priced peer leads; the rest are the nearest priced peers by TVL, each with the value model\'s fitted value and its miss on that peer. The full peer set and the fit are on the Model &amp; validation tab.</p></div>' +
+      '<p>Same-category peer first, then nearest by TVL — fitted value and miss from the shipped fit. Full peer set: Model &amp; validation tab.</p></div>' +
       '<div class="card"><h3><span class="p-no">§7</span>FARM ECONOMICS AT THE DEFAULT PLAN</h3><dl class="kv">' +
       '<dt>Capital committed</dt><dd>' + money(S.capital) + '</dd>' +
       '<dt>Net</dt><dd>' + money2(e.net) + '</dd>' +
-      '<dt>Net per hour</dt><dd>' + money2(e.nethr) + '</dd></dl>' + barsBlock + derivBlock +
-      '<p>Priced at the P25 quote; the range behind this verdict is printed in §1 and §8.</p></div>' +
+      '<dt>Net per hour</dt><dd>' + money2(e.nethr) + '</dd></dl>' + barsBlock + derivBlock + '</div>' +
       '<div class="card"><h3><span class="p-no">§8</span>RANGE HONESTY FOR THIS CASE</h3>' +
-      '<p>Across 48 bootstrap resamples of the peer set this case ranked between <b>#' + row.rank_lo + '</b> and <b>#' + row.rank_hi + '</b>, with P25 quotes between <b>' + money(row.value_lo) + '</b> and <b>' + money(row.value_hi) + '</b>. The width of that range is part of the verdict, not a footnote.</p></div>' +
+      '<p>48 bootstrap resamples place this case <b>#' + row.rank_lo + '–#' + row.rank_hi + '</b> of ' + D.rows.length + ', P25 quotes <b>' + money(row.value_lo) + '–' + money(row.value_hi) + '</b>. The width is part of the verdict.</p>' +
+      rangeBars(row) + '</div>' +
       '<div class="card"><h3><span class="p-no">§9</span>COURT ORDER — THE NINE-STEP FARM PLAN</h3><ol class="steps">' + steps + '</ol></div>' +
       '</div>';
     $('view-board').hidden = true;
