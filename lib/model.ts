@@ -184,12 +184,16 @@ export interface OddsConfig {
 }
 
 /**
- * The shipped configuration. It was settled by the build's own disclosed
- * variant registry (see evidence/measurement-report.md): every family tried is
- * listed there with its measured numbers, shipped and unshipped alike.
+ * The shipped configuration, settled by the gate v1.6 grind
+ * (tools/grind-odds.ts; full registry in evidence/measurement-report.md):
+ * candidates were selected by nested/train-CV only — an inner
+ * walk-forward over the 2022/2023 test windows inside the locked
+ * protocol's training era, guarded by train-fold CV of the locked blind
+ * repetitions. Ridge 24 won both selection scores; every candidate's
+ * locked numbers are on the record in the registry.
  */
 export const SHIPPED_ODDS: OddsConfig = {
-  lambda: 6,
+  lambda: 24,
   teMode: 'all',
   loo: true,
   stdTe: true,
@@ -538,13 +542,40 @@ function valueRaw(p: Protocol, medianAge: number, medianGrowth: number, asOfMs: 
   ];
 }
 
-export function fitValueCore(comps: Protocol[], asOf: string, dropTerm: number | null): ValueFit {
+export interface ValueConfig {
+  /** Raw terms to strike (1 log10 TVL, 2 log10 chains, 3 age, 4 7d growth, 5 category offset). */
+  dropTerms: number[];
+  /** Category-offset shrinkage: offset = mean residual × n/(n + shrinkK). */
+  shrinkK: number;
+  /** Category-offset cap, ±log10. */
+  capAbs: number;
+}
+
+/**
+ * The shipped value configuration, settled by the gate v1.6 grind
+ * (tools/grind-value.ts): candidates were selected by 5-fold train-CV
+ * over the priced peers only; dropping the 7d-growth term with the
+ * category offsets shrunk at k = 16 gave the lowest CV median miss
+ * (3.781× against the previous configuration's 3.947×), and the sealed
+ * half-split and time-split protocols corroborate it (3.812× and 3.007×
+ * against 4.179× and 4.150×). Full registry in the measurement report.
+ */
+export const SHIPPED_VALUE: ValueConfig = { dropTerms: [4], shrinkK: 16, capAbs: 0.75 };
+
+export function fitValueCore(
+  comps: Protocol[],
+  asOf: string,
+  dropTerm: number | null,
+  config: ValueConfig = SHIPPED_VALUE,
+): ValueFit {
   const asOfMs = Date.parse(`${asOf}T00:00:00Z`);
   const ages = comps.map((p) => ageYears(p, asOfMs)).filter((v): v is number => v !== null);
   const growths = comps.map(growthFrac).filter((v): v is number => v !== null);
   const medianAge = ages.length > 0 ? median(ages) : 0;
   const medianGrowth = growths.length > 0 ? median(growths) : 0;
-  const keep = [0, 1, 2, 3, 4].filter((i) => i !== dropTerm);
+  const drops = new Set<number>(config.dropTerms);
+  if (dropTerm !== null) drops.add(dropTerm);
+  const keep = [0, 1, 2, 3, 4].filter((i) => !drops.has(i));
   const x = comps.map((p) => {
     const row = valueRaw(p, medianAge, medianGrowth, asOfMs);
     return keep.map((i) => row[i]!);
@@ -566,7 +597,7 @@ export function fitValueCore(comps: Protocol[], asOf: string, dropTerm: number |
     beta[termIdx] = betaKeep[i]!;
   });
   const catOffset = new Map<string, number>();
-  if (dropTerm !== 5) {
+  if (!drops.has(5)) {
     const residByCat = new Map<string, number[]>();
     comps.forEach((p, i) => {
       const pred = valueRaw(p, medianAge, medianGrowth, asOfMs).reduce((s, v, c) => s + v * beta[c]!, 0);
@@ -575,8 +606,8 @@ export function fitValueCore(comps: Protocol[], asOf: string, dropTerm: number |
       residByCat.set(categoryKey(p), arr);
     });
     for (const [cat, residuals] of residByCat) {
-      const shrunk = (mean(residuals) * residuals.length) / (residuals.length + 8);
-      catOffset.set(cat, clamp(shrunk, -0.75, 0.75));
+      const shrunk = (mean(residuals) * residuals.length) / (residuals.length + config.shrinkK);
+      catOffset.set(cat, clamp(shrunk, -config.capAbs, config.capAbs));
     }
   }
   const residuals = comps.map((p, i) => {
@@ -617,11 +648,18 @@ export interface ValueWaterfall {
  * all eight sum to the log of the P25 quote the board ranks by — the same
  * arithmetic buildRadar scores with, re-derived for display.
  */
-export function valueWaterfall(fit: ValueFit, p: Protocol, calib: number, sigma: number): ValueWaterfall {
+export function valueWaterfall(
+  fit: ValueFit,
+  p: Protocol,
+  calib: number,
+  sigma: number,
+  droppedTerms: number[] = [],
+): ValueWaterfall {
   const age = ageYears(p, fit.asOfMs);
   const growth = growthFrac(p);
   const ageUsed = age ?? fit.medianAge;
   const growthUsed = growth ?? fit.medianGrowth;
+  const growthDropped = droppedTerms.includes(4);
   const terms: WaterfallTerm[] = [
     { term: 'Peer baseline', input: 'intercept of the priced-peer fit', log: fit.beta[0]! },
     {
@@ -644,11 +682,12 @@ export function valueWaterfall(fit: ValueFit, p: Protocol, calib: number, sigma:
     },
     {
       term: '7d growth',
-      input:
-        growth !== null
+      input: growthDropped
+        ? 'struck by the gate v1.6 grind — refits without it miss less out of sample; the shipped fit carries no growth term'
+        : growth !== null
           ? `${growth >= 0 ? '+' : '−'}${Math.abs(growth * 100).toFixed(1)}% TVL in 7 days`
           : `unrecorded — the peer median ${growthUsed >= 0 ? '+' : '−'}${Math.abs(growthUsed * 100).toFixed(1)}% stands in`,
-      log: fit.beta[4]! * growthUsed,
+      log: growthDropped ? 0 : fit.beta[4]! * growthUsed,
     },
     {
       term: 'Category offset',
@@ -683,6 +722,9 @@ export interface ValueModel {
   heldOutMisses: [number, number];
   terms: HeldOutTerm[];
   sigma: number;
+  config: ValueConfig;
+  /** Names of terms the shipped configuration strikes before fitting. */
+  droppedTerms: string[];
 }
 
 const VALUE_TERM_NAMES = ['intercept', 'log10 TVL', 'log10 chains', 'age', '7d growth', 'category offset'];
@@ -716,7 +758,14 @@ export function fitValueModel(comps: Protocol[], asOf: string): ValueModel {
   // per-split medians here; the pooled median is the like-for-like figure.)
   const missFullPooled = median(fullPool);
   const terms: HeldOutTerm[] = [];
+  const droppedTerms: string[] = [];
   for (let term = 1; term <= 5; term++) {
+    if (SHIPPED_VALUE.dropTerms.includes(term)) {
+      // Already struck by the shipped configuration: there is no
+      // term-removal row for it — the grind registry carries its evidence.
+      droppedTerms.push(VALUE_TERM_NAMES[term]!);
+      continue;
+    }
     const without: number[] = [];
     for (let s = 0; s < 2; s++) {
       const train = comps.filter((p) => halfOf(p) !== s);
@@ -734,7 +783,7 @@ export function fitValueModel(comps: Protocol[], asOf: string): ValueModel {
       missWithout: median(without),
     });
   }
-  return { fit, comps: comps.length, calib, heldOutMisses: [misses[0]!, misses[1]!], terms, sigma: fit.sigma };
+  return { fit, comps: comps.length, calib, heldOutMisses: [misses[0]!, misses[1]!], terms, sigma: fit.sigma, config: SHIPPED_VALUE, droppedTerms };
 }
 
 // -------------------------------------------------------------- measurement
@@ -1290,7 +1339,7 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
       rank_lo: Math.round(quantile(ranks, 0.1)),
       rank_hi: Math.round(quantile(ranks, 0.9)),
       farm: { ...econ, ...params },
-      waterfall: valueWaterfall(valueModel.fit, p, valueModel.calib, valueModel.sigma),
+      waterfall: valueWaterfall(valueModel.fit, p, valueModel.calib, valueModel.sigma, valueModel.config.dropTerms),
       plan: {
         breakdown: farmCostBreakdown(p),
         shareValue,
