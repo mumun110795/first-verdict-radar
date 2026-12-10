@@ -268,6 +268,7 @@ function dataScript(radar: Radar): string {
         { term: 'Market cap and has-mcap', status: 'REJECTED', note: 'Mcap-adjacent partial leak; banned by team rule.' },
       ],
       calibShift: round(radar.calibShift, 3),
+      calibScale: round(radar.calibScale, 3),
       measure614: radar.measure614,
       measure758: radar.measure758,
       placebo614: radar.placebo614,

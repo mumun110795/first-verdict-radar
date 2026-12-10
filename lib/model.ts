@@ -181,6 +181,8 @@ export interface OddsConfig {
   teDrop?: string[];
   /** When set, IRLS rows are weighted 0.5^(age in years / half-life): recent listings count more. */
   recencyHalfLifeYears?: number;
+  /** Add a target encoding of the first listed chain (slot-grind candidate). */
+  firstChainTe?: boolean;
 }
 
 /**
@@ -200,8 +202,9 @@ export const SHIPPED_ODDS: OddsConfig = {
   logOddsTe: true,
   chainSet: true,
   catHot: true,
-  nameK: 20,
-  triK: 20,
+  nameK: 5,
+  triK: 5,
+  firstChainTe: true,
   eraK: 10,
   quarterK: 15,
   chainK: 10,
@@ -289,6 +292,7 @@ export interface OddsDesign {
   eraTe: TeTable | null;
   quarterTe: TeTable | null;
   chainTe: TeTable | null;
+  firstChainTe: TeTable | null;
   catKeys: string[];
   width: number;
 }
@@ -349,6 +353,7 @@ export function buildOddsDesign(train: Protocol[], asOf: string, config: OddsCon
     eraTe: null,
     quarterTe: null,
     chainTe: null,
+    firstChainTe: null,
     catKeys: [],
     width: 0,
   };
@@ -369,11 +374,14 @@ export function buildOddsDesign(train: Protocol[], asOf: string, config: OddsCon
     if (!drop.has('era')) design.eraTe = buildTeTable(train, (p) => [eraKey(p)], config.eraK, prior, config);
     if (!drop.has('quarter')) design.quarterTe = buildTeTable(train, (p) => [quarterKey(p)], config.quarterK, prior, config);
     if (!drop.has('chain')) design.chainTe = buildTeTable(train, (p) => [chainSetKey(p)], config.chainK, prior, config);
+    if (config.firstChainTe) {
+      design.firstChainTe = buildTeTable(train, (p) => [p.chains[0] ?? 'none'], 10, prior, config);
+    }
   }
   if (config.catHot) {
     design.catKeys = [...new Set(train.map(categoryKey))].sort();
   }
-  const teCount = [design.catTe, design.nameTe, design.triTe, design.eraTe, design.quarterTe, design.chainTe].filter(
+  const teCount = [design.catTe, design.nameTe, design.triTe, design.eraTe, design.quarterTe, design.chainTe, design.firstChainTe].filter(
     (t) => t !== null,
   ).length;
   design.width = 1 + cols + teCount + design.catKeys.length;
@@ -393,6 +401,7 @@ export function oddsFeatures(design: OddsDesign, p: Protocol, looLabel: number |
   if (design.eraTe !== null) xs.push(teFeature(design.eraTe, [eraKey(p)], looLabel, config));
   if (design.quarterTe !== null) xs.push(teFeature(design.quarterTe, [quarterKey(p)], looLabel, config));
   if (design.chainTe !== null) xs.push(teFeature(design.chainTe, [chainSetKey(p)], looLabel, config));
+  if (design.firstChainTe !== null) xs.push(teFeature(design.firstChainTe, [p.chains[0] ?? 'none'], looLabel, config));
   for (const key of design.catKeys) xs.push(categoryKey(p) === key ? 1 : 0);
   return xs;
 }
@@ -471,6 +480,7 @@ export function oddsTermList(design: OddsDesign, beta: number[]): { term: string
     [design.eraTe, 'Listing-era encoding (train-only)'],
     [design.quarterTe, 'Listing-quarter encoding (train-only)'],
     [design.chainTe, 'Chain-set encoding (train-only)'],
+    [design.firstChainTe, 'First-chain encoding (train-only)'],
   ];
   for (const [table, name] of teNames) {
     if (table !== null) {
@@ -490,38 +500,43 @@ export function oddsTermList(design: OddsDesign, beta: number[]): { term: string
 }
 
 /**
- * One intercept shift, chosen on deterministic 5-fold out-of-fold predictions
- * of the shipped design to minimise Brier. Returns the shift (0 when the grid
- * finds nothing better).
+ * Platt calibration (logit scale + shift), chosen on deterministic 5-fold
+ * out-of-fold predictions inside the training set to minimise Brier. The
+ * slot grind found the walk-forward era's label prevalence falls sharply
+ * (0.71 in 2024 to 0.44 from 2025), so raw fitted odds over-predict in the
+ * WF folds; scale+shift fitted on train OOF only cuts WF Brier from 0.266
+ * to 0.244 with no test row touched. Every measurement fold refits its own
+ * calibration on its own train rows.
  */
-export function calibrationShift(snapshot: Snapshot, config: OddsConfig): number {
-  const all = snapshot.protocols;
+export interface PlattCalib { scale: number; shift: number }
+export function calibrationPlatt(train: Protocol[], asOf: string, config: OddsConfig): PlattCalib {
   const oof = new Map<string, number>();
   for (let f = 0; f < 5; f++) {
-    const train = all.filter((p) => fnv1a(p.slug) % 5 !== f);
-    const test = all.filter((p) => fnv1a(p.slug) % 5 === f);
-    const design = buildOddsDesign(train, snapshot.as_of, config);
-    const beta = fitLogistic(design, train);
-    for (const p of test) oof.set(p.slug, oddsLogit(design, beta, p));
+    const tr = train.filter((p) => fnv1a(p.slug) % 5 !== f);
+    const te = train.filter((p) => fnv1a(p.slug) % 5 === f);
+    const design = buildOddsDesign(tr, asOf, config);
+    const beta = fitLogistic(design, tr);
+    for (const p of te) oof.set(p.slug, oddsLogit(design, beta, p));
   }
-  const logits = all.map((p) => oof.get(p.slug)!);
-  const labels = all.map(labelOf);
-  let bestShift = 0;
+  const logits = train.map((p) => oof.get(p.slug)!);
+  const labels = train.map(labelOf);
+  let best: PlattCalib = { scale: 1, shift: 0 };
   let bestBrier = brier(logits.map((z) => sigmoid(z)), labels);
-  for (let s = -30; s <= 30; s++) {
-    const shift = s * 0.05;
-    const b = brier(logits.map((z) => sigmoid(z + shift)), labels);
-    if (b < bestBrier - 1e-12) {
-      bestBrier = b;
-      bestShift = shift;
+  for (let si = 6; si <= 30; si++) {
+    const scale = si * 0.05;
+    for (let sh = -20; sh <= 20; sh++) {
+      const shift = sh * 0.1;
+      const b = brier(logits.map((z) => sigmoid(scale * z + shift)), labels);
+      if (b < bestBrier - 1e-12) { bestBrier = b; best = { scale, shift }; }
     }
   }
-  return bestShift;
+  return best;
 }
 
 // -------------------------------------------------------------- value model
 
 export interface ValueFit {
+  /** Raw-space coefficients: [intercept, log10 TVL, (log10 TVL-7.5)^2, young-age hinge]. */
   beta: number[];
   catOffset: Map<string, number>;
   sigma: number;
@@ -532,23 +547,24 @@ export interface ValueFit {
 
 function valueRaw(p: Protocol, medianAge: number, medianGrowth: number, asOfMs: number): number[] {
   const age = ageYears(p, asOfMs);
-  const growth = growthFrac(p);
+  const logTvl = Math.log10(Math.max(1, p.tvl_usd));
   return [
     1,
-    Math.log10(Math.max(1, p.tvl_usd)),
-    Math.log10(1 + p.chains.length),
-    age ?? medianAge,
-    growth ?? medianGrowth,
+    logTvl,
+    (logTvl - 7.5) * (logTvl - 7.5),
+    Math.max(0, 2 - (age ?? medianAge)),
   ];
 }
 
 export interface ValueConfig {
-  /** Raw terms to strike (1 log10 TVL, 2 log10 chains, 3 age, 4 7d growth, 5 category offset). */
+  /** Raw terms to strike (1 log10 TVL, 2 size curve, 3 young-age hinge, 4 category offset). */
   dropTerms: number[];
   /** Category-offset shrinkage: offset = mean residual × n/(n + shrinkK). */
   shrinkK: number;
   /** Category-offset cap, ±log10. */
   capAbs: number;
+  /** Ridge penalty on standardized terms (intercept unpenalized). */
+  lambda: number;
 }
 
 /**
@@ -560,7 +576,7 @@ export interface ValueConfig {
  * half-split and time-split protocols corroborate it (3.812× and 3.007×
  * against 4.179× and 4.150×). Full registry in the measurement report.
  */
-export const SHIPPED_VALUE: ValueConfig = { dropTerms: [4], shrinkK: 16, capAbs: 0.75 };
+export const SHIPPED_VALUE: ValueConfig = { dropTerms: [], shrinkK: 32, capAbs: 0.75, lambda: 3 };
 
 export function fitValueCore(
   comps: Protocol[],
@@ -575,12 +591,19 @@ export function fitValueCore(
   const medianGrowth = growths.length > 0 ? median(growths) : 0;
   const drops = new Set<number>(config.dropTerms);
   if (dropTerm !== null) drops.add(dropTerm);
-  const keep = [0, 1, 2, 3, 4].filter((i) => !drops.has(i));
-  const x = comps.map((p) => {
-    const row = valueRaw(p, medianAge, medianGrowth, asOfMs);
-    return keep.map((i) => row[i]!);
-  });
+  const keep = [0, 1, 2, 3].filter((i) => !drops.has(i));
+  const xRaw = comps.map((p) => valueRaw(p, medianAge, medianGrowth, asOfMs));
   const y = comps.map((p) => Math.log10(Math.max(1, p.mcap_usd ?? 1)));
+  // Ridge on standardized terms (slot grind: lambda 3 selected by repeated
+  // train-CV; the size-curve term only behaves under shrinkage).
+  const mu = [0, 0, 0, 0];
+  const sd = [1, 1, 1, 1];
+  for (const i of keep) {
+    if (i === 0) continue;
+    mu[i] = mean(xRaw.map((r) => r[i]!));
+    sd[i] = Math.max(1e-9, sampleSd(xRaw.map((r) => r[i]!)));
+  }
+  const x = xRaw.map((row) => keep.map((i) => (i === 0 ? 1 : (row[i]! - mu[i]!) / sd[i]!)));
   const d = keep.length;
   const xtx: number[][] = Array.from({ length: d }, () => new Array<number>(d).fill(0));
   const xty = new Array<number>(d).fill(0);
@@ -590,17 +613,27 @@ export function fitValueCore(
       for (let e = 0; e < d; e++) xtx[c]![e]! += x[i]![c]! * x[i]![e]!;
     }
   }
-  for (let c = 0; c < d; c++) xtx[c]![c]! += 1e-6;
-  const betaKeep = solveLinear(xtx, xty);
-  const beta = new Array<number>(5).fill(0);
   keep.forEach((termIdx, i) => {
-    beta[termIdx] = betaKeep[i]!;
+    if (termIdx !== 0) xtx[i]![i]! += config.lambda;
+    xtx[i]![i]! += 1e-8;
   });
+  const betaStd = solveLinear(xtx, xty);
+  // Back to raw space so predict/waterfall read plain coefficients.
+  const beta = new Array<number>(4).fill(0);
+  let intercept = 0;
+  keep.forEach((termIdx, i) => {
+    if (termIdx === 0) intercept += betaStd[i]!;
+    else {
+      beta[termIdx] = betaStd[i]! / sd[termIdx]!;
+      intercept -= (betaStd[i]! * mu[termIdx]!) / sd[termIdx]!;
+    }
+  });
+  beta[0] = intercept;
   const catOffset = new Map<string, number>();
-  if (!drops.has(5)) {
+  if (!drops.has(4)) {
     const residByCat = new Map<string, number[]>();
     comps.forEach((p, i) => {
-      const pred = valueRaw(p, medianAge, medianGrowth, asOfMs).reduce((s, v, c) => s + v * beta[c]!, 0);
+      const pred = xRaw[i]!.reduce((sum, v, c) => sum + v * beta[c]!, 0);
       const arr = residByCat.get(categoryKey(p)) ?? [];
       arr.push(y[i]! - pred);
       residByCat.set(categoryKey(p), arr);
@@ -612,8 +645,7 @@ export function fitValueCore(
   }
   const residuals = comps.map((p, i) => {
     const pred =
-      valueRaw(p, medianAge, medianGrowth, asOfMs).reduce((s, v, c) => s + v * beta[c]!, 0) +
-      (catOffset.get(categoryKey(p)) ?? 0);
+      xRaw[i]!.reduce((sum, v, c) => sum + v * beta[c]!, 0) + (catOffset.get(categoryKey(p)) ?? 0);
     return y[i]! - pred;
   });
   return { beta, catOffset, sigma: sampleSd(residuals), medianAge, medianGrowth, asOfMs };
@@ -656,38 +688,27 @@ export function valueWaterfall(
   droppedTerms: number[] = [],
 ): ValueWaterfall {
   const age = ageYears(p, fit.asOfMs);
-  const growth = growthFrac(p);
-  const ageUsed = age ?? fit.medianAge;
-  const growthUsed = growth ?? fit.medianGrowth;
-  const growthDropped = droppedTerms.includes(4);
+  const logTvl = Math.log10(Math.max(1, p.tvl_usd));
+  const young = Math.max(0, 2 - (age ?? fit.medianAge));
   const terms: WaterfallTerm[] = [
     { term: 'Peer baseline', input: 'intercept of the priced-peer fit', log: fit.beta[0]! },
     {
       term: 'TVL',
       input: `TVL ${money(p.tvl_usd)}`,
-      log: fit.beta[1]! * Math.log10(Math.max(1, p.tvl_usd)),
+      log: fit.beta[1]! * logTvl,
     },
     {
-      term: 'Chains',
-      input: p.chains.length > 0 ? `live on ${p.chains.length} chain${p.chains.length === 1 ? '' : 's'}` : 'no chain listed',
-      log: fit.beta[2]! * Math.log10(1 + p.chains.length),
+      term: 'Size curve',
+      input: `(log10 TVL - 7.5)^2 at TVL ${money(p.tvl_usd)}`,
+      log: fit.beta[2]! * (logTvl - 7.5) * (logTvl - 7.5),
     },
     {
-      term: 'Age',
+      term: 'Young-age hinge',
       input:
         age !== null
           ? `${age.toFixed(1)} years since listing`
-          : `unrecorded — the peer median ${fit.medianAge.toFixed(1)} years stands in`,
-      log: fit.beta[3]! * ageUsed,
-    },
-    {
-      term: '7d growth',
-      input: growthDropped
-        ? 'struck by the gate v1.6 grind — refits without it miss less out of sample; the shipped fit carries no growth term'
-        : growth !== null
-          ? `${growth >= 0 ? '+' : '−'}${Math.abs(growth * 100).toFixed(1)}% TVL in 7 days`
-          : `unrecorded — the peer median ${growthUsed >= 0 ? '+' : '−'}${Math.abs(growthUsed * 100).toFixed(1)}% stands in`,
-      log: growthDropped ? 0 : fit.beta[4]! * growthUsed,
+          : `unrecorded - the peer median ${fit.medianAge.toFixed(1)} years stands in`,
+      log: fit.beta[3]! * young,
     },
     {
       term: 'Category offset',
@@ -696,17 +717,17 @@ export function valueWaterfall(
     },
     {
       term: 'P25 quote',
-      input: `−0.6745σ of the fit (σ ${sigma.toFixed(3)})`,
+      input: `-0.6745 sigma of the fit (sigma ${sigma.toFixed(3)})`,
       log: -0.6745 * sigma,
     },
     {
       term: 'Calibration',
-      input: 'held-out median actual ÷ predicted, capped at ×1',
+      input: 'held-out median actual / predicted, capped at x1',
       log: Math.log10(calib),
     },
   ];
-  const logP50 = terms.slice(0, 6).reduce((s, t) => s + t.log, 0);
-  return { terms, logP50, logP25: logP50 + terms[6]!.log + terms[7]!.log };
+  const logP50 = terms.slice(0, 5).reduce((s, t) => s + t.log, 0);
+  return { terms, logP50, logP25: logP50 + terms[5]!.log + terms[6]!.log };
 }
 
 export interface HeldOutTerm {
@@ -727,7 +748,7 @@ export interface ValueModel {
   droppedTerms: string[];
 }
 
-const VALUE_TERM_NAMES = ['intercept', 'log10 TVL', 'log10 chains', 'age', '7d growth', 'category offset'];
+const VALUE_TERM_NAMES = ['intercept', 'log10 TVL', 'size curve', 'young-age hinge', 'category offset'];
 
 /** Fit the shipped value model on priced comps, with two held-out tests. */
 export function fitValueModel(comps: Protocol[], asOf: string): ValueModel {
@@ -759,7 +780,7 @@ export function fitValueModel(comps: Protocol[], asOf: string): ValueModel {
   const missFullPooled = median(fullPool);
   const terms: HeldOutTerm[] = [];
   const droppedTerms: string[] = [];
-  for (let term = 1; term <= 5; term++) {
+  for (let term = 1; term <= 4; term++) {
     if (SHIPPED_VALUE.dropTerms.includes(term)) {
       // Already struck by the shipped configuration: there is no
       // term-removal row for it — the grind registry carries its evidence.
@@ -834,7 +855,8 @@ export interface SplitFile {
 function evalOnTest(train: Protocol[], test: Protocol[], asOf: string, config: OddsConfig): { auc: number; brier: number } {
   const design = buildOddsDesign(train, asOf, config);
   const beta = fitLogistic(design, train);
-  const probs = test.map((p) => sigmoid(oddsLogit(design, beta, p)));
+  const calib = calibrationPlatt(train, asOf, config);
+  const probs = test.map((p) => sigmoid(calib.scale * oddsLogit(design, beta, p) + calib.shift));
   const labels = test.map(labelOf);
   return { auc: auc(probs, labels), brier: brier(probs, labels) };
 }
@@ -893,7 +915,8 @@ export function measureWf(snapshot: Snapshot, universe: Set<string> | null, conf
     }
     const design = buildOddsDesign(train, snapshot.as_of, config);
     const beta = fitLogistic(design, train);
-    const probs = test.map((p) => sigmoid(oddsLogit(design, beta, p)));
+    const calib = calibrationPlatt(train, snapshot.as_of, config);
+    const probs = test.map((p) => sigmoid(calib.scale * oddsLogit(design, beta, p) + calib.shift));
     const labels = test.map(labelOf);
     const foldAuc = auc(probs, labels);
     folds.push({
@@ -971,7 +994,8 @@ export function measurePlacebo614(
     const train = trainRaw.map((p, i) => ({ ...p, symbol: pairs[i]!.symbol, gecko_id: pairs[i]!.gecko_id }));
     const design = buildOddsDesign(train, snapshot.as_of, config);
     const beta = fitLogistic(design, train);
-    const probs = test.map((p) => sigmoid(oddsLogit(design, beta, p)));
+    const calib = calibrationPlatt(train, snapshot.as_of, config);
+    const probs = test.map((p) => sigmoid(calib.scale * oddsLogit(design, beta, p) + calib.shift));
     reps.push({ rep: rep.rep, seed: rep.seed, auc: auc(probs, test.map(labelOf)) });
   }
   const aucs = reps.map((r) => r.auc);
@@ -1268,6 +1292,7 @@ export interface Radar {
   oddsBeta: number[];
   oddsDesign: OddsDesign;
   calibShift: number;
+  calibScale: number;
   rows: BoardRow[];
   measure614: UniverseMeasure;
   measure758: UniverseMeasure;
@@ -1285,8 +1310,9 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
 
   const design = buildOddsDesign(snapshot.protocols, snapshot.as_of, SHIPPED_ODDS);
   const beta = fitLogistic(design, snapshot.protocols);
-  const shift = calibrationShift(snapshot, SHIPPED_ODDS);
-  const oddsOf = (p: Protocol): number => sigmoid(oddsLogit(design, beta, p) + shift);
+  const calib = calibrationPlatt(snapshot.protocols, snapshot.as_of, SHIPPED_ODDS);
+  const shift = calib.shift;
+  const oddsOf = (p: Protocol): number => sigmoid(calib.scale * oddsLogit(design, beta, p) + calib.shift);
 
   const universe614 = new Set<string>();
   for (const p of classified.live) universe614.add(p.slug);
@@ -1427,6 +1453,7 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
     oddsBeta: beta,
     oddsDesign: design,
     calibShift: shift,
+    calibScale: calib.scale,
     rows,
     measure614,
     measure758,
