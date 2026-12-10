@@ -294,6 +294,54 @@ body.shot-board{
 .tabs{margin-top:1px}
 .toolbar{padding:0 10px}
 .pager{margin-top:1px}
+.cover{padding-top:8px}
+.kpi{padding:6px 14px 5px}
+.k-value{font-size:23px}
+.kpi.accent .k-value{font-size:28px}
+.formula-row{margin-top:7px;padding:4px 12px;font-size:13.2px}
+.accounting{padding:4px 12px 2px}
+.integrity{padding:3px 12px}
+.panels{margin-top:7px}
+.panel{padding:6px 13px}
+.panel h3{font-size:13.8px;margin-bottom:3px;padding-bottom:3px}
+.ev{padding:1.5px 0}
+.ev span{font-size:13.8px}
+.ev b{font-size:17px}
+.ev i,.ev em{font-size:12.4px}
+.panel p{font-size:13.8px}
+.panel .p-big{font-size:15.6px}
+.panel .fine{font-size:12.4px}
+.compare{margin-top:7px}
+.cmp{padding:5px 12px}
+.cmp span{font-size:13.8px}
+.cmp b{font-size:20px}
+.cmp i{font-size:12.8px}
+.tabs{margin-top:6px}
+.tab{font-size:13.8px;padding:3px 14px}
+.toolbar{margin-top:5px;padding:4px 10px}
+#board-table{font-size:14.2px;line-height:1.12}
+#board-table .pname{font-size:16px}
+#board-table td.num b{font-size:16px}
+#board-table .pslug{font-size:12.6px}
+.kpi{padding:3px 14px 2px}
+.k-value{font-size:21px}
+.kpi.accent .k-value{font-size:25px}
+.formula-row{margin-top:5px;padding:2px 12px}
+.panels{margin-top:5px}
+.panel{padding:4px 12px}
+.ev{padding:.5px 0}
+.ev span{font-size:13.2px}
+.ev b{font-size:16px}
+.panel p{font-size:13.2px}
+.compare{margin-top:5px}
+.cmp{padding:3px 12px}
+.tabs{margin-top:4px}
+.toolbar{margin-top:3px;padding:2px 10px}
+#board-table{font-size:13.7px;line-height:1.07}
+#board-table .pname{font-size:15.2px}
+#board-table td.num b{font-size:15.2px}
+#board-table{line-height:1.03}
+.panel{padding:3px 12px}
 }
 body.shot-detail{
 #view-detail{padding:4px 16px 0}

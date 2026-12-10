@@ -181,10 +181,6 @@
       ['01', 'WORTH FARMING — NET $/HR', farmPanel], ['02', 'VARIANTS TRIED \u00b7 ' + reg.length, varPanel], ['03', 'VALUE EVIDENCE', valuePanel],
       ['04', 'ODDS EVIDENCE', oddsPanel], ['05', 'RANGE HONESTY', rangePanel]
     ];
-    $('top5').innerHTML = '<div class="top5-label">TOP 5 BY EV<span>' + (top5 / D.meta.evPool * 100).toFixed(1) + '% of pool</span></div>' + D.rows.slice(0, 5).map(function (r) {
-      var e5 = econ(r), c5 = vclsOf(e5.verdict);
-      return '<div class="top5-item"><span class="t5-rank">#' + r.rank + '</span><span class="t5-main"><b>' + esc(r.name) + '</b><span class="t5-sub"><span>' + money(r.implied_value_usd) + ' EV · ' + pct(r.odds) + ' odds</span><span class="vchip ' + c5 + '">' + e5.verdict + '</span></span></span></div>';
-    }).join('');
     $('panels').innerHTML = panels.map(function (p) {
       return '<div class="panel"><h3><span class="p-no">' + p[0] + '</span>' + p[1] + '</h3>' + p[2] + '</div>';
     }).join('');

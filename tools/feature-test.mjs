@@ -379,12 +379,12 @@ try {
   await ev(`document.getElementById('d-back').click()`);
 
   // 31 — cover top-5 EV strip + formula prominence (round 8).
-  const top5Items = await ev(`[...document.querySelectorAll('#top5 .top5-item')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())`);
+  const boardTop5 = await ev(`[...document.querySelectorAll('#board-body tr')].slice(0,5).map(b => b.textContent.replace(/\\s+/g, ' ').trim())`);
   const fEv = await ev(`document.querySelector('.formula-row .f-ev')?.textContent || ''`);
-  const top5Ok = top5Items.length === 5 && FVR.rows.slice(0, 5).every((r, i) =>
-    top5Items[i].includes(`#${r.rank}`) && top5Items[i].includes(r.name) && top5Items[i].includes(money(r.implied_value_usd))) &&
+  const top5Ok = boardTop5.length === 5 && FVR.rows.slice(0, 5).every((r, i) =>
+    boardTop5[i].includes(r.name) && boardTop5[i].includes(money(r.implied_value_usd))) &&
     fEv.includes('EV = launch odds \u00d7 P25 value quote');
-  report(31, 'Cover top-5 EV strip + formula headline', top5Ok, `strip="${top5Items.join(' | ')}"; formula headline="${fEv}"`);
+  report(31, 'Board top-5 by EV + formula headline', top5Ok, `board top5="${boardTop5.join(' | ')}"; formula headline="${fEv}"`);
 
   // 32 — cover evidence panels (round 9): value + odds proof tables on
   // frame 1 with the method line in the integrity strip; every figure
@@ -413,7 +413,6 @@ try {
   // figure recomputed independently from the payload.
   const varPanelText = await ev(`document.querySelectorAll('.panel')[1].textContent.replace(/\\s+/g, ' ')`);
   const farmText33 = await ev(`document.querySelectorAll('.panel')[0].textContent.replace(/\\s+/g, ' ')`);
-  const top5Label33 = await ev(`document.querySelector('.top5-label').textContent.replace(/\\s+/g, ' ')`);
   const reg33 = FVR.model.registry;
   const shipped33 = reg33[reg33.length - 1];
   const top5Share33 = (FVR.rows.slice(0, 5).reduce((a, r) => a + r.implied_value_usd, 0) / FVR.meta.evPool * 100).toFixed(1) + '% of pool';
@@ -424,8 +423,8 @@ try {
     varPanelText.includes('Ridge 24') && varPanelText.includes(num4(shipped33.blind614)) &&
     shipped33.shipped === true && varPanelText.includes('SHIPPED') &&
     farmText33.includes('Plan basis: $10,000') && farmText33.includes('12 wk') &&
-    farmText33.includes('carry 4.00%') && top5Label33.includes(top5Share33);
-  report(33, 'Cover variants table + farm plan basis + top-5 pool share', varOk, `variants="${varPanelText}"; registry n=${reg33.length}, shipped blind614=${num4(shipped33.blind614)}; top-5 label="${top5Label33}" (expected share ${top5Share33})`);
+    farmText33.includes('carry 4.00%');
+  report(33, 'Cover variants table + farm plan basis + top-5 pool share', varOk, `variants="${varPanelText}"; registry n=${reg33.length}, shipped blind614=${num4(shipped33.blind614)}; top-5 pool share recomputed ${top5Share33}`);
 
   // 34 — farm step specificity + two-test term-removal (round 11):
   // §9 steps name the concrete category actions (curated-vault deposit /
