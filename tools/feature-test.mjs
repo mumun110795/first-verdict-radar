@@ -299,6 +299,21 @@ try {
     farmPanelText.includes(fs[0].yuaReported) && farmPanelText.includes(fs[2].yuaReported);
   report(26, 'Farm-bar sensitivity on the cover (Yua vs recomputed)', sensOk, `farm panel: "${farmPanelText.slice(0, 320)}…"; payload rows: ${fs.map((s) => `${s.farm}/${s.marginal}/${s.skip} (Yua ${s.yuaReported})`).join(' · ')}`);
 
+  // 27 — case §6 exhibits: at least three priced peers with fit figures
+  // (round 5: the exhibit is built from the priced-comp payload — the
+  // same-category peer leads, then the nearest by TVL — because the #1
+  // case's category holds only one priced peer, so the model payload's
+  // per-case list alone shows a single peer).
+  await ev(`document.querySelector('#board-body tr').click()`);
+  const peerRowCount = await ev(`document.querySelectorAll('#detail-body .card')[5].querySelectorAll('table tbody tr').length`);
+  const s6Text = await ev(`document.querySelectorAll('#detail-body .card')[5].textContent.replace(/\\s+/g, ' ')`);
+  const dist27 = (c) => Math.abs(Math.log10(Math.max(1, c.tvl_usd)) - Math.log10(Math.max(1, top.tvl_usd)));
+  const same27 = FVR.comps.filter((c) => (c.category || 'Uncategorized') === (top.category || 'Uncategorized')).sort((a, b) => dist27(a) - dist27(b));
+  const expPeers = same27.concat(FVR.comps.filter((c) => !same27.includes(c)).sort((a, b) => dist27(a) - dist27(b))).slice(0, 4);
+  const peersOk = peerRowCount >= 3 && expPeers.every((c) => s6Text.includes(c.name) && s6Text.includes(money(c.fitted_p50)) && s6Text.includes(`${c.miss.toFixed(2)}×`));
+  report(27, 'Case §6 exhibits: ≥3 priced peers with fitted value + miss', peersOk, `exhibit rows=${peerRowCount}; expected peers ${expPeers.map((c) => `${c.name} (fitted ${money(c.fitted_p50)}, miss ${c.miss.toFixed(2)}×)`).join(' · ')}`);
+  await ev(`document.getElementById('d-back').click()`);
+
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
   const failed = results.filter((r) => !r.pass);

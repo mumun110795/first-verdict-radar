@@ -291,3 +291,15 @@ and byte-identical `dossier.json`
 (sha256 85508d7af47e82f3435a4395265674429e4a918006b99e2002f574609ae81ebb).
 Board.json is 341,214 B; dossier.json is 1,186,712 B (cap 1,572,864 B);
 the dossier text is 64,551 B of the 65,536 B cap, with no file cut.
+
+## Round-5 addendum (frame fixes; presentation only)
+
+After the round-4 H9 duel (FAIL: 5/7 vs Yuko, 4/4 vs First Bell), a
+presentation-only round fixed the three defects the ballots named — the
+§9 farm plan cropped at frame 2's bottom edge, the one-peer §6 exhibit,
+and flat small type — without touching the model, the data payload or
+any number. `board.json` is unchanged (sha256 11b06fa7… above). The
+rebuilt dossier.json is 1,219,726 B (sha256
+d08583ce01478b2b96bcffddd95837bd4b854978849ca70838a162dc2076590d),
+byte-identical across two runs; its text is 65,502 B of the 65,536 B
+cap, no file cut. Details: `VALIDATION.md`, round-5 note.

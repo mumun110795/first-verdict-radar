@@ -1,12 +1,15 @@
-# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits + 1 gate v1.6.1 check
+# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits + 1 gate v1.6.1 check + 1 round-5 exhibit
 
 Run: `node tools/feature-test.mjs` against the built dashboard in `out/`,
 headless Chromium, every expectation recomputed independently from
-`window.FVR`. Result: **26/26 PASS, 0 console errors.** Checks 17–22 are the
+`window.FVR`. Result: **27/27 PASS, 0 console errors.** Checks 17–22 are the
 round-3 Evidence-Court parity extensions: every control on Yuko's dashboard
 is exercised, not just present in markup. Checks 23–25 are the round-4
 exhibits: the §1 term-by-term waterfall, the §7 plan derivation and the
 cover placebo. Check 26 is the gate v1.6.1 farm-bar sensitivity on the cover.
+Check 27 is the round-5 §6 peer exhibit: at least three priced peers with
+fitted value + miss, recomputed from the priced-comp payload (the exhibit's
+composition rule changed in round 5, so the check was added with it).
 
 | # | Feature | Evidence |
 | --- | --- | --- |
@@ -36,6 +39,7 @@ cover placebo. Check 26 is the gate v1.6.1 farm-bar sensitivity on the cover.
 | 24 | Case §7 plan derivation (round 4, gate v1.6 basis) | §7 shows reward $28.11, cost $103.80, carry $92.31 and break-even odds 169.71% with the arithmetic; the payload plan agrees (breakEvenOdds 169.71%, rewardBase $115.55, carry $92.31, capital $10,000) |
 | 25 | Cover placebo — labels shuffled, refit (round 4) | Panel 04 prints placebo AUC 0.5061 ± 0.0525 over 10 reps (chance 0.50) against the real-label blind 0.8486 |
 | 26 | Farm-bar sensitivity on the cover (gate v1.6.1) | Farm panel prints the bars (Farm ≥ $25/hr, Marginal ≥ $0/hr) and the sensitivity — old $5k basis 11/29/158 vs 2/46/150 · $30/$8 Marginal 4 vs 59 · $25/$0 11/14/173 vs 14/120/64 (Yua seq 9681 vs recomputed from the payload) |
+| 27 | Case §6 exhibits: ≥3 priced peers with fitted value + miss (round 5) | Exhibit shows 4 rows — Api3 (same category; fitted $4,851,022, miss 7.22×) · Babylon Protocol ($78,965,772, 1.62×) · Polygon Bridge ($95,600,631, 9.43×) · MEXC ($149,735,901, 1.16×) — each name, fitted value and miss recomputed independently from the priced-comp payload; the #1 case's category holds only one priced peer, so the old per-case list showed Api3 alone |
 
 Board arithmetic (verified outside the browser): 198 rows; EVs strictly
 decreasing; 0 nulls; every row carries exactly 9 farm steps of 20–600
