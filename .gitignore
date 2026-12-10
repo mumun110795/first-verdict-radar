@@ -1,2 +1,4 @@
 node_modules/
-out/
+out/*
+!out/board.json
+!out/dossier.json
