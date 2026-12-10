@@ -227,3 +227,34 @@
   dossier.json 1,290,350 B (sha256 c2ae773c…), byte-identical across
   two builds; feature test 34/34, 0 console errors; kit check baseline
   5/1/15/5.
+
+- **Round-12 note (presentation only; model and board frozen).** After
+  the round-11 duel (Set 1 PASS 7+8 vs Yuko again; Set 2 FAIL 7+5 vs
+  First Bell again; combined 27 a fourth time; readability/polish
+  0-for-4, cover lost both Set 2 ballots — First Bell's "dark,
+  high-contrast cover… stronger immediate impression than X's crowded
+  opening"), a presentation-first round spends density margin on calm.
+  (1) One cohesive dark navy/gold theme across all three frames: the
+  cream board/detail/model surfaces become dark cards matching the
+  cover, with gold table headers, differentiated verdict pills (Farm
+  green · Marginal amber · Skip rose), gold-outline watchlist pills,
+  sign-coloured net/hour, dark toolbar controls with a gold active
+  chip, and a gold-underline active tab. (2) Cover declutter: the
+  eyebrow line is cut, the title rises to 30px in the capture styles,
+  KPI figures rise (22px, accent EV 28px), the formula coefficients
+  mute behind the 17px gold "EV = odds × P25 quote" headline, the
+  accounting legend drops its set-aside tail, and panel evidence
+  figures sit at 17.6px gold. (3) Board legibility: names/EV/rank
+  15.5px, table 14.4px, verdict chips 12.5px, funded by line-height
+  discipline (inherited 1.5 line-heights pinned across KPI subs, tabs,
+  chips, pills, kv, farm/range bars) and copy trims, never by proof.
+  Frames 2–3 get the same dark calm pass; model card D gains three
+  range rows (median range 29 places · 48 resamples · top case #1–#3,
+  figures already on the cover) so it no longer ends half-empty.
+  Frames close inside 900px (frame 1 pager y=892 with 20 rows, frame 2
+  §9 complete, bottom y=893, frame 3 cards bottom y=888; per-term
+  table in frame). `board.json` is byte-identical (sha256 11b06fa7…);
+  dashboard source 65,108 B, dossier text 65,377 B of the 65,536 B cap
+  (headroom 159 B, no file cut); dossier.json 1,288,124 B (sha256
+  ee04b030…), byte-identical across two builds; feature test 34/34,
+  0 console errors; kit check baseline 5/1/15/5.

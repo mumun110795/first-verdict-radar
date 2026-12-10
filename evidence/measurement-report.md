@@ -418,3 +418,33 @@ the 65,536 B cap (headroom 710 B, no file cut); dossier.json 1,290,350 B
 34/34 (check 34 is step specificity + two-test term-removal); kit check
 at baseline (5 passed / 1 failed transcripts_present / 15 skipped / 5
 at submission). Details: `VALIDATION.md`, round-11 note.
+
+## Round-12 addendum (presentation only; dark cohesion + cover calm)
+
+After the round-11 H9 duel (Set 1 7/10 + 8/10 vs Yuko — PASS again;
+Set 2 7/10 + 5/10 vs First Bell — FAIL again; combined 27 a fourth
+time; every substance axis 4-for-4, readability/polish 0-for-4, cover
+lost both Set 2 ballots to First Bell's dark, high-contrast,
+immediately legible opening), a presentation-first round spends
+density margin on calm. (1) One cohesive dark navy/gold theme across
+all three frames — the cream board, toolbar, detail and model
+surfaces become dark cards matching the cover; verdict pills
+differentiate by colour (Farm green · Marginal amber · Skip rose),
+watchlist pills go gold-outline, net/hour is sign-coloured, the
+active filter chip and tab underline go gold. (2) Cover declutter:
+eyebrow cut, capture title 30px, KPI figures 22px (accent EV 28px),
+formula coefficients muted behind the 17px gold EV headline,
+accounting legend tail cut, evidence figures 17.6px gold. (3) Board
+type rises (names/EV/rank 15.5px, table 14.4px) funded by pinning
+inherited 1.5 line-heights and by copy trims, never by proof; model
+card D gains median-range / resamples / top-case rows (figures
+already printed on the cover) so it no longer ends half-empty.
+Frames close inside 900px: frame 1 pager y=892 with 20 rows, frame 2
+§9 complete (bottom y=893), frame 3 cards bottom y=888, per-term
+table in frame. `board.json` is byte-identical (sha256 11b06fa7…);
+dashboard source 65,108 B, dossier text 65,377 B of the 65,536 B cap
+(headroom 159 B, no file cut); dossier.json 1,288,124 B (sha256
+ee04b030…), byte-identical across two builds. Feature test 34/34,
+0 console errors; kit check at baseline (5 passed / 1 failed
+transcripts_present / 15 skipped / 5 at submission). Details:
+`VALIDATION.md`, round-12 note.
