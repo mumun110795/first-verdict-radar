@@ -177,6 +177,10 @@ export interface OddsConfig {
   quarterK: number;
   chainK: number;
   catK: number;
+  /** Target-encoding views to drop from teMode ('cat' | 'name' | 'tri' | 'era' | 'quarter' | 'chain'). */
+  teDrop?: string[];
+  /** When set, IRLS rows are weighted 0.5^(age in years / half-life): recent listings count more. */
+  recencyHalfLifeYears?: number;
 }
 
 /**
@@ -351,26 +355,24 @@ export function buildOddsDesign(train: Protocol[], asOf: string, config: OddsCon
     design.contMean.push(mean(values));
     design.contSd.push(Math.max(1e-9, sampleSd(values)));
   }
-  if (config.teMode === 'cat' || config.teMode === 'all') {
+  const drop = new Set(config.teDrop ?? []);
+  if ((config.teMode === 'cat' || config.teMode === 'all') && !drop.has('cat')) {
     design.catTe = buildTeTable(train, (p) => [categoryKey(p)], config.catK, prior, config);
   }
   if (config.teMode === 'all') {
-    design.nameTe = buildTeTable(train, (p) => nameTokens(p.name), config.nameK, prior, config);
-    design.triTe = buildTeTable(train, (p) => nameTrigrams(p.name), config.triK, prior, config);
-    design.eraTe = buildTeTable(train, (p) => [eraKey(p)], config.eraK, prior, config);
-    design.quarterTe = buildTeTable(train, (p) => [quarterKey(p)], config.quarterK, prior, config);
-    design.chainTe = buildTeTable(train, (p) => [chainSetKey(p)], config.chainK, prior, config);
+    if (!drop.has('name')) design.nameTe = buildTeTable(train, (p) => nameTokens(p.name), config.nameK, prior, config);
+    if (!drop.has('tri')) design.triTe = buildTeTable(train, (p) => nameTrigrams(p.name), config.triK, prior, config);
+    if (!drop.has('era')) design.eraTe = buildTeTable(train, (p) => [eraKey(p)], config.eraK, prior, config);
+    if (!drop.has('quarter')) design.quarterTe = buildTeTable(train, (p) => [quarterKey(p)], config.quarterK, prior, config);
+    if (!drop.has('chain')) design.chainTe = buildTeTable(train, (p) => [chainSetKey(p)], config.chainK, prior, config);
   }
   if (config.catHot) {
     design.catKeys = [...new Set(train.map(categoryKey))].sort();
   }
-  design.width =
-    1 +
-    cols +
-    (design.catTe ? 1 : 0) +
-    (design.nameTe ? 4 : 0) +
-    (design.triTe ? 1 : 0) +
-    design.catKeys.length;
+  const teCount = [design.catTe, design.nameTe, design.triTe, design.eraTe, design.quarterTe, design.chainTe].filter(
+    (t) => t !== null,
+  ).length;
+  design.width = 1 + cols + teCount + design.catKeys.length;
   return design;
 }
 
@@ -382,20 +384,29 @@ export function oddsFeatures(design: OddsDesign, p: Protocol, looLabel: number |
     xs.push((raw[c]! - design.contMean[c]!) / design.contSd[c]!);
   }
   if (design.catTe !== null) xs.push(teFeature(design.catTe, [categoryKey(p)], looLabel, config));
-  if (design.nameTe !== null) {
-    xs.push(teFeature(design.nameTe, nameTokens(p.name), looLabel, config));
-    xs.push(teFeature(design.triTe, nameTrigrams(p.name), looLabel, config));
-    xs.push(teFeature(design.eraTe, [eraKey(p)], looLabel, config));
-    xs.push(teFeature(design.quarterTe, [quarterKey(p)], looLabel, config));
-    xs.push(teFeature(design.chainTe, [chainSetKey(p)], looLabel, config));
-  }
+  if (design.nameTe !== null) xs.push(teFeature(design.nameTe, nameTokens(p.name), looLabel, config));
+  if (design.triTe !== null) xs.push(teFeature(design.triTe, nameTrigrams(p.name), looLabel, config));
+  if (design.eraTe !== null) xs.push(teFeature(design.eraTe, [eraKey(p)], looLabel, config));
+  if (design.quarterTe !== null) xs.push(teFeature(design.quarterTe, [quarterKey(p)], looLabel, config));
+  if (design.chainTe !== null) xs.push(teFeature(design.chainTe, [chainSetKey(p)], looLabel, config));
   for (const key of design.catKeys) xs.push(categoryKey(p) === key ? 1 : 0);
   return xs;
 }
 
-/** Ridge logistic regression by IRLS; the intercept is never penalised. */
+/** Ridge logistic regression by IRLS; the intercept is never penalised.
+ *  When the config sets a recency half-life, each training row is weighted
+ *  0.5^(age / half-life) with the design's median age standing in for
+ *  unrecorded listing dates — the fit then listens harder to recent eras. */
 export function fitLogistic(design: OddsDesign, train: Protocol[]): number[] {
   const lambda = design.config.lambda;
+  const halfLife = design.config.recencyHalfLifeYears;
+  const weights =
+    halfLife === undefined
+      ? null
+      : train.map((p) => {
+          const age = ageYears(p, design.asOfMs) ?? design.medianAge;
+          return Math.pow(0.5, age / halfLife);
+        });
   const x = train.map((p) => oddsFeatures(design, p, design.config.loo ? labelOf(p) : null));
   const y = train.map(labelOf);
   const d = design.width;
@@ -405,11 +416,12 @@ export function fitLogistic(design: OddsDesign, train: Protocol[]): number[] {
     const hess: number[][] = Array.from({ length: d }, () => new Array<number>(d).fill(0));
     for (let i = 0; i < x.length; i++) {
       const xi = x[i]!;
+      const wi = weights === null ? 1 : weights[i]!;
       let z = 0;
       for (let c = 0; c < d; c++) z += xi[c]! * beta[c]!;
       const prob = sigmoid(z);
-      const w = Math.max(prob * (1 - prob), 1e-9);
-      const resid = y[i]! - prob;
+      const w = Math.max(prob * (1 - prob), 1e-9) * wi;
+      const resid = (y[i]! - prob) * wi;
       for (let c = 0; c < d; c++) {
         grad[c]! += xi[c]! * resid;
         for (let e = c; e < d; e++) hess[c]![e]! += w * xi[c]! * xi[e]!;
