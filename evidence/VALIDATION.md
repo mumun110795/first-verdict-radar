@@ -18,8 +18,8 @@
 - **Screenshots:** 01-board.jpg 239,552 B · 02-case-detail.jpg 254,938 B ·
   03-farm-now-filter.jpg 224,144 B — all 1440×900, ≤ 512 KiB, rendered from the
   real dashboard with 0 console errors.
-- **Sizes:** board.json 306,411 B; dossier.json 936,883 B (cap 1,572,864 B);
-  dashboard source 49,430 B (dossier text cap 65,536 B).
+- **Sizes:** board.json 306,411 B; dossier.json 1,336,516 B (sha256 7320327f…;
+  cap 1,572,864 B); dashboard source 56,323 B (dossier text cap 65,536 B).
 - **Tail honesty:** the weakest cases carry tiny fitted quotes (four rows
   under $1,000 implied, the last at $1) — that is the peer fit's honest output
   for the smallest, worst-offset protocols, printed as-is rather than floored.
