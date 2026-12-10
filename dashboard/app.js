@@ -418,9 +418,6 @@
     document.querySelectorAll('.tab').forEach(function (b) {
       b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
     });
-    document.querySelectorAll('.pill').forEach(function (b) {
-      b.addEventListener('click', function () { closeDetail(); showTab(b.getAttribute('data-goto')); window.scrollTo(0, 0); });
-    });
     $('chips').addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-chip]');
       if (!btn) return;

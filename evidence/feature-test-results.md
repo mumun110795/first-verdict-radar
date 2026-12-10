@@ -26,7 +26,7 @@ is exercised, not just present in markup.
 | 16 | Protocol detail frame (frame 2) | Row click opens the case file with the §9 court order holding exactly 9 steps; back button returns to the board |
 | 17 | Horizon slider recomputes live (parity) | 16 wk → chips Farm now 51 / Skip 66 = independent recompute at 16 weeks; label reads "16 wk" |
 | 18 | Sort by TVL / net per hour (parity) | TVL sort leads with $2,757,585,593 (board max); net/hr sort leads with $172.3 (board max) |
-| 19 | Header nav pills (parity) | Pill → Model & validation shows the model tab; pill → The Board returns to the board |
+| 19 | No header view buttons — tabs row is the only view switcher (CEO fix) | Header contains 0 buttons and 0 `data-goto` elements; the header's right side is the plain-text snapshot block ("758 accounted · 198 cases · Ranked TVL $20,707,499,265 · EV pool $189,143,113"); the 4 tabs switch views (tab → Model & validation, tab → Board verified). The duplicated gold header pills were removed on the CEO's order — Yuko's Evidence Court has one view switcher |
 | 20 | Ledger class filter + search (parity) | Ranked shows 198 of 758; live-token class shows 416 of 758; search narrows to the independently computed count |
 | 21 | Comps tab + KPI cards + formula strip (parity) | Comps tab renders all 128 priced peers; 6 KPI cards on the cover; formula strip printed |
 | 22 | Detail §1–§9 in visual order (parity) | Section numbers in DOM order: 1,2,3,4,5,6,7,8,9 |

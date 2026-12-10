@@ -206,12 +206,19 @@ try {
   await setSelect('f-sort', 'rank');
   report(18, 'Sort by TVL / net per hour', firstByTvl === maxTvl && firstByNethr === maxNethr, `TVL sort leads with ${firstByTvl} (max ${maxTvl}); net/hr sort leads with ${firstByNethr} (max ${maxNethr})`);
 
-  // 19 — header nav pills jump between views
-  await ev(`document.querySelector('[data-goto="model"]').click()`);
-  const pillModel = await ev(`!document.getElementById('tab-model').hidden && document.getElementById('tab-board').hidden`);
-  await ev(`document.querySelector('[data-goto="board"]').click()`);
-  const pillBoard = await ev(`!document.getElementById('tab-board').hidden`);
-  report(19, 'Header nav pills jump to views', pillModel && pillBoard, `pill→model visible=${pillModel}; pill→board visible=${pillBoard}`);
+  // 19 — header carries NO view buttons (CEO order: the gold header pills
+  // duplicated the tabs row — Yuko's Evidence Court has ONE view switcher —
+  // so the pills were removed; the header's right side is the plain-text
+  // snapshot block). The tabs row below the panels is the only view switcher.
+  const headerButtons = await ev(`document.querySelectorAll('header button').length`);
+  const gotoCount = await ev(`document.querySelectorAll('[data-goto]').length`);
+  const snapText = await ev(`document.getElementById('snapshot-block').textContent.replace(/\\s+/g, ' ').trim()`);
+  const tabCount = await ev(`document.querySelectorAll('.tab').length`);
+  await ev(`document.querySelector('[data-tab="model"]').click()`);
+  const tabModel = await ev(`!document.getElementById('tab-model').hidden && document.getElementById('tab-board').hidden`);
+  await ev(`document.querySelector('[data-tab="board"]').click()`);
+  const tabBoard = await ev(`!document.getElementById('tab-board').hidden`);
+  report(19, 'No header view buttons; tabs row is the only view switcher', headerButtons === 0 && gotoCount === 0 && tabCount === 4 && snapText.includes('758 accounted') && tabModel && tabBoard, `header buttons=${headerButtons}; data-goto elements=${gotoCount}; tabs=${tabCount}; snapshot="${snapText}"; tab→model visible=${tabModel}; tab→board visible=${tabBoard}`);
 
   // 20 — ledger tab: class filter + search + pagination count
   await ev(`document.querySelector('[data-tab="ledger"]').click()`);
