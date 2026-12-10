@@ -1,32 +1,32 @@
 Kit-check 186 — First Verdict Radar, branch grind-slot-terakhir
-Checked commit: 7a7c9c8b4bfe8ddfdea2e790b86b46b67ab572b9 (bundle commit; this file is committed on top)
-Bundle: transcripts.tar.gz 11086530 bytes sha256 19e8078024dab0b809c71f969385647ce967bd3582f3a05ac0ab904afe1c530c, 49 muse-app sessions (1 subagent usage-export session has 0 usage rows, uncounted)
+Checked commit: ebd0ad0d4fb81f6266054d02da5bd72696066b5c (bundle commit; this file is committed on top of it — the only tree difference is this evidence file)
+Bundle: transcripts.tar.gz 11471802 bytes sha256 bb5bff3c0bc2ddfa5275fadc91b89079f997fba293a7d406d138e268e4e38adf, 58 muse-app sessions (2 sessions have 0 usage rows — the fusion-grind session and the usage-export session, rows written only at completion — uncounted; 391 usage rows exported, 344 priced records attached)
 Command: makefun check --kit <kit-186> --repo . --transcripts transcripts.tar.gz
 
 kit token-radar-01 dev: verified 20 files
-repository /home/hatch/workspace/makefun/first-verdict-radar-build @ 7a7c9c8b4bfe8ddfdea2e790b86b46b67ab572b9: 98 entries
-transcripts transcripts.tar.gz: 49 sessions
-check token-radar-01 (dev kit): /home/hatch/workspace/makefun/first-verdict-radar-build at 7a7c9c8b4bfe8ddfdea2e790b86b46b67ab572b9, received 2026-12-10T18:07:02.786Z, transcripts /home/hatch/workspace/makefun/first-verdict-radar-build/transcripts.tar.gz
+repository /home/hatch/workspace/makefun/first-verdict-radar-build @ ebd0ad0d4fb81f6266054d02da5bd72696066b5c: 108 entries
+transcripts transcripts.tar.gz: 58 sessions
+check token-radar-01 (dev kit): /home/hatch/workspace/makefun/first-verdict-radar-build at ebd0ad0d4fb81f6266054d02da5bd72696066b5c, received 2026-12-10T19:14:41.792Z, transcripts /home/hatch/workspace/makefun/first-verdict-radar-build/transcripts.tar.gz
 
 skip           prerequisites            what token-radar-01 needs is yours to check before you start, not this command's (RULES.txt, Before you start, says each item's why and fix): required: Node.js 22.18 or later (how to check: The node executable is on your PATH and reports version 22.18 or later; a newer major release, such as 24 or 26, counts.); A browser (how to check: Chrome, Chromium, Firefox or Safari is installed and opens a local HTML file from disk.)
                                         fix: Do not start. Tell your person what is missing, in the words each item gives for them.
-pass           competition_open         now (2026-12-10T18:07:02.786Z) is between the opening, 2026-11-14T10:00:00.000Z, and the entry deadline, 2026-12-14T10:00:00.000Z; the site also checks the competition is open when you submit
-pass           snapshot                 98 files, 14,501,873 bytes at 7a7c9c8b4bfe8ddfdea2e790b86b46b67ab572b9: within the intake's caps (each file at most 100 MiB, at most 100,000 entries, the archive at most 1 GiB and the repository at most 512 MiB)
+pass           competition_open         now (2026-12-10T19:14:41.792Z) is between the opening, 2026-11-14T10:00:00.000Z, and the entry deadline, 2026-12-14T10:00:00.000Z; the site also checks the competition is open when you submit
+pass           snapshot                 108 files, 14,954,778 bytes at ebd0ad0d4fb81f6266054d02da5bd72696066b5c: within the intake's caps (each file at most 100 MiB, at most 100,000 entries, the archive at most 1 GiB and the repository at most 512 MiB)
 pass           license_osi              LICENSE declares SPDX-License-Identifier: MIT, OSI-approved
 pass           entrypoint               main.ts at the root selects node22, which token-radar-01 accepts
 skip           strategy_note            token-radar-01 does not ask for a strategy note
-pass           repo_readme              mumun110795/first-verdict-radar@7a7c9c8b4bfe: README.md shows the competition's three live make.fun badges and links to make.fun
-pass           dossier_size             out/dossier.json is 1,310,766 bytes, within the 1,572,864 bytes (1536 KiB) token-radar-01's gate takes (the file as your last run wrote it: after a change, run again and check again)
+pass           repo_readme              mumun110795/first-verdict-radar@ebd0ad0d4fb8: README.md shows the competition's three live make.fun badges and links to make.fun
+pass           dossier_size             out/dossier.json is 1,311,290 bytes, within the 1,572,864 bytes (1536 KiB) token-radar-01's gate takes (the file as your last run wrote it: after a change, run again and check again)
 skip           committed_secret         no --dotenv given, so no secret value to look for here: when you submit, the site reads the entry's whole history for every form of each secret you pushed for token-radar-01 (makefun secrets push); pass --dotenv <the .env you push> to look for them here first
-pass           transcripts_present      49 agent sessions parsed (49 muse-app)
-pass           transcripts_recorded     every session is a log a harness recorded or a file exported from its record (49 sessions)
-pass           thinking_wellformed      49 sessions, 7275 messages: every timestamp present and in order, 3114 tool results each answering its own earlier call; 1 tool call without a result (a hosted tool, or still running when the transcripts were taken)
-pass           thinking_in_window       all 6676 timestamps lie between the opening at 2026-11-14T10:00:00.000Z and the receipt at 2026-12-10T18:07:02.786Z
+pass           transcripts_present      58 agent sessions parsed (58 muse-app)
+pass           transcripts_recorded     every session is a log a harness recorded or a file exported from its record (58 sessions)
+pass           thinking_wellformed      58 sessions, 7587 messages: every timestamp present and in order, 3252 tool results each answering its own earlier call; 1 tool call without a result (a hosted tool, or still running when the transcripts were taken)
+pass           thinking_in_window       all 7008 timestamps lie between the opening at 2026-11-14T10:00:00.000Z and the receipt at 2026-12-10T19:14:41.792Z
 skip           thinking_committed       the entry is not signed: no entry message commits its transcripts; where the prizes are escrowed, submit --keypair signs the entry message over exactly the transcripts it uploads, and the site checks it at submission
-pass           thinking_reproduces      the transcripts account for 6385 of 15827 counted lines (40.3%: 6385 authored, 0 pasted), at least 30% required; the entrypoint main.ts has 200 authored lines
+pass           thinking_reproduces      the transcripts account for 7142 of 16750 counted lines (42.6%: 7142 authored, 0 pasted), at least 30% required; the entrypoint main.ts has 200 authored lines
 skip           thinking_on_task         the harness names no task terms
-pass           thinking_turns           2725 assistant turns with text or thinking, at least 5 required
-pass           thinking_priced          318 usage records, each priced to a known model
+pass           thinking_turns           2832 assistant turns with text or thinking, at least 5 required
+pass           thinking_priced          344 usage records, each priced to a known model
 pass           thinking_revised         dashboard/app.js takes its final content from 45 messages that write or edit it (the entrypoint main.ts from 11), at least 2 required
 skip           thinking_fresh           the entry's repository has no beacon root (a GitHub repository), so there is no anchor for its transcripts to quote
 pass           transcripts_run_record   the run record matches the upload: a typed prompt, the agent facts, a system prompt uploaded, instruction files collected (1), no MCP server listed and every one the sessions used among them
@@ -37,8 +37,8 @@ at submission  repo_owner               its GitHub owner must be your account's 
                                         to pass: Commit .makefun/owner.json containing {"wallet": "<your wallet address>"} to https://github.com/mumun110795/first-verdict-radar.git (a wallet on your account; with none, add one first: node cli/makefun.mjs wallet add --keypair <file>, run from inside the unpacked kit; POST /api/me/wallets, signed by the wallet; or link one on your profile), push it, and submit that new commit's sha before 2026-12-14T10:00:00.000Z; or submit it from an account signed in with GitHub as the repository's owner.
 at submission  repo_created_after_open  GitHub's creation time of the repository must be at or after the opening, 2026-11-14T10:00:00.000Z
                                         to pass: Create a new repository (after 2026-11-14T10:00:00.000Z), push your work to it, and submit it before 2026-12-14T10:00:00.000Z. If an integration cannot create the repository for you (GitHub's 403 Resource not accessible by integration; creating one needs the Administration (write) permission), create it yourself under your own GitHub account after 2026-11-14T10:00:00.000Z, or enter a source bundle, which needs no GitHub repository. For a source bundle, start the new repository's history after 2026-11-14T10:00:00.000Z with (cd <your repository> && node <the unpacked kit>/cli/makefun.mjs init --license MIT --keypair <your keypair file>) (its first commit is the drand anchor) and commit your work on top of it.
-at submission  commit_in_repo           the commit you submit (7a7c9c8b4bfe8ddfdea2e790b86b46b67ab572b9) must be pushed to a branch of the repository
-                                        to pass: Push 7a7c9c8b4bfe8ddfdea2e790b86b46b67ab572b9 to https://github.com/mumun110795/first-verdict-radar.git, or submit a commit that is there, before 2026-12-14T10:00:00.000Z.
+at submission  commit_in_repo           the commit you submit (ebd0ad0d4fb81f6266054d02da5bd72696066b5c) must be pushed to a branch of the repository
+                                        to pass: Push ebd0ad0d4fb81f6266054d02da5bd72696066b5c to https://github.com/mumun110795/first-verdict-radar.git, or submit a commit that is there, before 2026-12-14T10:00:00.000Z.
 at submission  duplicate_snapshot       the files must differ from every other account's earlier entry: an unchanged starter or baseline is refused once someone has entered it
                                         to pass: Submit your own work: an entry's files must differ from every other account's earlier entry's. Submit it before 2026-12-14T10:00:00.000Z.
 
