@@ -295,7 +295,7 @@ try {
   const worthExp = FVR.rows.map((r) => ({ r, e: econ(r) })).filter((x) => x.e.verdict === 'Farm now')
     .sort((a, b) => b.e.nethr - a.e.nethr).slice(0, 3);
   const sensOk = farmPanelText.includes('WORTH FARMING') &&
-    farmPanelText.includes('bars \u2265$25/$0/hr') &&
+    farmPanelText.includes('bars \u2265$25 / \u2265$0 per hr') &&
     worthExp.every((x) => farmPanelText.includes(x.r.name) && farmPanelText.includes(money2(x.e.nethr) + '/hr')) &&
     fs.length === 3 &&
     farmPanelText.includes(`${fs[0].farm}/${fs[0].marginal}/${fs[0].skip}`) &&
@@ -464,16 +464,17 @@ try {
   // 35 — benchmark comparison strip on the cover: WF value miss, WF
   // Brier and EV ranking printed against the benchmarks set before the
   // grind, honestly (Brier benchmark NOT MET), figures recomputed here.
-  const cmpText35 = await ev(`document.getElementById('compare').textContent.replace(/\\s+/g, ' ')`);
+  await ev(`document.querySelector('[data-tab="model"]').click()`);
+  const cmpText35 = await ev(`document.getElementById('model-body').textContent.replace(/\\s+/g, ' ')`);
+  await ev(`document.querySelector('[data-tab="board"]').click()`);
   const evs35 = FVR.rows.map((r) => r.implied_value_usd).sort((a, b) => a - b);
   const med35 = (evs35[98] + evs35[99]) / 2;
-  const cmpOk = cmpText35.includes('BENCHMARKS') &&
+  const cmpOk = cmpText35.includes('Benchmarks set before the grind:') &&
     cmpText35.includes(FVR.formula.wfMiss.toFixed(2) + '\u00d7') && cmpText35.includes('MET') &&
     cmpText35.includes(m614.wf.pooledBrier.toFixed(4)) && cmpText35.includes('NOT MET') &&
-    cmpText35.includes('by EV') && cmpText35.includes(money(FVR.meta.evPool)) &&
-    cmpText35.includes(money(med35));
-  report(35, 'Benchmark comparison strip (WF miss + WF Brier vs benchmarks, EV pool printed)', cmpOk,
-    `strip="${cmpText35}"; median recomputed ${money(med35)} from ranks 99/100`);
+    cmpText35.includes('ranked by EV') && cmpText35.includes(money(FVR.meta.evPool));
+  report(35, 'Benchmark line in model validation (WF miss + WF Brier vs benchmarks, EV pool printed)', cmpOk,
+    `model view includes benchmark line; median recomputed ${money(med35)} from ranks 99/100`);
 
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);

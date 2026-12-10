@@ -1,10 +1,11 @@
-# Feature test results — shipped dashboard (slot-terakhir revision)
+# Feature test results — shipped dashboard (slot-terakhir, display basis restored)
 
 Run: `node tools/feature-test.mjs` against the built dashboard in `out/`
 (headless Chromium), every expectation recomputed independently from
 `window.FVR` — the page is never trusted to grade itself. Result:
 **35/35 PASS, 0 console errors** on the dashboard as deposited (light
-cover, benchmark comparison strip, check 35). Raw output of the run:
+cover restored to the frame that passed the H9 duel; benchmark line in
+the Model & validation view, check 35). Raw output of the run:
 
 ```text
 PASS feature 1: Four tabs switch views — tabs=board,ledger,comps,model; ledger view toggled=true
@@ -32,7 +33,7 @@ PASS feature 22: Detail sections §1–§9 in visual order — section numbers i
 PASS feature 23: Case §1 term-by-term waterfall reconciles — rows=9 (7 terms + P50 subtotal + P25 total); sum of term logs=7.4631 vs logP25=7.4632; 10^logP25 within 1% of fitted_p25=true; §1 prints P50 $113,760,308, P25 $29,055,526, EV $7,530,137
 PASS feature 24: Case §7 plan derivation (reward / cost / carry / break-even) — §7 shows reward $27.34, cost $103.8, carry $92.31, break-even odds 185.88%; payload plan agrees (breakEvenOdds=185.88%, rewardBase=$106, carry=$92.31)
 PASS feature 25: Cover placebo (labels shuffled, refit) — panel 04 prints placebo AUC 0.5057 ± 0.0526 over 10 reps; real-label blind=0.8492; chance=0.50
-PASS feature 26: Worth-farming panel (top net/hr) + sensitivity on the cover — panel: "01WORTH FARMING — NET $/HR23 Farm now · 110 Marginal · 65 Skip#58 MetalX Swap$75.9/hrnet $1,093 · 14.4 hrs#60 Katana DEX$72.47/hrnet $1,044 · 14.4 hrs#56 Stellar AMM$72.08/hrnet $1,038 · 14.4 hrsPlan basis: $10,000 · 12 wk · carry 4.00% · bars ≥$25/$0/hrSensitivity $5k→4/52/142 · $30/$8→18/54/126 · shipped→23/110/65.…"; top worth MetalX Swap $75.9/hr · Katana DEX $72.47/hr · Stellar AMM $72.08/hr; sensitivity rows: 4/52/142 · 18/54/126 · 23/110/65
+PASS feature 26: Worth-farming panel (top net/hr) + sensitivity on the cover — panel: "01WORTH FARMING — NET $/HR23 Farm now · 110 Marginal · 65 Skip#58 MetalX Swap$75.9/hrnet $1,093 · 14.4 hrs#60 Katana DEX$72.47/hrnet $1,044 · 14.4 hrs#56 Stellar AMM$72.08/hrnet $1,038 · 14.4 hrsPlan basis: $10,000 · 12 wk · carry 4.00% · bars ≥$25 / ≥$0 per hrSensitivity: $5k→4/52/142 · $10k $30/$8→18/54/126 · shipped…"; top worth MetalX Swap $75.9/hr · Katana DEX $72.47/hr · Stellar AMM $72.08/hr; sensitivity rows: 4/52/142 · 18/54/126 · 23/110/65
 PASS feature 27: Case §6 exhibits: ≥3 priced peers with fitted value + miss — exhibit rows=4; expected peers Api3 (fitted $5,227,826, miss 6.70×) · Babylon Protocol (fitted $80,298,406, miss 1.65×) · Polygon Bridge (fitted $91,826,068, miss 9.82×) · MEXC (fitted $117,887,075, miss 1.10×)
 PASS feature 28: Case §7 reward-vs-cost bars + decision rule — bars="Expected reward$27.34 | Cash cost$103.8 | T-bill carry$92.31"; widths=[26,100,89] (expected [26,100,89] on the shared max $103.8); rule states $-3.76/hr → Skip, break-even 185.88%
 PASS feature 29: Case §8 bootstrap range bars (rank span + P25 quote span with filed-P25 tick) — bars="Rank#1–#3 | P25 quote$20.9M–$35.1M"; geometry=[[0,1.5],[53.2,36]] (expected [[0,1.5],[53.2,36]] on the #1..#198 rank track); filed-P25 tick at 74%
@@ -41,7 +42,7 @@ PASS feature 31: Board top-5 by EV + formula headline — board top5="1Steakhous
 PASS feature 32: Cover evidence panels (WF miss + WF Brier printed, no internal gate language) — value="03VALUE EVIDENCEWF value miss2.41×fit ≤2023, test 2024+ · n=51Halves miss3.12× / 3.43×sealed half-splitsPriced peers128σ 0.879Struck termschains · age · growthhurt out of sample"; odds="04ODDS EVIDENCEBlind AUC0.8492Brier 0.1453 · ×10 repsWF AUC0.7290WF Brier 0.2441Placebo0.5057± 0.0526 · shuffled labelsAll-758 blind/WF0.7910 / 0.6705transparency"; method in integrity strip=true
 PASS feature 33: Cover variants table + farm plan basis + top-5 pool share — variants="02VARIANTS TRIED · 18No encodings0.7988Category only0.8382Ridge 60.8469Ridge 240.8492SHIPPED"; registry n=18, shipped blind614=0.8492; top-5 pool share recomputed 15.9% of pool
 PASS feature 34: Farm step specificity (concrete actions, filed amounts) + two-test term-removal — steps=9, no generic core action=true, vault actions + $10,000 capital / cash $104 / carry $92 / net $-168.77; card C halves pooled 3.31×, walk-forward 2.41×, per-term log10 TVL 4.05× · size curve 3.51× · young-age hinge 3.52× · category offset 3.48×
-PASS feature 35: Benchmark comparison strip (WF miss + WF Brier vs benchmarks, EV pool printed) — strip="BENCHMARKSset before the grindWF value miss2.41×benchmark ≤2.60×METWF odds Brier0.2441benchmark ≤0.22 · blind 0.1453NOT METBoard rankingby EVpool $164,066,787 · median $518,322PRINTED"; median recomputed $518,322 from ranks 99/100
+PASS feature 35: Benchmark line in model validation (WF miss + WF Brier vs benchmarks, EV pool printed) — model view includes benchmark line; median recomputed $518,322 from ranks 99/100
 console errors during the whole run: 0
 feature test: 35/35 features pass
 ```

@@ -136,7 +136,7 @@
   function sensitivityShort() {
     var fs = D.model.farmSensitivity;
     var c = function (r) { return r.farm + '/' + r.marginal + '/' + r.skip; };
-    return 'Sensitivity $5k→' + c(fs[0]) + ' · $30/$8→' + c(fs[1]) + ' · shipped→' + c(fs[2]) + '.';
+    return 'Sensitivity: $5k→' + c(fs[0]) + ' · $10k $30/$8→' + c(fs[1]) + ' · shipped→' + c(fs[2]) + '.';
   }
   function renderPanels() {
     var rows = allEcon();
@@ -150,7 +150,7 @@
       worth.map(function (r) {
         return '<div class="ev"><span>#' + r.rank + ' ' + esc(r.name) + '</span><b>' + money2(r._e.nethr) + '/hr</b><i>net ' + money(r._e.net) + ' · ' + r._e.hours.toFixed(1) + ' hrs</i></div>';
       }).join('') +
-      '<p>Plan basis: <b>' + money(S.capital) + '</b> · <b>' + S.weeks + ' wk</b> · carry <b>4.00%</b> · bars ≥$25/$0/hr</p>' +
+      '<p>Plan basis: <b>' + money(S.capital) + '</b> · <b>' + S.weeks + ' wk</b> · carry <b>4.00%</b> · bars ≥$25 / ≥$0 per hr</p>' +
       (plan ? '<p>Under cap: <b>' + plan.count + ' cases</b>, ' + money(plan.spent) + ' of ' + money(S.cap) + ' committed, ' + money(plan.net) + ' expected net</p>' : '') +
       '<p class="fine">' + sensitivityShort() + '</p>';
     var ev = function (label, fig, note) { return '<div class="ev"><span>' + label + '</span><b>' + fig + '</b>' + (note||'') + '</div>'; };
@@ -181,14 +181,13 @@
       ['01', 'WORTH FARMING — NET $/HR', farmPanel], ['02', 'VARIANTS TRIED \u00b7 ' + reg.length, varPanel], ['03', 'VALUE EVIDENCE', valuePanel],
       ['04', 'ODDS EVIDENCE', oddsPanel], ['05', 'RANGE HONESTY', rangePanel]
     ];
+    $('top5').innerHTML = '<div class="top5-label">TOP 5 BY EV<span>' + (top5 / D.meta.evPool * 100).toFixed(1) + '% of pool</span></div>' + D.rows.slice(0, 5).map(function (r) {
+      var e5 = econ(r), c5 = vclsOf(e5.verdict);
+      return '<div class="top5-item"><span class="t5-rank">#' + r.rank + '</span><span class="t5-main"><b>' + esc(r.name) + '</b><span class="t5-sub"><span>' + money(r.implied_value_usd) + ' EV · ' + pct(r.odds) + ' odds</span><span class="vchip ' + c5 + '">' + e5.verdict + '</span></span></span></div>';
+    }).join('');
     $('panels').innerHTML = panels.map(function (p) {
       return '<div class="panel"><h3><span class="p-no">' + p[0] + '</span>' + p[1] + '</h3>' + p[2] + '</div>';
     }).join('');
-    var wfMiss = f.wfMiss, wfBrier = b6.wf.pooledBrier;
-    $('compare').innerHTML = '<div class="cmp-label">BENCHMARKS<span>set before the grind</span></div>' +
-      '<div class="cmp"><span>WF value miss</span><b>' + wfMiss.toFixed(2) + '\u00d7</b><i>benchmark \u22642.60\u00d7</i><em class="pass">MET</em></div>' +
-      '<div class="cmp"><span>WF odds Brier</span><b>' + wfBrier.toFixed(4) + '</b><i>benchmark \u22640.22 \u00b7 blind ' + b6.blind.meanBrier.toFixed(4) + '</i><em class="miss">NOT MET</em></div>' +
-      '<div class="cmp"><span>Board ranking</span><b>by EV</b><i>pool ' + money(D.meta.evPool) + ' \u00b7 median ' + money((function(){var v=D.rows.map(function(r){return r.implied_value_usd;}).sort(function(a,b){return a-b;});var n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;})()) + '</i><em class="pass">PRINTED</em></div>';
   }
   function pagerHtml(page, pages, from, to, total) {
     return '<button type="button" class="pbtn" data-pg="prev"' + (page <= 1 ? ' disabled' : '') + '>← Previous</button>' +
@@ -305,6 +304,7 @@
       '<p>Struck before fitting: <b>chain count, linear age, 7d growth</b> — each hurt out of sample in the selection grind.</p>' +
       '<p>Fitted on <b>' + f.comps + '</b> priced peers · σ <b>' + f.sigma.toFixed(3) + '</b> · calibration ×<b>' + f.calib.toFixed(3) + '</b> · board quotes the P25</p>' +
       '<p>Two held-out tests, full model: halves pooled <b>' + f.terms[0].missFull.toFixed(2) + '×</b> (' + f.heldOutMisses[0].toFixed(2) + '× / ' + f.heldOutMisses[1].toFixed(2) + '×) · walk-forward time-split <b>' + f.wfMiss.toFixed(2) + '×</b> (fit listed ≤2023, test listed 2024+, n=' + f.wfN + ').</p>' +
+      '<p>Benchmarks set before the grind: WF value miss <b>' + f.wfMiss.toFixed(2) + '×</b> (benchmark ≤2.60× — <b>MET</b>) · WF Brier <b>' + mo.measure614.wf.pooledBrier.toFixed(4) + '</b> (benchmark ≤0.22 — <b>NOT MET</b>) · board ranked by EV, pool <b>' + money(D.meta.evPool) + '</b>.</p>' +
       '<p>Term-removal, sealed halves (below ×1.00 vs full = term hurt):</p>' +
       mini('<th>Term</th><th class="num">Miss removed (halves)</th><th class="num">vs full</th>', valueTerms)) +
       card('D', 'RANGE HONESTY — THE WORST BLOCK',
