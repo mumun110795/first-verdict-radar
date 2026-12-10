@@ -144,7 +144,8 @@
     var b6 = D.model.measure614, b7 = D.model.measure758;
     var oddsPanel = '<p>Blind (A) rank614: <b>' + num4(b6.blind.mean) + '</b> ± ' + b6.blind.sd.toFixed(4) + ' — <span class="pass">PASS ≥ 0.83</span></p>' +
       '<p>Walk-forward rank614: <b>' + num4(b6.wf.pooledAuc) + '</b> — <span class="pass">PASS ≥ 0.70</span></p>' +
-      '<p>Same model on all758: blind ' + num4(b7.blind.mean) + ' · WF ' + num4(b7.wf.pooledAuc) + '</p>';
+      '<p>Same model on all758: blind ' + num4(b7.blind.mean) + ' · WF ' + num4(b7.wf.pooledAuc) + '</p>' +
+      '<p>Full per-term tables: <b>frame 3</b> — the Model &amp; validation view.</p>';
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });
     var medWidth = widths[Math.floor(widths.length / 2)];
     var rangePanel = '<p>Worst blind repetition: <b>' + num4(D.model.worstBlock.worstBlindRep) + '</b> · worst WF fold: <b>' + num4(D.model.worstBlock.worstWfFold) + '</b></p>' +
@@ -243,14 +244,18 @@
   }
 
   function measureCard(title, meas, gate) {
+    var reps = meas.blind.reps.map(function (x) {
+      return '<tr><td>' + x.rep + '</td><td class="num">' + x.seed + '</td><td class="num">' + num4(x.auc) + '</td><td class="num">' + x.brier.toFixed(4) + '</td><td class="num">' + x.nTest + '</td></tr>';
+    }).join('');
     var folds = meas.wf.folds.map(function (x) {
       return '<tr><td>' + esc(x.name) + '</td><td class="num">' + num4(x.auc) + '</td><td class="num">' + x.brier.toFixed(4) + '</td><td class="num">' + x.nTest + '</td></tr>';
     }).join('');
     var gateTxt = gate ? '<p>Gate: blind <b>' + num4(meas.blind.mean) + '</b> (bar 0.83) · WF <b>' + num4(meas.wf.pooledAuc) + '</b> (bar 0.70) — <span class="pass">BOTH PASS</span></p>' : '<p>Transparency universe: reported alongside, never gated on.</p>';
     return '<div class="card"><h3>' + title + '</h3>' +
+      '<table class="mini"><thead><tr><th>Rep</th><th class="num">Seed</th><th class="num">Blind AUC</th><th class="num">Brier</th><th class="num">Test n</th></tr></thead><tbody>' + reps + '</tbody></table>' +
       '<p>Blind (A), 10 repetitions: mean AUC <b>' + num4(meas.blind.mean) + '</b> ± ' + meas.blind.sd.toFixed(4) + ', range ' + num4(meas.blind.min) + '–' + num4(meas.blind.max) + ', mean Brier ' + meas.blind.meanBrier.toFixed(4) + '</p>' +
-      '<p>Walk-forward pooled AUC <b>' + num4(meas.wf.pooledAuc) + '</b>, Brier ' + meas.wf.pooledBrier.toFixed(4) + ', n=' + meas.wf.n + ' (' + meas.wf.excludedNoDate + ' protocols without a listing date sit out the walk-forward)</p>' +
-      '<table class="mini"><thead><tr><th>Fold</th><th class="num">AUC</th><th class="num">Brier</th><th class="num">Test n</th></tr></thead><tbody>' + folds + '</tbody></table>' + gateTxt + '</div>';
+      '<table class="mini"><thead><tr><th>Fold</th><th class="num">AUC</th><th class="num">Brier</th><th class="num">Test n</th></tr></thead><tbody>' + folds + '</tbody></table>' +
+      '<p>Walk-forward pooled AUC <b>' + num4(meas.wf.pooledAuc) + '</b>, Brier ' + meas.wf.pooledBrier.toFixed(4) + ', n=' + meas.wf.n + ' (' + meas.wf.excludedNoDate + ' protocols without a listing date sit out the walk-forward)</p>' + gateTxt + '</div>';
   }
 
   function renderModel() {
@@ -268,25 +273,27 @@
       return '<tr><td>' + esc(r.name) + '</td><td class="num">' + num4(r.blind758) + '</td><td class="num">' + num4(r.blind614) + '</td><td>' + (r.shipped ? '<b>SHIPPED</b>' : 'measured') + '</td></tr>';
     }).join('');
     $('model-body').innerHTML = '<div class="model-grid">' +
+      measureCard('C · MEASUREMENT — RANK614, THE GATE UNIVERSE', mo.measure614, true) +
+      measureCard('D · MEASUREMENT — ALL758, TRANSPARENCY', mo.measure758, false) +
       '<div class="card"><h3><span class="p-no">A</span>VALUE MODEL — FITTED PEER VALUE</h3>' +
       '<p>log10 launch value = ' + f.beta.map(function (b, i) { return b.toFixed(3) + '·x' + i; }).join(' + ') + ' + category offset (shrunk n/(n+8), capped ±0.75)</p>' +
       '<p>Fitted on <b>' + f.comps + '</b> priced peers · σ <b>' + f.sigma.toFixed(3) + '</b> · calibration ×<b>' + f.calib.toFixed(3) + '</b> · quotes at P25</p>' +
       '<p>Two held-out tests (sealed halves): median miss <b>' + f.heldOutMisses[0].toFixed(2) + '×</b> / <b>' + f.heldOutMisses[1].toFixed(2) + '×</b></p>' +
       '<table class="mini"><thead><tr><th>Term</th><th class="num">Miss, full</th><th class="num">Miss, term removed</th></tr></thead><tbody>' + valueTerms + '</tbody></table></div>' +
-      '<div class="card"><h3><span class="p-no">B</span>TOKEN ODDS — RIDGE LOGISTIC, TRAIN-ONLY ENCODINGS</h3>' +
-      '<table class="mini"><thead><tr><th>Term</th><th class="num">Coefficient</th><th>Status</th></tr></thead><tbody>' + oddsTerms + '</tbody></table>' +
-      '<p>Calibration shift on out-of-fold logits: <b>' + mo.calibShift.toFixed(2) + '</b>. Label: ' + esc(mo.labelNote) + '.</p>' +
-      '<table class="mini"><thead><tr><th>Banned field</th><th>Status</th><th>Reason</th></tr></thead><tbody>' + banned + '</tbody></table></div>' +
-      measureCard('C · MEASUREMENT — RANK614, THE GATE UNIVERSE', mo.measure614, true) +
-      measureCard('D · MEASUREMENT — ALL758, TRANSPARENCY', mo.measure758, false) +
-      '<div class="card"><h3><span class="p-no">E</span>CANDIDATE REGISTRY — SELECTION ON THE RECORD</h3>' +
-      '<table class="mini"><thead><tr><th>Design family</th><th class="num">Blind all758</th><th class="num">Blind rank614</th><th>State</th></tr></thead><tbody>' + registry + '</tbody></table>' +
-      '<p>Every family the build measured is listed, shipped or not. The shipped design is the one whose numbers appear on the cover.</p></div>' +
       '<div class="card"><h3><span class="p-no">F</span>RANGE HONESTY — THE WORST BLOCK</h3>' +
       '<p>Worst blind repetition across both universes: <b>' + num4(mo.worstBlock.worstBlindRep) + '</b></p>' +
       '<p>Worst walk-forward fold: <b>' + num4(mo.worstBlock.worstWfFold) + '</b> — the earliest fold, where the court knows least.</p>' +
       '<p>Rank ranges on the board come from 48 bootstrap resamples of the priced peer set with the value model refitted each time; odds are held fixed. A case with a wide range is a case the evidence cannot place tightly, and the board says so.</p></div>' +
-      '</div>';
+      '</div>' +
+      '<div class="exhibits"><h3 class="exhibits-title">MORE EXHIBITS — ODDS TERMS, BANNED FIELDS AND THE SELECTION RECORD</h3><div class="model-grid">' +
+      '<div class="card"><h3><span class="p-no">B</span>TOKEN ODDS — RIDGE LOGISTIC, TRAIN-ONLY ENCODINGS</h3>' +
+      '<table class="mini"><thead><tr><th>Term</th><th class="num">Coefficient</th><th>Status</th></tr></thead><tbody>' + oddsTerms + '</tbody></table>' +
+      '<p>Calibration shift on out-of-fold logits: <b>' + mo.calibShift.toFixed(2) + '</b>. Label: ' + esc(mo.labelNote) + '.</p>' +
+      '<table class="mini"><thead><tr><th>Banned field</th><th>Status</th><th>Reason</th></tr></thead><tbody>' + banned + '</tbody></table></div>' +
+      '<div class="card"><h3><span class="p-no">E</span>CANDIDATE REGISTRY — SELECTION ON THE RECORD</h3>' +
+      '<table class="mini"><thead><tr><th>Design family</th><th class="num">Blind all758</th><th class="num">Blind rank614</th><th>State</th></tr></thead><tbody>' + registry + '</tbody></table>' +
+      '<p>Every family the build measured is listed, shipped or not. The shipped design is the one whose numbers appear on the cover.</p></div>' +
+      '</div></div>';
   }
 
   /* ---------------- detail ---------------- */
@@ -391,6 +398,16 @@
   }
 
   function init() {
+    // Frame-composition deep links, parsed before the first render so the
+    // captured frames are final: #shot=<board|detail|model> switches the
+    // page to its capture density (see the shot rules in app.css) and
+    // #perpage=<n> sizes the board page for the board frame. With neither
+    // parameter the dashboard renders exactly as shipped.
+    var earlyHash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var shotMode = earlyHash.get('shot');
+    if (shotMode) document.body.classList.add('shot', 'shot-' + shotMode);
+    var perpage = parseInt(earlyHash.get('perpage') || '', 10);
+    if (perpage > 0) PAGE = perpage;
     renderCover();
     fillSelects();
     syncSliderLabels();

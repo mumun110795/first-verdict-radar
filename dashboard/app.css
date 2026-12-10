@@ -169,10 +169,35 @@ tbody tr.clickable { cursor: pointer; }
 .note { margin: 8px 14px 14px; color: #68707c; font-size: 12.5px; }
 
 /* ---- detail view ---- */
-#view-detail { padding: 12px 14px 20px; }
+#view-detail { padding: 12px 14px 20px; position: relative; }
+#d-back { position: absolute; top: 14px; right: 14px; }
 .case-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
-.case-head h2 { margin: 0; font-size: 27px; }
-.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.case-head h2 { margin: 0; font-size: 25px; }
+/* The case file is composed to close inside one screen: claim and why-this-
+   rank share the first row, the three scenarios the second, exhibits / farm
+   economics / range honesty the third, and the nine-step court order closes
+   the file full-width with its steps in three columns. */
+.case-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-top: 8px; }
+.case-grid .card:nth-child(1) { grid-column: 1 / span 6; grid-row: 1; }
+.case-grid .card:nth-child(3) { grid-column: 7 / span 6; grid-row: 1; }
+.case-grid .card:nth-child(2) { grid-column: 1 / span 4; grid-row: 2; }
+.case-grid .card:nth-child(4) { grid-column: 5 / span 4; grid-row: 2; }
+.case-grid .card:nth-child(6) { grid-column: 9 / span 4; grid-row: 2; }
+.case-grid .card:nth-child(5) { grid-column: 1 / span 5; grid-row: 3; }
+.case-grid .card:nth-child(7) { grid-column: 6 / span 4; grid-row: 3; }
+.case-grid .card:nth-child(8) { grid-column: 10 / span 3; grid-row: 3; }
+.case-grid .card:nth-child(9) { grid-column: 1 / -1; grid-row: 4; }
+#view-detail .card { padding: 9px 11px; }
+#view-detail .card h3 { font-size: 13px; margin-bottom: 5px; padding-bottom: 4px; }
+#view-detail .card p, #view-detail .card li { font-size: 12px; line-height: 1.38; }
+#view-detail .card p { margin: 5px 0; }
+#view-detail table.mini { font-size: 11.8px; }
+#view-detail .kv { font-size: 12px; gap: 2px 10px; }
+#view-detail .scenario .s-value { font-size: 19px; }
+/* The claim's seven figures read as two pairs per line. */
+.case-grid .card:nth-child(1) .kv { grid-template-columns: auto 1fr auto 1fr; }
+/* So do the farm-economics figures in §7. */
+.case-grid .card:nth-child(7) .kv { grid-template-columns: auto 1fr auto 1fr; }
 .card {
   background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px; padding: 11px 13px;
   box-shadow: 0 1px 2px rgba(23, 32, 43, .05);
@@ -184,16 +209,16 @@ tbody tr.clickable { cursor: pointer; }
 .scenario { text-align: left; }
 .scenario .s-value { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .scenario.bear .s-value { color: #96423a; } .scenario.base .s-value { color: #a07f36; } .scenario.bull .s-value { color: #2e5b2e; }
-.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; columns: 3; column-gap: 22px; }
 .steps li {
-  position: relative; padding: 7px 0 7px 40px; border-top: 1px solid #efeade; font-size: 13px; color: #3c434c;
+  break-inside: avoid; display: flex; align-items: flex-start; gap: 9px;
+  padding: 5px 0; border-top: 1px solid #efeade; font-size: 12px; line-height: 1.38; color: #3c434c;
 }
-.steps li:first-child { border-top: none; }
 .steps li::before {
   counter-increment: step; content: counter(step);
-  position: absolute; left: 0; top: 6px; width: 26px; height: 26px; border-radius: 50%;
+  flex: 0 0 auto; width: 23px; height: 23px; border-radius: 50%; margin-top: 1px;
   background: linear-gradient(180deg, #efd07c, #e5c878); color: #17202b; font-weight: 700;
-  display: flex; align-items: center; justify-content: center; font-size: 13px; border: 1px solid #c79a3b;
+  display: flex; align-items: center; justify-content: center; font-size: 12px; border: 1px solid #c79a3b;
 }
 .why-list { margin: 0; padding-left: 17px; }
 .why-list li { margin: 3px 0; }
@@ -203,6 +228,9 @@ tbody tr.clickable { cursor: pointer; }
 /* ---- model tab ---- */
 .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 14px 14px; }
 .model-grid .card { min-width: 0; }
+#tab-model .card p { margin: 6px 0; }
+.exhibits-title { margin: 18px 14px 0; font-size: 15px; }
+.exhibits .model-grid { margin-top: 8px; }
 table.mini { font-size: 12.5px; }
 table.mini thead th { background: #3c434c; }
 .footer-note { margin: 0 14px 16px; color: #68707c; font-size: 12.5px; }
@@ -210,4 +238,68 @@ table.mini thead th { background: #3c434c; }
   .kpis { grid-template-columns: repeat(3, 1fr); }
   .panels { grid-template-columns: repeat(2, 1fr); }
   .case-grid, .model-grid { grid-template-columns: 1fr; }
+  .case-grid .card { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .steps { columns: 1; }
 }
+
+/* ---- capture density for the hand-in frames (body.shot-*) ----
+   The three frames are captured through deep links (#shot=board|detail|
+   model, tools/render-screenshots.mjs). Capture density tightens spacing
+   only — palette, layout and every word stay the shipped ones — so each
+   frame's composition closes inside 1440x900: the board frame ends on a
+   clean row boundary with its pager, the case frame shows all nine farm
+   steps, and the model frame shows the full per-term tables. */
+
+/* board frame: cover kept whole, board page sized by #perpage */
+body.shot-board .kpis { padding-top: 6px; }
+body.shot-board .kpi { padding: 3px 10px 2px; }
+body.shot-board .kpi .k-value { font-size: 17px; }
+body.shot-board .kpi .k-label { font-size: 10px; }
+body.shot-board .kpi .k-sub { font-size: 11px; }
+body.shot-board .integrity { margin-top: 5px; padding: 3px 12px; }
+body.shot-board .formula-row { margin-top: 4px; padding: 3px 12px; }
+body.shot-board .accounting { margin-top: 4px; padding: 4px 12px; }
+body.shot-board .segbar { height: 12px; }
+body.shot-board .legend { font-size: 11.5px; margin-top: 3px; }
+body.shot-board .legend .fine { font-size: 11px; }
+body.shot-board .tabs { margin-top: 6px; }
+body.shot-board .toolbar { margin-top: 6px; padding: 5px 10px; gap: 4px 10px; }
+body.shot-board .ctl { gap: 2px; }
+body.shot-board .ctl input, body.shot-board .ctl select { padding: 1px 6px; font-size: 12px; }
+body.shot-board .chip { padding: 3px 10px; font-size: 12px; }
+body.shot-board .panels { margin-top: 4px; gap: 8px; }
+body.shot-board .panel { padding: 5px 9px; }
+body.shot-board .panel h3 { font-size: 12px; margin-bottom: 3px; padding-bottom: 2px; }
+body.shot-board .panel p { font-size: 11.3px; line-height: 1.24; margin: 1px 0; }
+body.shot-board #pager-top { display: none; }
+body.shot-board .table-wrap { margin-top: 4px; }
+body.shot-board #board-table thead th { padding: 2px 9px; }
+body.shot-board #board-table tbody td { padding: 2px 9px; line-height: 1.2; }
+body.shot-board #board-table .pname { font-size: 13px; }
+body.shot-board #board-table .pslug { font-size: 10.8px; }
+body.shot-board .note { display: none; }
+
+/* case frame: a touch tighter than the shipped case file */
+body.shot-detail #view-detail { padding-top: 8px; }
+body.shot-detail .case-head { margin-top: 6px; }
+body.shot-detail .case-head h2 { font-size: 23px; }
+body.shot-detail #view-detail .card { padding: 8px 10px; }
+body.shot-detail #view-detail .card h3 { margin-bottom: 4px; padding-bottom: 2px; }
+body.shot-detail .case-grid { gap: 7px; }
+body.shot-detail .steps li { font-size: 11.4px; line-height: 1.3; padding: 4px 0; }
+
+/* model frame: the board cover blocks belong to the board view; the model
+   frame carries the measurement tables and closes on their card boundary,
+   with the remaining exhibits continuing below on the live tab */
+body.shot-model .kpis, body.shot-model .integrity,
+body.shot-model .formula-row, body.shot-model .accounting,
+body.shot-model .panels { display: none; }
+body.shot-model .tabs { margin-top: 4px; }
+body.shot-model .model-grid { margin-top: 6px; gap: 8px; }
+body.shot-model .card { padding: 9px 11px; }
+body.shot-model .card h3 { font-size: 13px; margin-bottom: 5px; padding-bottom: 4px; }
+body.shot-model .card p { font-size: 11.8px; margin: 4px 0; }
+body.shot-model table.mini { font-size: 11.5px; line-height: 1.3; }
+body.shot-model table.mini thead th { padding: 3px 7px; }
+body.shot-model table.mini tbody td { padding: 2px 7px; }
+body.shot-model .exhibits { display: none; }

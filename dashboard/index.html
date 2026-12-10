@@ -26,9 +26,10 @@
 
 <main id="view-board">
   <section class="kpis" id="kpis" aria-label="Key figures"></section>
-  <div class="integrity" id="integrity"></div>
   <div class="formula-row" id="formula-row"></div>
   <section class="accounting" id="accounting" aria-label="Protocol accounting"></section>
+  <div class="integrity" id="integrity"></div>
+  <section class="panels" id="panels" aria-label="Summary panels"></section>
 
   <nav class="tabs" aria-label="Dashboard sections">
     <button type="button" class="tab active" data-tab="board">Board</button>
@@ -38,6 +39,18 @@
   </nav>
 
   <section id="tab-board">
+    <div class="pager" id="pager-top"></div>
+    <div class="table-wrap">
+      <table id="board-table">
+        <thead><tr>
+          <th class="num">Rank</th><th>Protocol</th><th>Status</th><th class="num">TVL</th>
+          <th class="num">Implied value</th><th class="num">Odds</th><th>Rank range</th>
+          <th class="num">Net / hour</th><th>Verdict</th>
+        </tr></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <div class="pager" id="pager-bottom"></div>
     <div class="toolbar" id="toolbar">
       <div class="chips" id="chips" role="group" aria-label="Verdict filter"></div>
       <label class="ctl">Tier
@@ -80,21 +93,6 @@
       <button type="button" id="f-csv" class="btn">Export CSV</button>
       <button type="button" id="f-json" class="btn">Export JSON</button>
     </div>
-
-    <section class="panels" id="panels" aria-label="Summary panels"></section>
-
-    <div class="pager" id="pager-top"></div>
-    <div class="table-wrap">
-      <table id="board-table">
-        <thead><tr>
-          <th class="num">Rank</th><th>Protocol</th><th>Status</th><th class="num">TVL</th>
-          <th class="num">Implied value</th><th class="num">Odds</th><th>Rank range</th>
-          <th class="num">Net / hour</th><th>Verdict</th>
-        </tr></thead>
-        <tbody id="board-body"></tbody>
-      </table>
-    </div>
-    <div class="pager" id="pager-bottom"></div>
     <p class="note" id="match-note"></p>
   </section>
 

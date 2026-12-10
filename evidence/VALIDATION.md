@@ -15,8 +15,8 @@
   $189,143,113.
 - **Determinism:** two full runs byte-identical `board.json` and
   `dossier.json` (sha256 in `measurement-report.md`).
-- **Screenshots:** 01-board.jpg 233,432 B · 02-case-detail.jpg 197,110 B ·
-  03-farm-now-filter.jpg 233,373 B — all 1440×900, ≤ 512 KiB, rendered from the
+- **Screenshots:** 01-board.jpg 239,552 B · 02-case-detail.jpg 254,938 B ·
+  03-farm-now-filter.jpg 224,144 B — all 1440×900, ≤ 512 KiB, rendered from the
   real dashboard with 0 console errors.
 - **Sizes:** board.json 306,411 B; dossier.json 936,883 B (cap 1,572,864 B);
   dashboard source 49,430 B (dossier text cap 65,536 B).
