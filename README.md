@@ -68,7 +68,7 @@ Writes `out/board.json` (198 rows), `out/data.js`, the dashboard, the three
 screenshots and `out/dossier.json`. Two runs are byte-identical.
 
 Tools: `tools/render-screenshots.mjs` re-renders the three frames from the
-built dashboard; `tools/feature-test.mjs` functionally tests all 28 checks
+built dashboard; `tools/feature-test.mjs` functionally tests all 29 checks
 against independently recomputed expectations. Reports live in
 `evidence/`.
 

@@ -3,7 +3,7 @@
 - **Gate (rank614):** blind (A) 0.8486 ± 0.0136 ≥ 0.83 **PASS**; walk-forward
   pooled 0.7272 ≥ 0.70 **PASS**. Full numbers: `measurement-report.md`.
 - **Transparency (all758):** blind 0.7806 ± 0.0146; walk-forward 0.6663.
-- **Features:** 28/28 checks functionally tested in a headless browser
+- **Features:** 29/29 checks functionally tested in a headless browser
   against independent recomputation — the 16 mandatory gate features plus 6
   Evidence-Court parity extensions (horizon slider, TVL/net-per-hour sorts,
   single tabs view switcher with no header buttons, ledger filter + search,
@@ -11,7 +11,8 @@
   waterfall, §7 plan derivation, cover placebo) plus 1 gate v1.6.1 check
   (farm-bar sensitivity on the cover) plus 1 round-5 exhibit (§6 priced
   peers with fitted value + miss) plus 1 round-6 exhibit (§7 reward-vs-cost
-  bars + decision rule) — `feature-test-results.md`.
+  bars + decision rule) plus 1 round-7 exhibit (§8 bootstrap range bars)
+  — `feature-test-results.md`.
   The duplicated gold header pills were removed on the CEO's order: the
   header's right side is the plain-text snapshot block, and the tabs row
   below the panels is the only view switcher, exactly as on Yuko's

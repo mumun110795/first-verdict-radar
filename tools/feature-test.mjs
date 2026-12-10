@@ -334,6 +334,27 @@ try {
   report(28, 'Case §7 reward-vs-cost bars + decision rule', barsOk, `bars="${barRows.join(' | ')}"; widths=${JSON.stringify(barWidths)} (expected ${JSON.stringify(expWidths)} on the shared max ${money2(fbMax)}); rule states ${money2(eTop.nethr)}/hr → ${eTop.verdict}, break-even ${bePct}`);
   await ev(`document.getElementById('d-back').click()`);
 
+  // 29 — case §8 range bars (round 7: the bootstrap rank span and P25
+  // quote span became scaled bars — rank span on the #1..#N track, quote
+  // span with a tick at the filed P25 — each carrying its filed figures).
+  await ev(`document.querySelector('#board-body tr').click()`);
+  const rbRows = await ev(`[...document.querySelectorAll('#detail-body .card')[7].querySelectorAll('.rbar')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())`);
+  const rbGeom = await ev(`[...document.querySelectorAll('#detail-body .card')[7].querySelectorAll('.rb-fill')].map(f => [parseFloat(f.style.left), parseFloat(f.style.width)])`);
+  const rbMark = await ev(`parseFloat(document.querySelectorAll('#detail-body .card')[7].querySelector('.rb-mark').style.left)`);
+  const pc29 = (x) => Math.round(x * 10) / 10;
+  const n29 = FVR.rows.length, scale29 = top.value_hi * 1.12;
+  const expGeom = [
+    [pc29((top.rank_lo - 1) / n29 * 100), Math.max(1.5, pc29((top.rank_hi - top.rank_lo + 1) / n29 * 100))],
+    [pc29(top.value_lo / scale29 * 100), pc29((top.value_hi - top.value_lo) / scale29 * 100)],
+  ];
+  const rbOk = rbRows.length === 2 &&
+    rbRows[0].includes('Rank') && rbRows[0].includes(`#${top.rank_lo}–#${top.rank_hi}`) &&
+    rbRows[1].includes('P25 quote') &&
+    JSON.stringify(rbGeom) === JSON.stringify(expGeom) &&
+    rbMark === pc29(top.fitted_p25 / scale29 * 100);
+  report(29, 'Case §8 bootstrap range bars (rank span + P25 quote span with filed-P25 tick)', rbOk, `bars="${rbRows.join(' | ')}"; geometry=${JSON.stringify(rbGeom)} (expected ${JSON.stringify(expGeom)} on the #1..#${n29} rank track); filed-P25 tick at ${rbMark}%`);
+  await ev(`document.getElementById('d-back').click()`);
+
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
   const failed = results.filter((r) => !r.pass);
