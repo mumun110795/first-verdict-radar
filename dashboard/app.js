@@ -1,5 +1,4 @@
-/* First Verdict Radar — dashboard logic. Reads window.FVR (main.ts output)
-   and renders the board, ledger, comps and model exhibits. No network. */
+/* First Verdict Radar — over window.FVR. */
 (function () {
   'use strict';
   var D = window.FVR;
@@ -17,12 +16,11 @@
   function num4(x) { return x == null ? 'n/a' : x.toFixed(4); }
   function tierOf(tvl) { return tvl >= 1e9 ? 'T1' : tvl >= 1e8 ? 'T2' : tvl >= 1e7 ? 'T3' : 'T4'; }
 
-  /* ---------------- state ---------------- */
+  /* state */
   var S = { chip: 'All', tier: 'all', cap: null, capital: 10000, weeks: 12, q: '', category: 'all', chain: 'all', sort: 'rank', page: 1 };
   var L = { q: '', cls: 'all', page: 1 };
 
-  /* Live economics at the current sliders, gate v1.6 basis (capital,
-     horizon, T-bill carry). Mirrors lib/model.ts farmEconomics. */
+  /* Live economics at the sliders; mirrors lib/model.ts. */
   function econ(row) {
     var hours = row.farm.setupHours + row.farm.weeklyHours * S.weeks;
     var cost = row.farm.fixedCost + row.farm.weeklyCost * S.weeks;
@@ -67,7 +65,7 @@
     return rows;
   }
 
-  /* ---------------- static cover ---------------- */
+  /* static cover */
   function renderCover() {
     var m = D.meta;
     $('snapshot-block').innerHTML =
@@ -116,7 +114,7 @@
       '<span class="fine">' + a.neverRanked + ' never reached the board · ' + a.rankedNotWatchlist + ' ranked protocols are not on the house watchlist · set aside: ' + esc(asideTxt) + '</span></div>';
   }
 
-  /* ---------------- board ---------------- */
+  /* board */
   function renderChips() {
     var counts = { All: D.rows.length, 'Farm now': 0, 'Marginal': 0, 'Skip': 0 };
     allEcon().forEach(function (r) { counts[r._e.verdict]++; });
@@ -125,15 +123,13 @@
     }).join('');
   }
 
-  // Full sensitivity (Model tab): same figures as the cover's short form,
-  // plus the Marginal-only qualifier and the non-reproduction note.
+  // Full sensitivity (Model tab); compact form below.
   function sensitivityLine() {
     var fs = D.model.farmSensitivity;
     return sensitivityShort().replace('M' + fs[1].yuaReported + ' vs', 'Marginal ' + fs[1].yuaReported + ' (Yua reported Marginal only) vs').replace('Sensitivity (Yua 9681 vs recomputed): ', 'Sensitivity — Yua seq 9681 vs recomputed from the frozen snapshot: ') + ' Yua\'s rows do not reproduce from the deposited model; the board ships the recomputed counts.';
   }
 
-  // Compact form of the same sensitivity for the cover's farm panel, where
-  // the frame budget allows three lines: identical figures, no prose.
+  // Compact sensitivity: same figures, no prose.
   function sensitivityShort() {
     var fs = D.model.farmSensitivity;
     return 'Sensitivity (Yua 9681 vs recomputed): $5k ' + fs[0].yuaReported + ' vs ' + fs[0].farm + '/' + fs[0].marginal + '/' + fs[0].skip + ' · $30/$8 M' + fs[1].yuaReported + ' vs ' + fs[1].marginal + ' · $25/$0 ' + fs[2].yuaReported + ' vs ' + fs[2].farm + '/' + fs[2].marginal + '/' + fs[2].skip + '.';
@@ -225,7 +221,7 @@
     $('match-note').textContent = rows.length + ' of ' + D.rows.length + ' cases match the current filters. Click any row to open its case file.';
   }
 
-  /* ---------------- ledger / comps / model ---------------- */
+  /* ledger / comps / model */
   function filteredLedger() {
     return D.ledger.filter(function (r) {
       if (L.cls !== 'all' && r.cls !== L.cls) return false;
@@ -319,7 +315,7 @@
       '</div></div>';
   }
 
-  /* ---------------- detail ---------------- */
+  /* detail */
   function openDetail(slug) {
     var row = null;
     D.rows.forEach(function (r) { if (r.slug === slug) row = r; });
@@ -327,31 +323,36 @@
     var e = econ(row);
     var vcls = e.verdict === 'Farm now' ? 'farm' : e.verdict === 'Marginal' ? 'marginal' : 'skip';
     var status = row.watchlist ? '<span class="status-pill">★ WATCHLIST</span>' : '<span class="status-plain">RANKED</span>';
-    var comps = row.comps.map(function (c) {
-      return '<tr><td>' + esc(c.name) + '</td><td class="num">' + money(c.tvl_usd) + '</td><td class="num">' + money(c.mcap_usd) + '</td></tr>';
+    // §6: same-category peer first, then nearest by TVL.
+    var dist = function (c) { return Math.abs(Math.log10(Math.max(1, c.tvl_usd)) - Math.log10(Math.max(1, row.tvl_usd))); };
+    var sameCat = D.comps.filter(function (c) { return (c.category || 'Uncategorized') === (row.category || 'Uncategorized'); }).sort(function (a, b) { return dist(a) - dist(b); });
+    var exhibits = sameCat.concat(D.comps.filter(function (c) { return sameCat.indexOf(c) < 0; }).sort(function (a, b) { return dist(a) - dist(b); })).slice(0, 4);
+    var comps = exhibits.map(function (c) {
+      var tag = sameCat.indexOf(c) >= 0 ? ' <span class="peer-tag">SAME CATEGORY</span>' : '';
+      return '<tr><td>' + esc(c.name) + tag + '</td><td class="num">' + money(c.tvl_usd) + '</td><td class="num">' + money(c.mcap_usd) + '</td><td class="num">' + money(c.fitted_p50) + '</td><td class="num">' + c.miss.toFixed(2) + '×</td></tr>';
     }).join('');
     var steps = row.farm_steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     var why = row.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('');
-    // §1 waterfall: the displayed log total is the sum of the displayed
-    // (3-dp) term values, so the printed column adds up as printed.
+    // §1 waterfall: totals sum the displayed (3-dp) terms.
     var wf = row.waterfall;
     var fmtLog = function (x) { return (x < 0 ? '−' : '+') + Math.abs(x).toFixed(3); };
     var fmtFactor = function (x) { var f = Math.pow(10, x); return '×' + (f >= 100 ? Math.round(f).toLocaleString('en-US') : f >= 1 ? f.toFixed(2) : f.toFixed(3)); };
     var disp = wf.terms.map(function (t) { return Math.round(t.log * 1000) / 1000; });
+    var maxLog = Math.max.apply(null, wf.terms.map(function (t) { return Math.abs(t.log); }));
     var wfRow = function (t, i) {
-      return '<tr><td>' + esc(t.term) + '</td><td class="wf-in">' + esc(t.input) + '</td><td class="num">' + fmtLog(t.log) + '</td><td class="num">' + fmtFactor(t.log) + '</td></tr>';
+      var w = Math.max(3, Math.round(Math.abs(t.log) / maxLog * 100));
+      return '<tr><td>' + esc(t.term) + '</td><td class="wf-in">' + esc(t.input) + '</td><td class="wf-bar"><span class="' + (t.log < 0 ? 'neg' : 'pos') + '" style="width:' + w + '%"></span></td><td class="num">' + fmtLog(t.log) + '</td><td class="num">' + fmtFactor(t.log) + '</td></tr>';
     };
     var subLog = disp.slice(0, 6).reduce(function (s, x) { return s + x; }, 0);
     var totLog = disp.reduce(function (s, x) { return s + x; }, 0);
     var wfBlock = '<div class="wf-head">HOW THIS CLAIM IS BUILT — TERM BY TERM (LOG10)</div>' +
       '<table class="wf"><tbody>' +
       wf.terms.slice(0, 6).map(wfRow).join('') +
-      '<tr class="wf-sub"><td colspan="2">Fitted value (P50)</td><td class="num">' + subLog.toFixed(3) + '</td><td class="num">' + money(row.fitted_p50) + '</td></tr>' +
+      '<tr class="wf-sub"><td colspan="3">Fitted value (P50)</td><td class="num">' + subLog.toFixed(3) + '</td><td class="num">' + money(row.fitted_p50) + '</td></tr>' +
       wf.terms.slice(6).map(wfRow).join('') +
-      '<tr class="wf-sub"><td colspan="2">Quoted value (P25) · × odds ' + pct(row.odds) + ' → EV ' + money(row.implied_value_usd) + '</td><td class="num">' + totLog.toFixed(3) + '</td><td class="num">' + money(row.fitted_p25) + '</td></tr>' +
+      '<tr class="wf-sub"><td colspan="3">Quoted value (P25) · × odds ' + pct(row.odds) + ' → EV ' + money(row.implied_value_usd) + '</td><td class="num">' + totLog.toFixed(3) + '</td><td class="num">' + money(row.fitted_p25) + '</td></tr>' +
       '</tbody></table>';
-    // §7 derivation: reward, cost, carry and break-even, each with its
-    // arithmetic, at the current sliders.
+    // §7 derivation: reward / cost / carry / break-even.
     var pl = row.plan;
     var share = row.tvl_usd > 0 ? S.capital / row.tvl_usd : 0;
     var rewardBase = share * row.fitted_p25;
@@ -376,14 +377,15 @@
       '<dt>Bootstrap value range</dt><dd>' + money(row.value_lo) + ' – ' + money(row.value_hi) + '</dd></dl>' + wfBlock + '</div>' +
       '<div class="card"><h3><span class="p-no">§2</span>WHY THIS RANK</h3><ul class="why-list">' + why + '</ul></div>' +
       '<div class="card scenario base"><h3><span class="p-no">§3</span>SCENARIO COURT — BASE</h3><div class="s-value">' + money(row.scenarios.base) + '</div>' +
+      '<p class="eq">' + pct(row.odds) + ' odds × ' + money(row.fitted_p25) + ' P25 quote = ' + money(row.implied_value_usd) + ' EV</p>' +
       '<p>The claim as filed: calibrated launch odds times the P25 peer quote — the case\'s expected value (EV). This is the number the board ranks by.</p></div>' +
       '<div class="card scenario bear"><h3><span class="p-no">§4</span>SCENARIO COURT — BEAR</h3><div class="s-value">' + money(row.scenarios.bear) + '</div>' +
       '<p>The quote holds but the launch slips and the odds decay: 55% of the base claim survives.</p></div>' +
       '<div class="card scenario bull"><h3><span class="p-no">§5</span>SCENARIO COURT — BULL</h3><div class="s-value">' + money(row.scenarios.bull) + '</div>' +
       '<p>The P75 quote with odds lifted by a third: the claim if the category heats up before the launch.</p></div>' +
       '<div class="card"><h3><span class="p-no">§6</span>THE EXHIBITS — NEAREST PRICED PEERS</h3>' +
-      '<table class="mini"><thead><tr><th>Peer</th><th class="num">TVL</th><th class="num">Market cap</th></tr></thead><tbody>' + comps + '</tbody></table>' +
-      '<p>Peers are live-token protocols in the same category, nearest in TVL. The full peer set and the fit are on the Model &amp; validation tab.</p></div>' +
+      '<table class="mini"><thead><tr><th>Peer</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Fitted value</th><th class="num">Miss</th></tr></thead><tbody>' + comps + '</tbody></table>' +
+      '<p>The same-category priced peer leads; the rest are the nearest priced peers by TVL, each with the value model\'s fitted value and its miss on that peer. The full peer set and the fit are on the Model &amp; validation tab.</p></div>' +
       '<div class="card"><h3><span class="p-no">§7</span>FARM ECONOMICS AT THE DEFAULT PLAN</h3><dl class="kv">' +
       '<dt>Capital committed</dt><dd>' + money(S.capital) + '</dd>' +
       '<dt>Cash cost</dt><dd>' + money2(e.cost) + '</dd>' +
@@ -406,7 +408,7 @@
     $('view-board').hidden = false;
   }
 
-  /* ---------------- exports ---------------- */
+  /* exports */
   function download(name, text, type) {
     var blob = new Blob([text], { type: type });
     var url = URL.createObjectURL(blob);
@@ -430,7 +432,7 @@
     }), null, 2) + '\n', 'application/json');
   }
 
-  /* ---------------- wiring ---------------- */
+  /* wiring */
   function fillSelects() {
     var cats = {}, chains = {};
     D.rows.forEach(function (r) { cats[r.category || 'Uncategorized'] = true; r.chains.forEach(function (c) { chains[c] = true; }); });
@@ -452,8 +454,7 @@
   }
 
   function init() {
-    // Frame deep links (#shot=board|detail|model, #perpage=n), parsed
-    // before the first render so the captured frames are final.
+    // Frame deep links (#shot=, #perpage=).
     var earlyHash = new URLSearchParams(location.hash.replace(/^#/, ''));
     var shotMode = earlyHash.get('shot');
     if (shotMode) document.body.classList.add('shot', 'shot-' + shotMode);
@@ -501,8 +502,7 @@
     bindPager($('l-pager-top'), function () { return L.page; }, setLedgerPage);
     bindPager($('l-pager-bottom'), function () { return L.page; }, setLedgerPage);
 
-    // Deep links: #case=<slug>, #tab=<name>,
-    // #chip=<verdict>&chain=<chain>&category=<cat>&tier=<t>&q=<text>
+    // Deep links: #case= #tab= #chip= #chain= #tier= #q=
     var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (hash.get('chip')) S.chip = hash.get('chip');
     if (hash.get('chain')) { S.chain = hash.get('chain'); $('f-chain').value = S.chain; }

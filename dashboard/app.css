@@ -1,4 +1,4 @@
-/* Courtroom paper-and-ink theme. Palette: ink #17202b, field #f3efe4, card #fffdf7, gold #a07f36-#c79a3b, strip #e9f2e4. */
+/* Palette: ink #17202b, field #f3efe4, card #fffdf7, gold #a07f36-#c79a3b, strip #e9f2e4. */
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
@@ -11,7 +11,7 @@ button, input, select { font: inherit; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 td.num, th.num { text-align: right; }
 
-/* ---- header band ---- */
+/* header band */
 .band {
   background: #17202b; color: #f5efdd;
   display: flex; justify-content: space-between; gap: 24px;
@@ -28,7 +28,7 @@ td.num, th.num { text-align: right; }
 .snapshot dt { color: #9aa3ad; text-transform: uppercase; letter-spacing: 1px; font-size: 10.5px; padding-top: 2px; }
 .snapshot dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: #f5efdd; }
 
-/* ---- KPI cards ---- */
+/* KPI cards */
 .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 10px 14px 0; }
 .kpi {
   background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px;
@@ -40,14 +40,14 @@ td.num, th.num { text-align: right; }
 .kpi.accent { border-color: #c79a3b; box-shadow: inset 0 2px 0 #c79a3b, 0 1px 2px rgba(23,32,43,.05); }
 .kpi.accent .k-value { color: #a07f36; }
 
-/* ---- integrity strip ---- */
+/* integrity strip */
 .integrity {
   margin: 8px 14px 0; background: #e9f2e4; border: 1px solid #9dbb91; border-radius: 8px;
   color: #2e5b2e; padding: 5px 12px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 18px;
 }
 .integrity b { font-variant-numeric: tabular-nums; }
 
-/* ---- formula + accounting ---- */
+/* formula + accounting */
 .formula-row {
   margin: 6px 14px 0; padding: 5px 12px; background: #fffdf7; border: 1px solid #efeade;
   border-radius: 8px; font-size: 12px; color: #17202b; overflow-x: auto; white-space: nowrap;
@@ -63,7 +63,7 @@ td.num, th.num { text-align: right; }
 .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .legend .fine { color: #68707c; }
 
-/* ---- tabs ---- */
+/* tabs */
 .tabs { display: flex; gap: 4px; margin: 9px 14px 0; border-bottom: 2px solid #17202b; }
 .tab {
   background: transparent; border: 1px solid transparent; border-bottom: none;
@@ -72,7 +72,7 @@ td.num, th.num { text-align: right; }
 }
 .tab.active { background: #17202b; color: #f5efdd; }
 
-/* ---- toolbar ---- */
+/* toolbar */
 .toolbar {
   display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end;
   margin: 8px 14px 0; padding: 7px 11px; background: #fffdf7;
@@ -98,7 +98,7 @@ td.num, th.num { text-align: right; }
 }
 .btn:hover { background: #fff3cf; }
 
-/* ---- panels ---- */
+/* panels */
 .panels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 8px 14px 0; }
 .panel {
   background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px; padding: 10px 12px;
@@ -114,7 +114,7 @@ td.num, th.num { text-align: right; }
 .panel .pass { color: #2e5b2e; font-weight: 700; }
 .panel .gold { color: #a07f36; font-weight: 700; }
 
-/* ---- tables ---- */
+/* tables */
 .table-wrap { margin: 6px 14px 0; background: #fffdf7; border: 1px solid #ece8dd; border-radius: 10px; overflow: hidden; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 thead th {
@@ -145,7 +145,7 @@ tbody tr.clickable { cursor: pointer; }
 .range-fill { position: absolute; top: 0; height: 100%; background: linear-gradient(90deg, #a07f36, #c79a3b); border-radius: 4px; }
 .range-txt { font-size: 11px; color: #68707c; font-variant-numeric: tabular-nums; }
 
-/* ---- pager ---- */
+/* pager */
 .pager {
   display: flex; align-items: center; gap: 10px; margin: 6px 14px 0;
   font-size: 12.5px; color: #3c434c;
@@ -158,12 +158,12 @@ tbody tr.clickable { cursor: pointer; }
 .pager .pinfo { font-variant-numeric: tabular-nums; }
 .note { margin: 8px 14px 14px; color: #68707c; font-size: 13px; }
 
-/* ---- detail view ---- */
+/* detail view */
 #view-detail { padding: 12px 14px 20px; position: relative; }
 #d-back { position: absolute; top: 14px; right: 14px; }
 .case-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
 .case-head h2 { margin: 0; font-size: 25px; }
-/* Case file: claim + why share row 1, scenarios row 2, exhibits / farm / range row 3, the nine-step order closes full-width in three columns. */
+/* Case file grid: §1+§2, scenarios, §6/§7/§8, then §9 full-width. */
 .case-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-top: 8px; }
 .case-grid .card:nth-child(1) { grid-column: 1 / span 6; grid-row: 1; }
 .case-grid .card:nth-child(2) { grid-column: 7 / span 6; grid-row: 1; }
@@ -210,16 +210,21 @@ tbody tr.clickable { cursor: pointer; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 13px; }
 .kv dt { color: #68707c; } .kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
-/* ---- case-file waterfall (§1) and plan derivation (§7) ---- */
+/* case-file waterfall (§1), derivation (§7) */
 .wf-head { margin: 8px 0 2px; font-size: 10.5px; letter-spacing: 1.2px; color: #a07f36; font-weight: 700; }
 table.wf { font-size: 12px; line-height: 1.25; }
 table.wf td { padding: 1px 5px; border-top: 1px solid #efeade; }
 table.wf .wf-in { color: #68707c; }
 table.wf tr.wf-sub td { font-weight: 700; background: #fdf6e0; border-top: 1px solid #d9d2bd; }
+table.wf .wf-bar { width: 58px; }
+table.wf .wf-bar span { display: block; height: 7px; border-radius: 3px; background: linear-gradient(90deg, #a07f36, #c79a3b); }
+table.wf .wf-bar span.neg { background: #cfc6ae; }
+.scenario .eq { font-weight: 700; color: #17202b; font-size: 13.5px; margin: 2px 0; }
+.peer-tag { color: #a07f36; font-size: 9.5px; font-weight: 700; letter-spacing: .6px; white-space: nowrap; }
 .deriv { margin-top: 4px; }
 .deriv p { margin: 3px 0; }
 
-/* ---- model tab ---- */
+/* model tab */
 .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 14px 14px; }
 .model-grid .card { min-width: 0; }
 #tab-model .card p { margin: 6px 0; }
@@ -236,31 +241,31 @@ table.mini thead th { background: #3c434c; }
   .steps { columns: 1; }
 }
 
-/* Capture density: spacing only — palette, layout and every word stay shipped — so each frame closes inside 1440x900. */
+/* Capture density for the 1440x900 frames: tighter spacing, wider §1/§7. */
 
-/* board frame: cover kept whole, toolbar above the table, 20 rows a page */
-body.shot-board .band { padding: 8px 20px 10px; }
+/* Board frame: cover whole, 20 rows above the pager. */
+body.shot-board .band { padding: 6px 20px 8px; }
 body.shot-board .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
-body.shot-board .band h1 { font-size: 20px; }
+body.shot-board .band h1 { font-size: 21px; }
 body.shot-board .tagline { font-size: 11px; line-height: 1.22; max-width: 830px; margin-top: 1px; }
 body.shot-board .band-right { gap: 4px; }
 body.shot-board .snapshot { grid-template-columns: auto auto auto auto; gap: 0 10px; font-size: 11.5px; }
 body.shot-board .snapshot dt { font-size: 9.5px; }
-body.shot-board .kpis { padding-top: 4px; gap: 8px; }
+body.shot-board .kpis { padding-top: 3px; gap: 8px; }
 body.shot-board .kpi { padding: 2px 10px 1px; }
-body.shot-board .kpi .k-value { font-size: 15px; margin: 0; }
+body.shot-board .kpi .k-value { font-size: 17px; margin: 0; }
 body.shot-board .kpi .k-label { font-size: 9.8px; }
 body.shot-board .kpi .k-sub { font-size: 10.8px; }
-body.shot-board .integrity { margin-top: 3px; padding: 1px 12px; font-size: 11.5px; }
-body.shot-board .formula-row { margin-top: 3px; padding: 1px 12px; font-size: 11.5px; }
+body.shot-board .integrity { margin-top: 2px; padding: 1px 12px; font-size: 11.5px; }
+body.shot-board .formula-row { margin-top: 2px; padding: 1px 12px; font-size: 11.5px; }
 body.shot-board .formula-row .f-label { font-size: 10px; }
-body.shot-board .accounting { margin-top: 3px; padding: 2px 12px; }
+body.shot-board .accounting { margin-top: 2px; padding: 1px 12px; }
 body.shot-board .segbar { height: 9px; }
 body.shot-board .legend { font-size: 10.8px; margin-top: 2px; gap: 1px 14px; }
 body.shot-board .legend .fine { font-size: 10px; }
-body.shot-board .tabs { margin-top: 4px; }
+body.shot-board .tabs { margin-top: 3px; }
 body.shot-board .tab { padding: 3px 12px; font-size: 12.5px; }
-body.shot-board .toolbar { margin-top: 4px; padding: 3px 10px; gap: 3px 10px; align-items: center; }
+body.shot-board .toolbar { margin-top: 3px; padding: 2px 10px; gap: 3px 10px; align-items: center; }
 body.shot-board .ctl { flex-direction: row; align-items: center; gap: 4px; font-size: 9.5px; }
 body.shot-board .ctl.grow { flex: 0 1 168px; }
 body.shot-board .ctl input, body.shot-board .ctl select { padding: 1px 6px; font-size: 12px; }
@@ -269,10 +274,10 @@ body.shot-board .chip { padding: 2px 10px; font-size: 12px; }
 body.shot-board .btn { padding: 3px 10px; font-size: 12px; }
 body.shot-board .panels { margin-top: 2px; gap: 7px; }
 body.shot-board .panel { padding: 4px 8px; }
-body.shot-board .panel h3 { font-size: 11.8px; margin-bottom: 1px; padding-bottom: 1px; }
-body.shot-board .panel p { font-size: 11px; line-height: 1.15; margin: 1px 0; }
+body.shot-board .panel h3 { font-size: 12.4px; margin-bottom: 1px; padding-bottom: 1px; }
+body.shot-board .panel p { font-size: 11.5px; line-height: 1.22; margin: 1px 0; }
 body.shot-board #pager-top { display: none; }
-body.shot-board .table-wrap { margin-top: 3px; }
+body.shot-board .table-wrap { margin-top: 2px; }
 body.shot-board #board-table { font-size: 12.3px; }
 body.shot-board #board-table thead th { padding: 1px 8px; font-size: 10.5px; }
 body.shot-board #board-table tbody td { padding: 0 8px; line-height: 1.08; }
@@ -284,35 +289,42 @@ body.shot-board #board-table .status-plain { font-size: 10.8px; }
 body.shot-board #board-table .vchip { padding: 1px 9px; font-size: 11px; }
 body.shot-board #board-table .range-track { display: inline-block; width: 62px; height: 7px; min-width: 0; vertical-align: middle; }
 body.shot-board #board-table .range-txt { font-size: 10.5px; margin-left: 5px; }
-body.shot-board .pager { margin-top: 5px; font-size: 12px; }
+body.shot-board .pager { margin-top: 4px; font-size: 12px; }
 body.shot-board .pager .pbtn { padding: 3px 11px; }
 body.shot-board .note { display: none; }
 
-/* Case frame: tighter than the shipped case file, so the nine steps still close inside the frame. */
-body.shot-detail .band { padding: 7px 20px 7px; }
+/* Case frame: tighter than the shipped case file. */
+body.shot-detail .band { padding: 4px 20px 4px; }
 body.shot-detail .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
 body.shot-detail .band h1 { font-size: 20px; }
 body.shot-detail .tagline { font-size: 11px; line-height: 1.22; max-width: 830px; margin-top: 1px; }
 body.shot-detail .band-right { gap: 4px; }
 body.shot-detail .snapshot { grid-template-columns: auto auto auto auto; gap: 0 10px; font-size: 11.5px; }
 body.shot-detail .snapshot dt { font-size: 9.5px; }
-body.shot-detail #view-detail { padding-top: 2px; }
-body.shot-detail .case-head { margin-top: 2px; }
+body.shot-detail #view-detail { padding-top: 0; }
+body.shot-detail .case-head { margin-top: 0; }
 body.shot-detail .case-head h2 { font-size: 20px; }
-body.shot-detail #view-detail .card { padding: 4px 10px; }
+body.shot-detail #view-detail .card { padding: 3px 10px; }
 body.shot-detail #view-detail .card h3 { margin-bottom: 2px; padding-bottom: 1px; }
-body.shot-detail #view-detail .card p, body.shot-detail #view-detail .card li { font-size: 11.9px; line-height: 1.29; }
+body.shot-detail #view-detail .card p, body.shot-detail #view-detail .card li { font-size: 11.6px; line-height: 1.17; }
 body.shot-detail #view-detail .card p { margin: 3px 0; }
 body.shot-detail .deriv p { margin: 2px 0; }
-body.shot-detail .wf-head { margin: 2px 0 0; font-size: 10px; }
-body.shot-detail .case-grid { gap: 2px; }
-body.shot-detail .steps li { font-size: 10.4px; line-height: 1.14; padding: 1px 0; }
-body.shot-detail #view-detail .scenario .s-value { font-size: 17px; }
-body.shot-detail table.wf { font-size: 10.9px; line-height: 1.12; }
+body.shot-detail .wf-head { margin: 1px 0 0; font-size: 10px; }
+body.shot-detail .case-grid { gap: 2px; margin-top: 4px; }
+/* Wider §1/§7 in the capture only: fewer wraps buy §9 height. */
+body.shot-detail .case-grid .card:nth-child(1) { grid-column: 1 / span 7; }
+body.shot-detail .case-grid .card:nth-child(2) { grid-column: 8 / span 5; }
+body.shot-detail .case-grid .card:nth-child(6) { grid-column: 1 / span 4; }
+body.shot-detail .case-grid .card:nth-child(7) { grid-column: 5 / span 5; }
+body.shot-detail #view-detail .kv { font-size: 11.4px; gap: 1px 10px; }
+body.shot-detail .steps li { font-size: 10.6px; line-height: 1.08; padding: 1px 0; }
+body.shot-detail #view-detail .scenario .s-value { font-size: 18px; }
+body.shot-detail #view-detail .scenario .eq { font-size: 12.5px; margin: 0; }
+body.shot-detail table.wf { font-size: 10.5px; line-height: 1.08; }
 body.shot-detail table.wf td { padding: 0 5px; }
 
-/* Model frame: cover blocks hidden; the measurement tables close on their card boundary. */
-body.shot-model .band { padding: 13px 20px 13px; }
+/* Model frame: cover blocks hidden. */
+body.shot-model .band { padding: 8px 20px 8px; }
 body.shot-model .eyebrow { font-size: 9.5px; margin-bottom: 1px; }
 body.shot-model .band h1 { font-size: 20px; }
 body.shot-model .tagline { font-size: 11px; line-height: 1.22; max-width: 830px; margin-top: 1px; }
@@ -322,9 +334,9 @@ body.shot-model .snapshot dt { font-size: 9.5px; }
 body.shot-model .kpis, body.shot-model .integrity,
 body.shot-model .formula-row, body.shot-model .accounting,
 body.shot-model .panels { display: none; }
-body.shot-model .tabs { margin-top: 4px; }
-body.shot-model .model-grid { margin-top: 5px; gap: 6px; }
-body.shot-model .card { padding: 6px 11px; }
+body.shot-model .tabs { margin-top: 3px; }
+body.shot-model .model-grid { margin-top: 4px; margin-bottom: 4px; gap: 6px; }
+body.shot-model .card { padding: 5px 11px; }
 body.shot-model .card h3 { font-size: 13px; margin-bottom: 5px; padding-bottom: 4px; }
 body.shot-model .card p { font-size: 12.3px; margin: 2px 0; }
 body.shot-model table.mini { font-size: 12px; line-height: 1.35; }
