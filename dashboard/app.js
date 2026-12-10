@@ -150,7 +150,7 @@
       worth.map(function (r) {
         return '<div class="ev"><span>#' + r.rank + ' ' + esc(r.name) + '</span><b>' + money2(r._e.nethr) + '/hr</b><i>net ' + money(r._e.net) + ' · ' + r._e.hours.toFixed(1) + ' hrs</i></div>';
       }).join('') +
-      '<p>Plan basis: <b>' + money(S.capital) + '</b> · <b>' + S.weeks + ' wk</b> · carry <b>4.00%</b> · bars ≥$25/≥$0/hr</p>' +
+      '<p>Plan basis: <b>' + money(S.capital) + '</b> · <b>' + S.weeks + ' wk</b> · carry <b>4.00%</b> · bars ≥$25/$0/hr</p>' +
       (plan ? '<p>Under cap: <b>' + plan.count + ' cases</b>, ' + money(plan.spent) + ' of ' + money(S.cap) + ' committed, ' + money(plan.net) + ' expected net</p>' : '') +
       '<p class="fine">' + sensitivityShort() + '</p>';
     var ev = function (label, fig, note) { return '<div class="ev"><span>' + label + '</span><b>' + fig + '</b>' + (note||'') + '</div>'; };

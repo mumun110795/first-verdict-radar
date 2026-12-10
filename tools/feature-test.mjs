@@ -295,7 +295,7 @@ try {
   const worthExp = FVR.rows.map((r) => ({ r, e: econ(r) })).filter((x) => x.e.verdict === 'Farm now')
     .sort((a, b) => b.e.nethr - a.e.nethr).slice(0, 3);
   const sensOk = farmPanelText.includes('WORTH FARMING') &&
-    farmPanelText.includes('bars \u2265$25/\u2265$0/hr') &&
+    farmPanelText.includes('bars \u2265$25/$0/hr') &&
     worthExp.every((x) => farmPanelText.includes(x.r.name) && farmPanelText.includes(money2(x.e.nethr) + '/hr')) &&
     fs.length === 3 &&
     farmPanelText.includes(`${fs[0].farm}/${fs[0].marginal}/${fs[0].skip}`) &&
