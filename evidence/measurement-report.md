@@ -363,3 +363,24 @@ strip and formula headline untouched. `board.json` is unchanged (sha256
 a1af204156a81a1d20c40f9cf13eb26bf7cde7cc6a80e9a173a15474dce1301b),
 byte-identical across two runs; its text is 65,487 B of the 65,536 B cap
 (headroom 49 B), no file cut. Details: `VALIDATION.md`, round-9 note.
+
+## Round-10 addendum (frame fixes; presentation only)
+
+After the round-9 H9 duel (Set 1 6/10 + 7/10 vs Yuko — FAIL by one
+axis on one judge; Set 2 7/10 + 7/10 vs First Bell — first Set 2 pass;
+overall preference 4-for-4, evidence recovered to 3-for-4, readability
+and polish 0-for-4), a presentation-only round made the cover evidence
+read as directly placed tables. Panel 02 becomes VARIANTS TRIED · 18
+(registry blind AUCs: no encodings 0.7988, category only 0.8382, full
+· ridge 6 0.8456, full · ridge 24 0.8486 SHIPPED — copied from the
+payload exactly); evidence rows rise to 17px figures with 12.5px
+labels and 11.5px notes in wider panels; the snapshot block drops its
+duplicated Ranked / EV-pool rows; the farm panel prints its plan
+basis ($10,000 · 12 wk · T-bill carry 4.00%); board type rises,
+funded by padding trims. Frame 1 pager closes at y=891 with 20 rows.
+`board.json` is unchanged (sha256 11b06fa7… above). The rebuilt
+dossier.json is 1,283,264 B (sha256
+fc4d5a40440e0db9994a3156766ab614d13526cd2de464362512fd3fe0616cea),
+byte-identical across two runs; its text is 65,460 B of the 65,536 B
+cap (headroom 76 B), no file cut. Details: `VALIDATION.md`, round-10
+note.

@@ -169,3 +169,33 @@
   builds. Feature test 32/32 (check 32 is the cover evidence panels);
   kit check at baseline (5 passed / 1 failed transcripts_present / 15
   skipped / 5 at submission).
+
+- **Round-10 frame fixes (presentation only; model and numbers frozen):**
+  the round-9 H9 duel passed Set 2 for the first time (7/10 + 7/10 vs
+  First Bell) and failed Set 1 by one axis on one judge (6/10 + 7/10 vs
+  Yuko); the deciding loss was Judge 1's Set 1 evidence visibility —
+  Yuko's cover tables (several model variants) read as more directly
+  placed than our denser panels — with readability/polish 0-for-4 and the
+  Set 2 cover lost both ballots as visually busier. Round 10 answers
+  exactly that. (1) Panel 02 BOARD READING (whose median-EV row
+  duplicated a KPI card) becomes **VARIANTS TRIED · 18**: a cover table
+  of registry blind AUCs — no encodings 0.7988, category only 0.8382,
+  full · ridge 6 0.8456, full · ridge 24 0.8486 SHIPPED — copied from
+  the payload registry exactly, so selection pressure sits on the cover
+  beside panels 03/04; the top-5 EV-pool share (15.9%) moves into the
+  top-5 strip label, and the farm panel gains its plan-basis line
+  ($10,000 capital · 12 wk horizon · T-bill carry 4.00%, live with the
+  sliders). (2) Evidence rows get air: 17px gold figures (was 15.5),
+  12.5px labels, 11.5px notes, wider evidence panels, 10px panel gaps;
+  the snapshot block drops its duplicated Ranked / EV-pool rows. (3)
+  Board type rises (names 13.6px, slugs/notes 11.5px, header 11px),
+  funded by band/KPI/top-5/accounting/toolbar padding trims, never by
+  proof. All three frames close inside 900px: frame 1 ends on its
+  pager (y=891) with 20 rows, frame 2's §9 shows all nine steps,
+  frame 3 closes on its card boundary. `board.json` is byte-identical
+  (sha256 11b06fa7…); dashboard source 65,191 B, dossier text 65,460 B
+  of the 65,536 B cap (headroom 76 B, no file cut); dossier.json
+  1,283,264 B (sha256 fc4d5a40…), byte-identical across two builds.
+  Feature test 33/33 (check 33 is the variants table + farm plan
+  basis); kit check at baseline (5 passed / 1 failed
+  transcripts_present / 15 skipped / 5 at submission).

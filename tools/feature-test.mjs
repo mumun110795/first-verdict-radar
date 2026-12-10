@@ -400,6 +400,27 @@ try {
     stripText32.includes('10 seeded reps') && stripText32.includes('rank614 gate, all758 transparency');
   report(32, 'Cover evidence panels (value + odds proof tables, method line)', evOk, `value="${valuePanelText}"; odds="${oddsPanelText}"; method in integrity strip=${stripText32.includes('10 seeded reps')}`);
 
+  // 33 — cover variants table + farm plan basis (round 10): panel 02
+  // prints the registry's blind AUCs (base / category-only / ridge-6 /
+  // shipped ridge-24) so selection pressure is on the cover; farm panel
+  // prints the plan basis; top-5 label carries the EV-pool share. Every
+  // figure recomputed independently from the payload.
+  const varPanelText = await ev(`document.querySelectorAll('.panel')[1].textContent.replace(/\\s+/g, ' ')`);
+  const farmText33 = await ev(`document.querySelectorAll('.panel')[0].textContent.replace(/\\s+/g, ' ')`);
+  const top5Label33 = await ev(`document.querySelector('.top5-label').textContent.replace(/\\s+/g, ' ')`);
+  const reg33 = FVR.model.registry;
+  const shipped33 = reg33[reg33.length - 1];
+  const top5Share33 = (FVR.rows.slice(0, 5).reduce((a, r) => a + r.implied_value_usd, 0) / FVR.meta.evPool * 100).toFixed(1) + '% of pool';
+  const varOk = varPanelText.includes(`VARIANTS TRIED \u00b7 ${reg33.length}`) &&
+    varPanelText.includes('No encodings') && varPanelText.includes(num4(reg33[0].blind614)) &&
+    varPanelText.includes('Category only') && varPanelText.includes(num4(reg33[1].blind614)) &&
+    varPanelText.includes('ridge 6') && varPanelText.includes(num4(reg33[5].blind614)) &&
+    varPanelText.includes('ridge 24') && varPanelText.includes(num4(shipped33.blind614)) &&
+    shipped33.shipped === true && varPanelText.includes('SHIPPED') &&
+    farmText33.includes('Plan basis: $10,000 capital') && farmText33.includes('12 wk horizon') &&
+    farmText33.includes('T-bill carry 4.00%') && top5Label33.includes(top5Share33);
+  report(33, 'Cover variants table + farm plan basis + top-5 pool share', varOk, `variants="${varPanelText}"; registry n=${reg33.length}, shipped blind614=${num4(shipped33.blind614)}; top-5 label="${top5Label33}" (expected share ${top5Share33})`);
+
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
   const failed = results.filter((r) => !r.pass);

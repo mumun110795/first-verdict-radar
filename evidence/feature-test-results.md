@@ -1,8 +1,8 @@
-# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits + 1 gate v1.6.1 check + 1 round-5 exhibit + 1 round-6 exhibit + 1 round-7 exhibit + 2 round-8 exhibits
+# Feature test results — 16 mandatory features + 6 parity extensions + 3 round-4 exhibits + 1 gate v1.6.1 check + 1 round-5 exhibit + 1 round-6 exhibit + 1 round-7 exhibit + 2 round-8 exhibits + 1 round-9 exhibit + 1 round-10 exhibit
 
 Run: `node tools/feature-test.mjs` against the built dashboard in `out/`,
 headless Chromium, every expectation recomputed independently from
-`window.FVR`. Result: **32/32 PASS, 0 console errors.** Checks 17–22 are the
+`window.FVR`. Result: **33/33 PASS, 0 console errors.** Checks 17–22 are the
 round-3 Evidence-Court parity extensions: every control on Yuko's dashboard
 is exercised, not just present in markup. Checks 23–25 are the round-4
 exhibits: the §1 term-by-term waterfall, the §7 plan derivation and the
@@ -25,6 +25,11 @@ evidence visibility to 0-for-4, so the check verifies both tables' figures
 (held-out miss, peers/σ, blind/WF AUC + Brier, PASS gates, all758) and the
 integrity strip's method line against the payload. Panel titles in check
 13's evidence changed with the rename; no figure checked anywhere changed.
+Check 33 is the round-10 cover variants table: panel 02 BOARD READING
+became VARIANTS TRIED · 18 after the round-9 duel's deciding loss
+(evidence placement vs Yuko's variant tables), so the check verifies
+the four registry blind AUCs, the SHIPPED mark, the farm plan-basis
+line and the top-5 pool share against the payload.
 
 | # | Feature | Evidence |
 | --- | --- | --- |
@@ -40,13 +45,13 @@ integrity strip's method line against the payload. Panel titles in check
 | 10 | Reset | After filter + slider changes, reset restores 198 matches, capital label $10,000 and weeks label 12 wk |
 | 11 | Export CSV + JSON | CSV downloads 199 lines (header + 198 rows); JSON downloads 198 rows |
 | 12 | Pagination 20/page, top AND bottom, in sync | Top and bottom both read "Rows 21–40 of 198 · Page 2 of 10" after Next on top; Previous on bottom returns to page 1 |
-| 13 | Five panels above the board | 01 FARM PANEL · 02 BOARD READING · 03 VALUE EVIDENCE · 04 ODDS EVIDENCE · 05 RANGE HONESTY |
+| 13 | Five panels above the board | 01 FARM PANEL · 02 VARIANTS TRIED · 18 · 03 VALUE EVIDENCE · 04 ODDS EVIDENCE · 05 RANGE HONESTY |
 | 14 | Protocol accounting | 416 already tokened / 198 ranked / 144 set aside; 560 never reached the board; 158 ranked not on the watchlist |
 | 15 | Integrity strip | "Ledger 416 + 198 + 144 = 758 · Watchlist 40/40 · Recomputed 198/198, sealed snapshot · Two runs byte-identical · Method: 10 seeded reps · rank614 gate, all758 transparency" |
 | 16 | Protocol detail frame (frame 2) | Row click opens the case file with the §9 court order holding exactly 9 steps; back button returns to the board |
 | 17 | Horizon slider recomputes live (parity) | 16 wk → chips Farm now 10 / Skip 82 = independent recompute at 16 weeks; label reads "16 wk" |
 | 18 | Sort by TVL / net per hour (parity) | TVL sort leads with $2,757,585,593 (board max); net/hr sort leads with $61.28 (board max, MetalX Swap) |
-| 19 | No header view buttons — tabs row is the only view switcher (CEO fix) | Header contains 0 buttons and 0 `data-goto` elements; the header's right side is the plain-text snapshot block ("758 accounted · 198 cases · Ranked TVL $20,707,499,265 · EV pool $179,121,459"); the 4 tabs switch views (tab → Model & validation, tab → Board verified). The duplicated gold header pills were removed on the CEO's order — Yuko's Evidence Court has one view switcher |
+| 19 | No header view buttons — tabs row is the only view switcher (CEO fix) | Header contains 0 buttons and 0 `data-goto` elements; the header's right side is the plain-text snapshot block ("758 accounted · Ranked TVL $20,707,499,265"; duplicated Ranked / EV-pool rows dropped in round 10); the 4 tabs switch views (tab → Model & validation, tab → Board verified). The duplicated gold header pills were removed on the CEO's order — Yuko's Evidence Court has one view switcher |
 | 20 | Ledger class filter + search (parity) | Ranked shows 198 of 758; live-token class shows 416 of 758; search narrows to 5 = independently computed count |
 | 21 | Comps tab + KPI cards + formula strip (parity) | Comps tab renders all 128 priced peers; 6 KPI cards on the cover; formula strip printed ("Expected-value (EV) formula … EV = odds × P25 quote — the board ranks by EV") |
 | 22 | Detail §1–§9 in visual order (parity) | Section numbers in DOM order: 1,2,3,4,5,6,7,8,9 |
@@ -60,6 +65,7 @@ integrity strip's method line against the payload. Panel titles in check
 | 30 | Case §7 campaign tangibility (round 8) | Operator time 44.9 hrs = 15.5 setup + 2.45×12 wk; pool share 0.00036% = $10,000 ÷ $2,753,981,495 TVL; weekly upkeep 2.45 hrs + $2.90 fees; cadence Wk 1 setup + first core action · Wks 2–11 repeat core action + log · Wk 12 close; exit extend ≤14d only if net/hr > $0 — all recomputed independently from the filed cost model, no new inputs |
 | 31 | Cover top-5 EV strip + formula headline (round 8) | Strip shows #1 Steakhouse Financial $7,742,059 Skip · #2 Veda $6,204,223 Skip · #3 Defi Saver Asset Management $5,179,472 Marginal · #4 Polymarket International $4,789,761 Marginal · #5 USDD $4,585,221 Skip (full names, EV and verdict recomputed from the payload); formula row carries the gold headline "EV = odds × P25 quote" |
 | 32 | Cover evidence panels (round 9) | Panel 03 VALUE EVIDENCE prints sealed-half miss 3.63× / 3.96×, 128 priced peers · σ 0.869, P25 quote ×0.26 (calib ×1.000), struck term 7d growth; panel 04 ODDS EVIDENCE prints blind AUC 0.8486 (Brier 0.1451, PASS ≥0.83), walk-forward 0.7272 (Brier 0.2659, PASS ≥0.70), placebo 0.5061 ± 0.0525, all758 0.7806 / 0.6663; integrity strip carries the method line (10 seeded reps · rank614 gate, all758 transparency) — every figure recomputed independently from the payload |
+| 33 | Cover variants table + farm plan basis (round 10) | Panel 02 VARIANTS TRIED · 18 prints registry blind AUCs — no encodings 0.7988, category only 0.8382, full · ridge 6 0.8456, full · ridge 24 0.8486 SHIPPED; farm panel prints plan basis $10,000 capital · 12 wk horizon · T-bill carry 4.00%; top-5 label carries 15.9% of pool — every figure recomputed independently from the payload |
 
 Board arithmetic (verified outside the browser): 198 rows; EVs strictly
 decreasing; 0 nulls; every row carries exactly 9 farm steps of 20–600
