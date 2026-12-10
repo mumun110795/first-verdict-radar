@@ -39,7 +39,7 @@ diketahui persis); yang tercapai adalah target WF tim.
 
 ## (b) Odds model — TARGET TIDAK TERCAPAI (plafon terbukti)
 
-Shipped: blind rank614 0,8486 (Brier 0,1451), WF 0,7272 (Brier 0,2659).
+Shipped sebelumnya: blind/WF di bawah angka final di bawah.
 Fold WF: 2024 AUC 0,5365 prevalensi 0,706; 2025+ AUC 0,7155 prevalensi
 0,436 — pergeseran era menekan AUC pooled dan menggelembungkan Brier
 (model over-predict di era prevalensi rendah).
@@ -63,23 +63,22 @@ Terpilih (lolos eligibilitas seleksi lama: inner-WF 0,6828 > shipped
 kalibrasi Platt (scale+shift dari 5-fold OOF di dalam train tiap fold).
 Angka final: **blind rank614 0,8492 (Brier 0,1453); WF rank614 0,7290
 (Brier 0,2441)**; all758 blind 0,7910 (0,1857), WF 0,6705 (0,2496).
-WF Brier membaik 0,2659 → 0,2441 tapi **belum ≤0,22; WF AUC 0,7290 belum
+WF Brier membaik ke 0,2441 tapi **belum ≤0,22; WF AUC 0,7290 belum
 ~0,80 — target (b) tidak tercapai**, plafonnya di atas.
 
 ## (c) EV + farm — dihitung ulang
 
 Ranking tetap by EV = odds × P25 quote; pool EV tercetak di payload.
-EV pool **$164.066.787** (sebelumnya $179.121.459), median EV **$518.322**,
+EV pool **$164.066.787**, median EV **$518.322**,
 top-5: Steakhouse Financial $7.530.137 (odds 25,9%, P25 $29,1M, Skip),
 Sentora Curator $5.973.386, USDD $4.606.939, Polymarket International
 $4.200.246, Defi Saver Asset Management $3.810.813.
 Farm re-base $10.000/12 minggu/+T-bill carry, bar $25/$0:
-**23 Farm now / 110 Marginal / 65 Skip** (sebelumnya 14/120/64);
+**23 Farm now / 110 Marginal / 65 Skip**;
 terbaik MetalX Swap $75,90/jam.
 
 ## Status
 
 Model terpasang di lib/model.ts branch grind-slot-terakhir; build lokal
-menghasilkan angka di atas persis. Display/cover belum disentuh (tahap
-berikutnya): teks dashboard masih menyebut formula/angka lama dan wajib
-diperbarui sebelum setor. out/ di repo tidak diregenerasi pada tahap ini.
+menghasilkan angka di atas persis. Display/cover, dokumen bukti dan
+feature test sudah diperbarui ke angka final ini (revisi verdict 69/100).

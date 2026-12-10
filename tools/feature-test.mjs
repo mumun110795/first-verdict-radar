@@ -295,7 +295,7 @@ try {
   const worthExp = FVR.rows.map((r) => ({ r, e: econ(r) })).filter((x) => x.e.verdict === 'Farm now')
     .sort((a, b) => b.e.nethr - a.e.nethr).slice(0, 3);
   const sensOk = farmPanelText.includes('WORTH FARMING') &&
-    farmPanelText.includes('bars \u2265$25 / \u2265$0 per hr') &&
+    farmPanelText.includes('bars \u2265$25/\u2265$0/hr') &&
     worthExp.every((x) => farmPanelText.includes(x.r.name) && farmPanelText.includes(money2(x.e.nethr) + '/hr')) &&
     fs.length === 3 &&
     farmPanelText.includes(`${fs[0].farm}/${fs[0].marginal}/${fs[0].skip}`) &&
@@ -461,6 +461,20 @@ try {
     Math.abs(parseFloat(pooled34) - f34.terms[0].missFull) < 0.005;
   report(34, 'Farm step specificity (concrete actions, filed amounts) + two-test term-removal', stepsOk34 && termsOk34,
     `steps=${stepCount34}, no generic core action=${!stepsText34.includes('core action')}, vault actions + ${money(10000)} capital / cash ${money(eTop.cost)} / carry ${money(eTop.carry)} / net ${money2(eTop.net)}; card C halves pooled ${pooled34}\u00d7, walk-forward ${time34}\u00d7, per-term ${f34.terms.map((t) => t.term + ' ' + t.missWithout.toFixed(2) + '\u00d7').join(' · ')}`);
+
+  // 35 — benchmark comparison strip on the cover: WF value miss, WF
+  // Brier and EV ranking printed against the benchmarks set before the
+  // grind, honestly (Brier benchmark NOT MET), figures recomputed here.
+  const cmpText35 = await ev(`document.getElementById('compare').textContent.replace(/\\s+/g, ' ')`);
+  const evs35 = FVR.rows.map((r) => r.implied_value_usd).sort((a, b) => a - b);
+  const med35 = (evs35[98] + evs35[99]) / 2;
+  const cmpOk = cmpText35.includes('BENCHMARKS') &&
+    cmpText35.includes(FVR.formula.wfMiss.toFixed(2) + '\u00d7') && cmpText35.includes('MET') &&
+    cmpText35.includes(m614.wf.pooledBrier.toFixed(4)) && cmpText35.includes('NOT MET') &&
+    cmpText35.includes('by EV') && cmpText35.includes(money(FVR.meta.evPool)) &&
+    cmpText35.includes(money(med35));
+  report(35, 'Benchmark comparison strip (WF miss + WF Brier vs benchmarks, EV pool printed)', cmpOk,
+    `strip="${cmpText35}"; median recomputed ${money(med35)} from ranks 99/100`);
 
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);
