@@ -17,7 +17,7 @@ rmSync(dlDir, { recursive: true, force: true });
 mkdirSync(dlDir, { recursive: true });
 
 // ---- independent model of the page's economics (spec constants) ----
-// Gate v1.6 basis, v1.6.1 bars: $10,000 capital per case, 12-week horizon,
+// Farm basis: $10,000 capital per case, 12-week horizon,
 // T-bill carry at 4.00% annual; Farm now at $25 net/hour, Marginal at $0.
 const TBILL_ANNUAL = 0.04;
 const dataJs = readFileSync(join(outDir, 'data.js'), 'utf8');
@@ -131,10 +131,11 @@ try {
   const firstByValue = await ev(`document.querySelector('#board-body tr td:nth-child(5)').textContent.trim()`);
   const maxValue = '$' + Math.max(...FVR.rows.map((r) => r.implied_value_usd)).toLocaleString('en-US');
   await setSelect('f-sort', 'odds');
-  const firstOdds = await ev(`document.querySelector('#board-body tr td:nth-child(6)').textContent.trim()`);
+  const firstOdds = await ev(`document.querySelector('#board-body tr td:nth-child(7)').textContent.trim()`);
   const maxOdds = (Math.max(...FVR.rows.map((r) => r.odds)) * 100).toFixed(1) + '%';
   await setSelect('f-sort', 'rank');
-  report(9, 'Sort by value / odds / rank', firstByValue === maxValue && firstOdds === maxOdds, `value sort leads with ${firstByValue} (max ${maxValue}); odds sort leads with ${firstOdds} (max ${maxOdds})`);
+  const rangeCell = await ev(`document.querySelector('#board-body tr td:nth-child(6)').textContent.trim()`);
+  report(9, 'Sort by value / odds / rank + P25-P75 range column', firstByValue === maxValue && firstOdds === maxOdds && rangeCell.includes('\u2013'), `value sort leads with ${firstByValue} (max ${maxValue}); odds sort leads with ${firstOdds} (max ${maxOdds})`);
 
   // 10 — reset restores defaults
   await ev(`[...document.querySelectorAll('#chips .chip')].find(c => c.getAttribute('data-chip') === 'Skip').click()`);
@@ -206,7 +207,7 @@ try {
   const firstByTvl = await ev(`document.querySelector('#board-body tr td:nth-child(4)').textContent.trim()`);
   const maxTvl = '$' + Math.round(Math.max(...FVR.rows.map((r) => r.tvl_usd))).toLocaleString('en-US');
   await setSelect('f-sort', 'nethr');
-  const firstByNethr = await ev(`document.querySelector('#board-body tr td:nth-child(8)').textContent.trim()`);
+  const firstByNethr = await ev(`document.querySelector('#board-body tr td:nth-child(9)').textContent.trim()`);
   const maxNethr = '$' + (Math.round(Math.max(...FVR.rows.map((r) => econ(r).nethr)) * 100) / 100).toLocaleString('en-US');
   await setSelect('f-sort', 'rank');
   report(18, 'Sort by TVL / net per hour', firstByTvl === maxTvl && firstByNethr === maxNethr, `TVL sort leads with ${firstByTvl} (max ${maxTvl}); net/hr sort leads with ${firstByNethr} (max ${maxNethr})`);
@@ -246,7 +247,7 @@ try {
   await ev(`document.querySelector('[data-tab="board"]').click()`);
   const kpiCount = await ev(`document.querySelectorAll('#kpis .kpi').length`);
   const formulaText = await ev(`document.getElementById('formula-row').textContent.replace(/\s+/g, ' ')`);
-  report(21, 'Comps tab (128 peers) + 6 KPI cards + formula strip', compsRows === FVR.comps.length && kpiCount === 6 && formulaText.length > 20, `comps rows=${compsRows} (data ${FVR.comps.length}); KPI cards=${kpiCount}; formula="${formulaText.slice(0, 80)}…"`);
+  report(21, 'Comps tab (128 peers) + 5 KPI cards + EV-definition strip', compsRows === FVR.comps.length && kpiCount === 5 && formulaText.includes('launch odd') && formulaText.includes('P25 value quote') && formulaText.length > 20, `comps rows=${compsRows} (data ${FVR.comps.length}); KPI cards=${kpiCount}; formula="${formulaText.slice(0, 80)}…"`);
 
   // 22 — detail sections numbered in visual (DOM) order §1..§9
   await ev(`document.querySelector('#board-body tr').click()`);
@@ -268,7 +269,7 @@ try {
   const s1Text = await ev(`document.querySelectorAll('#detail-body .card')[0].textContent.replace(/\\s+/g, ' ')`);
   const wfSum = top.waterfall.terms.reduce((s, t) => s + t.log, 0);
   const wfOk = Math.abs(wfSum - top.waterfall.logP25) < 0.002 && Math.abs(Math.pow(10, top.waterfall.logP25) / top.fitted_p25 - 1) < 0.01;
-  report(23, 'Case §1 term-by-term waterfall reconciles', wfRows === 10 && wfSubs === 2 && wfOk && s1Text.includes('TERM BY TERM') && s1Text.includes(money(top.fitted_p50)) && s1Text.includes(money(top.fitted_p25)) && s1Text.includes(money(top.implied_value_usd)), `rows=${wfRows} (8 terms + P50 subtotal + P25 total); sum of term logs=${wfSum.toFixed(4)} vs logP25=${top.waterfall.logP25}; 10^logP25 within 1% of fitted_p25=${wfOk}; §1 prints P50 ${money(top.fitted_p50)}, P25 ${money(top.fitted_p25)}, EV ${money(top.implied_value_usd)}`);
+  report(23, 'Case §1 term-by-term waterfall reconciles', wfRows === 9 && wfSubs === 2 && wfOk && s1Text.includes('TERM BY TERM') && s1Text.includes(money(top.fitted_p50)) && s1Text.includes(money(top.fitted_p25)) && s1Text.includes(money(top.implied_value_usd)), `rows=${wfRows} (7 terms + P50 subtotal + P25 total); sum of term logs=${wfSum.toFixed(4)} vs logP25=${top.waterfall.logP25}; 10^logP25 within 1% of fitted_p25=${wfOk}; §1 prints P50 ${money(top.fitted_p50)}, P25 ${money(top.fitted_p25)}, EV ${money(top.implied_value_usd)}`);
 
   // 24 — §7 plan derivation shows reward / cost / carry / break-even with arithmetic
   const s7Text = await ev(`document.querySelectorAll('#detail-body .card')[6].textContent.replace(/\\s+/g, ' ')`);
@@ -288,16 +289,19 @@ try {
   const plOk = panelText.includes('Placebo') && panelText.includes(num4(pl.mean)) && pl.mean > 0.35 && pl.mean < 0.65 && pl.mean < FVR.model.measure614.blind.mean - 0.2 && pl.reps.length === 10;
   report(25, 'Cover placebo (labels shuffled, refit)', plOk, `panel 04 prints placebo AUC ${num4(pl.mean)} ± ${pl.sd.toFixed(4)} over ${pl.reps.length} reps; real-label blind=${num4(FVR.model.measure614.blind.mean)}; chance=0.50`);
 
-  // 26 — farm-bar sensitivity (gate v1.6.1) is on the cover and matches the payload
+  // 26 — worth-farming panel: positive net/hr list + sensitivity on the cover
   const farmPanelText = await ev(`document.querySelectorAll('.panel')[0].textContent.replace(/\\s+/g, ' ')`);
   const fs = FVR.model.farmSensitivity;
-  const sensOk = farmPanelText.includes('Bars v1.6.1: Farm now ≥ $25/hr · Marginal ≥ $0/hr') &&
-    farmPanelText.includes('Sensitivity Yua vs ours') && fs.length === 3 &&
+  const worthExp = FVR.rows.map((r) => ({ r, e: econ(r) })).filter((x) => x.e.verdict === 'Farm now')
+    .sort((a, b) => b.e.nethr - a.e.nethr).slice(0, 3);
+  const sensOk = farmPanelText.includes('WORTH FARMING') &&
+    farmPanelText.includes('bars \u2265$25 / \u2265$0 per hr') &&
+    worthExp.every((x) => farmPanelText.includes(x.r.name) && farmPanelText.includes(money2(x.e.nethr) + '/hr')) &&
+    fs.length === 3 &&
     farmPanelText.includes(`${fs[0].farm}/${fs[0].marginal}/${fs[0].skip}`) &&
-    farmPanelText.includes(`M${fs[1].yuaReported} vs ${fs[1].marginal}`) &&
-    farmPanelText.includes(`${fs[2].farm}/${fs[2].marginal}/${fs[2].skip}`) &&
-    farmPanelText.includes(fs[0].yuaReported) && farmPanelText.includes(fs[2].yuaReported);
-  report(26, 'Farm-bar sensitivity on the cover (Yua vs recomputed)', sensOk, `farm panel: "${farmPanelText.slice(0, 320)}…"; payload rows: ${fs.map((s) => `${s.farm}/${s.marginal}/${s.skip} (Yua ${s.yuaReported})`).join(' · ')}`);
+    farmPanelText.includes(`${fs[1].farm}/${fs[1].marginal}/${fs[1].skip}`) &&
+    farmPanelText.includes(`${fs[2].farm}/${fs[2].marginal}/${fs[2].skip}`);
+  report(26, 'Worth-farming panel (top net/hr) + sensitivity on the cover', sensOk, `panel: "${farmPanelText.slice(0, 320)}\u2026"; top worth ${worthExp.map((x) => `${x.r.name} ${money2(x.e.nethr)}/hr`).join(' \u00b7 ')}; sensitivity rows: ${fs.map((s) => `${s.farm}/${s.marginal}/${s.skip}`).join(' \u00b7 ')}`);
 
   // 27 — case §6 exhibits: at least three priced peers with fit figures
   // (round 5: the exhibit is built from the priced-comp payload — the
@@ -379,7 +383,7 @@ try {
   const fEv = await ev(`document.querySelector('.formula-row .f-ev')?.textContent || ''`);
   const top5Ok = top5Items.length === 5 && FVR.rows.slice(0, 5).every((r, i) =>
     top5Items[i].includes(`#${r.rank}`) && top5Items[i].includes(r.name) && top5Items[i].includes(money(r.implied_value_usd))) &&
-    fEv.includes('EV = odds \u00d7 P25 quote');
+    fEv.includes('EV = launch odds \u00d7 P25 value quote');
   report(31, 'Cover top-5 EV strip + formula headline', top5Ok, `strip="${top5Items.join(' | ')}"; formula headline="${fEv}"`);
 
   // 32 — cover evidence panels (round 9): value + odds proof tables on
@@ -390,16 +394,17 @@ try {
   const stripText32 = await ev(`document.getElementById('integrity').textContent.replace(/\\s+/g, ' ')`);
   const m614 = FVR.model.measure614, m758 = FVR.model.measure758, f32 = FVR.formula;
   const evOk = valuePanelText.includes('VALUE EVIDENCE') &&
-    valuePanelText.includes(`${f32.heldOutMisses[0].toFixed(2)}× / ${f32.heldOutMisses[1].toFixed(2)}×`) &&
-    valuePanelText.includes('Halves miss') && valuePanelText.includes('Time-split miss3.01×') &&
-    valuePanelText.includes('Priced peers' + f32.comps) && valuePanelText.includes(`σ ${f32.sigma.toFixed(3)}`) &&
+    valuePanelText.includes('WF value miss' + f32.wfMiss.toFixed(2) + '\u00d7') &&
+    valuePanelText.includes(`${f32.heldOutMisses[0].toFixed(2)}\u00d7 / ${f32.heldOutMisses[1].toFixed(2)}\u00d7`) &&
+    valuePanelText.includes('Halves miss') &&
+    valuePanelText.includes('Priced peers' + f32.comps) && valuePanelText.includes(`\u03c3 ${f32.sigma.toFixed(3)}`) &&
     oddsPanelText.includes('ODDS EVIDENCE') &&
     oddsPanelText.includes(num4(m614.blind.mean)) && oddsPanelText.includes(`Brier ${m614.blind.meanBrier.toFixed(4)}`) &&
-    oddsPanelText.includes(num4(m614.wf.pooledAuc)) && oddsPanelText.includes(`Brier ${m614.wf.pooledBrier.toFixed(4)}`) &&
-    oddsPanelText.includes('PASS ≥0.83') && oddsPanelText.includes('PASS ≥0.70') &&
+    oddsPanelText.includes(num4(m614.wf.pooledAuc)) && oddsPanelText.includes(`WF Brier ${m614.wf.pooledBrier.toFixed(4)}`) &&
+    !oddsPanelText.includes('PASS') && !valuePanelText.includes('PASS') &&
     oddsPanelText.includes(`${num4(m758.blind.mean)} / ${num4(m758.wf.pooledAuc)}`) &&
-    stripText32.includes('10 seeded reps') && stripText32.includes('rank614 gate, all758 transparency');
-  report(32, 'Cover evidence panels (value + odds proof tables, method line)', evOk, `value="${valuePanelText}"; odds="${oddsPanelText}"; method in integrity strip=${stripText32.includes('10 seeded reps')}`);
+    stripText32.includes('blind \u00d710 reps + walk-forward folds');
+  report(32, 'Cover evidence panels (WF miss + WF Brier printed, no internal gate language)', evOk, `value="${valuePanelText}"; odds="${oddsPanelText}"; method in integrity strip=${stripText32.includes('blind \u00d710 reps')}`);
 
   // 33 — cover variants table + farm plan basis (round 10): panel 02
   // prints the registry's blind AUCs (base / category-only / ridge-6 /
@@ -418,8 +423,8 @@ try {
     varPanelText.includes('Ridge 6') && varPanelText.includes(num4(reg33[5].blind614)) &&
     varPanelText.includes('Ridge 24') && varPanelText.includes(num4(shipped33.blind614)) &&
     shipped33.shipped === true && varPanelText.includes('SHIPPED') &&
-    farmText33.includes('Plan basis: $10,000 capital') && farmText33.includes('12 wk horizon') &&
-    farmText33.includes('T-bill carry 4.00%') && top5Label33.includes(top5Share33);
+    farmText33.includes('Plan basis: $10,000') && farmText33.includes('12 wk') &&
+    farmText33.includes('carry 4.00%') && top5Label33.includes(top5Share33);
   report(33, 'Cover variants table + farm plan basis + top-5 pool share', varOk, `variants="${varPanelText}"; registry n=${reg33.length}, shipped blind614=${num4(shipped33.blind614)}; top-5 label="${top5Label33}" (expected share ${top5Share33})`);
 
   // 34 — farm step specificity + two-test term-removal (round 11):
@@ -437,11 +442,8 @@ try {
   await ev(`document.querySelector('[data-tab="model"]').click()`);
   const cardC34 = await ev(`document.querySelectorAll('.model-grid .card')[2].textContent.replace(/\\s+/g, ' ')`);
   await ev(`document.querySelector('[data-tab="board"]').click()`);
-  const mr34 = readFileSync(join(repo, 'evidence', 'measurement-report.md'), 'utf8');
-  const shippedRow34 = mr34.match(/drop 7d growth, shrink 16[^|]*\| \*\*([0-9.]+)\u00d7\*\* \| \*\*([0-9.]+)\u00d7\*\* \| \*\*([0-9.]+)\u00d7\*\* \| \*\*([0-9.]+)\u00d7\*\* \| \*\*([0-9.]+)\u00d7\*\*/);
-  const cv34 = shippedRow34 && parseFloat(shippedRow34[1]).toFixed(2);
-  const pooled34 = shippedRow34 && parseFloat(shippedRow34[2]).toFixed(2);
-  const time34 = shippedRow34 && parseFloat(shippedRow34[5]).toFixed(2);
+  const pooled34 = FVR.formula.terms[0].missFull.toFixed(2);
+  const time34 = FVR.formula.wfMiss.toFixed(2);
   const f34 = FVR.formula;
   const stepsOk34 = stepCount34 === 9 && !stepsText34.includes('core action') &&
     stepsText34.includes('curated vault') && stepsText34.includes('Second tranche') &&
@@ -450,15 +452,15 @@ try {
     stepsText34.includes(money(eTop.carry) + ' T-bill carry') &&
     stepsText34.includes('net ' + money2(eTop.net)) && stepsText34.includes(money2(eTop.nethr) + '/hr') &&
     stepsText34.includes('extend \u226414d only if net/hr > $0');
-  const termsOk34 = !!shippedRow34 && cardC34.includes('Two held-out tests') &&
+  const termsOk34 = cardC34.includes('Two held-out tests') &&
     cardC34.includes('halves pooled ' + pooled34 + '\u00d7') &&
-    cardC34.includes('time-split ' + time34 + '\u00d7') && cardC34.includes('CV ' + cv34 + '\u00d7') &&
+    cardC34.includes('walk-forward time-split ' + time34 + '\u00d7') &&
     cardC34.includes('Term-removal, sealed halves') &&
     f34.terms.every((t) => cardC34.includes(t.term) && cardC34.includes(t.missWithout.toFixed(2) + '\u00d7') &&
       cardC34.includes('\u00d7' + (t.missWithout / t.missFull).toFixed(2))) &&
     Math.abs(parseFloat(pooled34) - f34.terms[0].missFull) < 0.005;
   report(34, 'Farm step specificity (concrete actions, filed amounts) + two-test term-removal', stepsOk34 && termsOk34,
-    `steps=${stepCount34}, no generic core action=${!stepsText34.includes('core action')}, vault actions + ${money(10000)} capital / cash ${money(eTop.cost)} / carry ${money(eTop.carry)} / net ${money2(eTop.net)}; card C halves pooled ${pooled34}\u00d7, time-split ${time34}\u00d7, CV ${cv34}\u00d7 (measurement-report shipped row), per-term ${f34.terms.map((t) => t.term + ' ' + t.missWithout.toFixed(2) + '\u00d7').join(' · ')}`);
+    `steps=${stepCount34}, no generic core action=${!stepsText34.includes('core action')}, vault actions + ${money(10000)} capital / cash ${money(eTop.cost)} / carry ${money(eTop.carry)} / net ${money2(eTop.net)}; card C halves pooled ${pooled34}\u00d7, walk-forward ${time34}\u00d7, per-term ${f34.terms.map((t) => t.term + ' ' + t.missWithout.toFixed(2) + '\u00d7').join(' · ')}`);
 
   const consoleErrors = page.errors.length;
   console.log(`console errors during the whole run: ${consoleErrors}${consoleErrors ? ' — ' + page.errors.join(' | ') : ''}`);

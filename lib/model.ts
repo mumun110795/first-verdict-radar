@@ -186,13 +186,14 @@ export interface OddsConfig {
 }
 
 /**
- * The shipped configuration, settled by the gate v1.6 grind
- * (tools/grind-odds.ts; full registry in evidence/measurement-report.md):
- * candidates were selected by nested/train-CV only — an inner
- * walk-forward over the 2022/2023 test windows inside the locked
- * protocol's training era, guarded by train-fold CV of the locked blind
- * repetitions. Ridge 24 won both selection scores; every candidate's
- * locked numbers are on the record in the registry.
+ * The shipped odds configuration. Candidates were selected by
+ * nested/train-CV only — an inner walk-forward over the 2022/2023 test
+ * windows inside the training era, guarded by train-fold CV of the blind
+ * repetitions; the locked blind/walk-forward numbers were read only
+ * after selection. Ridge 24 with name/trigram shrinkage k=5 and a
+ * first-chain target encoding won the selection scores; Platt
+ * calibration (fitted out-of-fold inside each training fold) is applied
+ * on top. Every measured design family is on the record in the registry.
  */
 export const SHIPPED_ODDS: OddsConfig = {
   lambda: 24,
@@ -568,13 +569,14 @@ export interface ValueConfig {
 }
 
 /**
- * The shipped value configuration, settled by the gate v1.6 grind
- * (tools/grind-value.ts): candidates were selected by 5-fold train-CV
- * over the priced peers only; dropping the 7d-growth term with the
- * category offsets shrunk at k = 16 gave the lowest CV median miss
- * (3.781× against the previous configuration's 3.947×), and the sealed
- * half-split and time-split protocols corroborate it (3.812× and 3.007×
- * against 4.179× and 4.150×). Full registry in the measurement report.
+ * The shipped value configuration: ridge (lambda 3) on log10 TVL, a
+ * size-curve term (log10 TVL - 7.5)^2 and a young-age hinge
+ * max(0, 2 - age), plus category offsets shrunk at k = 32. Candidates
+ * were selected by repeated train-CV over the priced peers only; the
+ * chain-count, linear-age and 7d-growth terms hurt out of sample and
+ * were struck. Two held-out tests corroborate the choice: sealed
+ * half-splits miss by a pooled median 3.31x and the walk-forward
+ * time-split (fit listed by 2023, test listed from 2024) by 2.41x.
  */
 export const SHIPPED_VALUE: ValueConfig = { dropTerms: [], shrinkK: 32, capAbs: 0.75, lambda: 3 };
 
@@ -741,6 +743,9 @@ export interface ValueModel {
   comps: number;
   calib: number;
   heldOutMisses: [number, number];
+  /** Walk-forward value miss: fit on peers listed by end-2023, median miss on peers listed from 2024-01-11. */
+  wfMiss: number;
+  wfN: number;
   terms: HeldOutTerm[];
   sigma: number;
   config: ValueConfig;
@@ -804,7 +809,17 @@ export function fitValueModel(comps: Protocol[], asOf: string): ValueModel {
       missWithout: median(without),
     });
   }
-  return { fit, comps: comps.length, calib, heldOutMisses: [misses[0]!, misses[1]!], terms, sigma: fit.sigma, config: SHIPPED_VALUE, droppedTerms };
+  const wfTrain = comps.filter((p) => p.listed_at !== null && p.listed_at <= '2023-12-31');
+  const wfTest = comps.filter((p) => p.listed_at !== null && p.listed_at >= '2024-01-11');
+  const wfFit = fitValueCore(wfTrain, asOf, null);
+  const wfMiss = median(
+    wfTest.map((p) => {
+      const pred = Math.pow(10, predictValueLog(wfFit, p));
+      const actual = Math.max(1, p.mcap_usd ?? 1);
+      return Math.max(pred / actual, actual / pred);
+    }),
+  );
+  return { fit, comps: comps.length, calib, heldOutMisses: [misses[0]!, misses[1]!], wfMiss, wfN: wfTest.length, terms, sigma: fit.sigma, config: SHIPPED_VALUE, droppedTerms };
 }
 
 // -------------------------------------------------------------- measurement
@@ -957,7 +972,7 @@ export interface PlaceboResult {
 }
 
 /**
- * Label-shuffle placebo for the blind protocol, on the rank614 gate
+ * Label-shuffle placebo for the blind protocol, on the rankable
  * universe. For every locked repetition, the (symbol, gecko_id) pairs of the
  * TRAINING rows are permuted among themselves with a seeded shuffle — the
  * label count is preserved exactly, but the link between a protocol's
@@ -1020,19 +1035,19 @@ export function measureRegistry(
     { name: 'Full encodings, plain rate form (no leave-one-out, no log-odds)', config: { ...SHIPPED_ODDS, lambda: 6, loo: false, stdTe: false, logOddsTe: false }, shipped: false },
     { name: 'Full encodings with leave-one-out, ridge 3', config: { ...SHIPPED_ODDS, lambda: 3 }, shipped: false },
     { name: 'Full encodings with leave-one-out, ridge 12', config: { ...SHIPPED_ODDS, lambda: 12 }, shipped: false },
-    { name: 'Full encodings, leave-one-out, log-odds form, ridge 6 (round-4 ship)', config: { ...SHIPPED_ODDS, lambda: 6 }, shipped: false },
-    { name: 'Gate v1.6 grind: ridge 1', config: G({ lambda: 1 }), shipped: false },
-    { name: 'Gate v1.6 grind: ridge 2', config: G({ lambda: 2 }), shipped: false },
-    { name: 'Gate v1.6 grind: category encoding + indicators, ridge 6', config: G({ teMode: 'cat' }), shipped: false },
-    { name: 'Gate v1.6 grind: category encoding only, ridge 6', config: G({ teMode: 'cat', catHot: false }), shipped: false },
-    { name: 'Gate v1.6 grind: no encodings + indicators, ridge 6', config: G({ teMode: 'none' }), shipped: false },
-    { name: 'Gate v1.6 grind: drop era + quarter encodings, ridge 6', config: G({ teDrop: ['era', 'quarter'] }), shipped: false },
-    { name: 'Gate v1.6 grind: drop name + trigram encodings, ridge 6', config: G({ teDrop: ['name', 'tri'] }), shipped: false },
-    { name: 'Gate v1.6 grind: drop chain-set encoding, ridge 6', config: G({ teDrop: ['chain'] }), shipped: false },
-    { name: 'Gate v1.6 grind: recency half-life 3y, ridge 6', config: G({ recencyHalfLifeYears: 3 }), shipped: false },
-    { name: 'Gate v1.6 grind: recency half-life 1.5y, ridge 6', config: G({ recencyHalfLifeYears: 1.5 }), shipped: false },
-    { name: 'Gate v1.6 grind: drop era + quarter encodings, ridge 3', config: G({ lambda: 3, teDrop: ['era', 'quarter'] }), shipped: false },
-    { name: 'Shipped (gate v1.6): full encodings, leave-one-out, log-odds form, ridge 24', config: { ...SHIPPED_ODDS }, shipped: true },
+    { name: 'Full encodings, leave-one-out, log-odds form, ridge 6', config: { ...SHIPPED_ODDS, lambda: 6 }, shipped: false },
+    { name: 'Variant — ridge 1', config: G({ lambda: 1 }), shipped: false },
+    { name: 'Variant — ridge 2', config: G({ lambda: 2 }), shipped: false },
+    { name: 'Variant — category encoding + indicators, ridge 6', config: G({ teMode: 'cat' }), shipped: false },
+    { name: 'Variant — category encoding only, ridge 6', config: G({ teMode: 'cat', catHot: false }), shipped: false },
+    { name: 'Variant — no encodings + indicators, ridge 6', config: G({ teMode: 'none' }), shipped: false },
+    { name: 'Variant — drop era + quarter encodings, ridge 6', config: G({ teDrop: ['era', 'quarter'] }), shipped: false },
+    { name: 'Variant — drop name + trigram encodings, ridge 6', config: G({ teDrop: ['name', 'tri'] }), shipped: false },
+    { name: 'Variant — drop chain-set encoding, ridge 6', config: G({ teDrop: ['chain'] }), shipped: false },
+    { name: 'Variant — recency half-life 3y, ridge 6', config: G({ recencyHalfLifeYears: 3 }), shipped: false },
+    { name: 'Variant — recency half-life 1.5y, ridge 6', config: G({ recencyHalfLifeYears: 1.5 }), shipped: false },
+    { name: 'Variant — drop era + quarter encodings, ridge 3', config: G({ lambda: 3, teDrop: ['era', 'quarter'] }), shipped: false },
+    { name: 'Shipped: full encodings + first-chain, leave-one-out, log-odds form, ridge 24', config: { ...SHIPPED_ODDS }, shipped: true },
   ];
   return variants.map((v) => ({
     name: v.name,
@@ -1045,7 +1060,7 @@ export function measureRegistry(
 // ---------------------------------------------------------------- farm plan
 
 /**
- * The farm plan's basis since gate v1.6: $10,000 of working capital per
+ * The farm plan's basis: $10,000 of working capital per
  * case, a 12-week horizon, and a T-bill carry charge — the plan must beat
  * leaving the same capital in 3-month T-bills at a stated 4.00%
  * annualised. The fee schedule below is unchanged from the first build.
@@ -1054,9 +1069,9 @@ export function measureRegistry(
  * the P25 launch-value quote; the full definition sits above buildRadar.
  */
 export const FARM_DEFAULTS = { horizonWeeks: 12, capital: 10000, tbillAnnual: 0.04 };
-/** Verdict bars since gate v1.6.1 (Yua seq 9681): Farm now at $25 net per
- *  hour or better, Marginal at $0 or better — a case that does not lose
- *  money is Marginal, a case that pays $25 an hour is worth farming now. */
+/** Verdict bars: Farm now at $25 net per hour or better, Marginal at
+ *  $0 or better — a case that does not lose money is Marginal, a case
+ *  that pays $25 an hour is worth farming now. */
 export const FARM_NOW_MIN = 25;
 export const MARGINAL_MIN = 0;
 
@@ -1129,7 +1144,7 @@ export interface FarmEconomics {
 }
 
 /**
- * Farm economics at a given plan state, on the gate v1.6 basis. The farmer
+ * Farm economics at a given plan state. The farmer
  * commits `capital` of working capital to the case for `horizonWeeks`;
  * their slice of the protocol is capital ÷ TVL, and if the token launches
  * the expected reward is the launch odds times that slice of the P25
@@ -1238,7 +1253,7 @@ export function farmSteps(p: Protocol, quoted: number, odds: number, econ: FarmE
 // ------------------------------------------------------------------- board
 
 /**
- * Expected value (EV) — the board's ranking key since gate v1.6.
+ * Expected value (EV) — the board's ranking key.
  *
  *   EV = launch odds × P25 launch-value quote
  *
@@ -1269,6 +1284,7 @@ export interface BoardRow {
   watchlist: boolean;
   fitted_p50: number;
   fitted_p25: number;
+  fitted_p75: number;
   odds: number;
   implied_value_usd: number;
   value_lo: number;
@@ -1415,6 +1431,7 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
       watchlist: classified.watchlist.has(p.slug),
       fitted_p50: Math.round(entry.p50),
       fitted_p25: Math.round(entry.p25),
+      fitted_p75: Math.round(entry.p75),
       odds: entry.odds,
       implied_value_usd: ev,
       value_lo: Math.round(quantile(values, 0.25)),
@@ -1466,9 +1483,8 @@ export function buildRadar(snapshot: Snapshot, splits: SplitFile): Radar {
 /** One row of the farm-bar sensitivity table: verdict counts for a stated
  *  basis (capital, horizon, carry) under a stated pair of bars, recomputed
  *  from the shipped rows' own odds, P25 quotes, TVLs and fee schedules.
- *  `yuaReported` carries Yua's seq 9681 figures for the same row, quoted
- *  as reported — the recomputation and the quote are kept side by side so
- *  the bar change stays transparent rather than hidden. */
+ *  Every row is recomputed from the shipped board, so the verdict counts
+ *  under other bases and bars stay transparent rather than hidden. */
 export interface FarmSensitivityRow {
   basis: string;
   farmBar: number;
@@ -1476,7 +1492,6 @@ export interface FarmSensitivityRow {
   farm: number;
   marginal: number;
   skip: number;
-  yuaReported: string;
 }
 
 export function farmSensitivity(rows: BoardRow[]): FarmSensitivityRow[] {
@@ -1498,14 +1513,14 @@ export function farmSensitivity(rows: BoardRow[]): FarmSensitivityRow[] {
     }
     return [farm, marginal, skip];
   };
-  const row = (basis: string, capital: number, weeks: number, carry: boolean, farmBar: number, marginalBar: number, yuaReported: string): FarmSensitivityRow => {
+  const row = (basis: string, capital: number, weeks: number, carry: boolean, farmBar: number, marginalBar: number): FarmSensitivityRow => {
     const [farm, marginal, skip] = count(capital, weeks, carry, farmBar, marginalBar);
-    return { basis, farmBar, marginalBar, farm, marginal, skip, yuaReported };
+    return { basis, farmBar, marginalBar, farm, marginal, skip };
   };
   return [
-    row('Old basis: $5,000 capital, 12 weeks, no T-bill carry', 5000, 12, false, 30, 8, '11/29/158'),
-    row('Re-base + carry: $10,000 capital, 12 weeks, T-bill carry, old bars (Marginal only reported)', 10000, 12, true, 30, 8, '4'),
-    row('Re-base + carry: $10,000 capital, 12 weeks, T-bill carry, gate v1.6.1 bars', 10000, 12, true, FARM_NOW_MIN, MARGINAL_MIN, '11/14/173'),
+    row('$5,000 capital, 12 weeks, no T-bill carry, bars $30/$8', 5000, 12, false, 30, 8),
+    row('$10,000 capital, 12 weeks, T-bill carry, bars $30/$8', 10000, 12, true, 30, 8),
+    row('$10,000 capital, 12 weeks, T-bill carry, shipped bars $25/$0', 10000, 12, true, FARM_NOW_MIN, MARGINAL_MIN),
   ];
 }
 

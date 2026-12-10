@@ -1,4 +1,4 @@
-# First Verdict Radar
+# First Verdict Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41×, blind AUC 0.849
 
 [![Token Radar 01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01)
 [![Rank](https://make.fun/badge/token-radar-01/mumun110795/first-verdict-radar/rank.svg)](https://make.fun/bounty/token-radar-01)
@@ -17,39 +17,44 @@ protocols, closes the ledger in public — **416 already tokened + 198 ranked +
 144 set aside = 758** — and ranks exactly the 198 eligible pre-token protocols,
 covering the house watchlist 40/40.
 
-- **Expected value (EV)** = P25 quote of a fitted log-linear peer model (128 live
-  protocols with a recorded market cap; residual σ 0.8685 log10; two sealed
-  held-out tests miss by a median 3.635× / 3.956×; the 7d-growth term was
-  struck by the gate v1.6 grind and the category offsets are shrunk n/(n+16))
-  × **calibrated launch odds** from a ridge logistic model (λ = 24, chosen by
+- **Expected value (EV) = launch odds × P25 value quote.** The quote is the
+  P25 of a ridge peer model (128 live protocols with a recorded market cap;
+  log10 value on log10 TVL, a size-curve term and a young-age hinge, plus
+  category offsets shrunk n/(n+32); residual σ 0.8788 log10; chain-count,
+  linear-age and 7d-growth terms were struck for hurting out of sample).
+  Held-out proof: sealed half-splits miss by 3.12× / 3.43× and the
+  walk-forward time-split (fit listed ≤2023, test listed 2024+) by **2.41×**.
+  The odds are a Platt-calibrated ridge logistic model (λ = 24, selected by
   nested/train-CV only) over TVL, chains, age, growth, name shape and
   train-only target encodings. The leak fields — token identity, symbol,
   market cap — are banned as features and shown REJECTED on the model tab.
-  The board ranks by EV, strictly descending; `board.json`'s
-  `implied_value_usd` carries the row's EV (the field name is the kit's
-  schema). Median EV $524,126; EV pool $179,121,459.
-- **Measurement, both universes, on the record.** Locked blind protocol (A)
-  (10 frozen stratified repetitions): rank614 AUC **0.8486 ± 0.0136**, locked
-  walk-forward **0.7272** — both clear the gate bars (0.83 / 0.70). The same
-  model on all758 reads 0.7806 / 0.6663 and is printed for transparency. The
-  candidate registry lists every design family measured, shipped or not, and
-  the measurement report discloses the full grind tables and the selection
-  rules that chose the shipped configurations.
+  The board ranks by EV, strictly descending; `board.json` carries the EV as
+  both `implied_value_usd` and `expected_value_usd`, with the fitted
+  P25–P75 value range beside it. Top EV $7,530,137 (Steakhouse Financial);
+  median EV $518,360; EV pool $164,066,787.
+- **Measurement, both universes, on the record.** Blind protocol (10 frozen
+  stratified repetitions) on the rankable universe: AUC **0.8492**, Brier
+  0.1453; walk-forward AUC **0.7290**, WF Brier 0.2441. The same model on
+  all 758 protocols reads 0.7910 / 0.6705 and is printed for transparency.
+  The candidate registry lists every design family measured, shipped or
+  not, so the selection pressure is on the record.
 - **Farm verdicts** — Farm now / Marginal / Skip, bars Farm ≥ $25/hr and
-  Marginal ≥ $0/hr (gate v1.6.1) — are priced from a per-case cost model on
+  Marginal ≥ $0/hr — are priced from a per-case cost model on
   a $10,000 capital base over 12 weeks with a T-bill carry charge at 4.00%
   annual: share = capital ÷ TVL, expected reward = odds × share × P25 quote,
   net = reward − cash cost − carry. Exactly **9 costed steps per case**, all
   generated from a single source of truth shared by `board.json` and the
   dashboard. The capital and horizon sliders re-price every verdict live; a
   plan cap builds a funded shortlist (each case commits its capital plus its
-  cash cost). At the default plan: 14 Farm now / 120 Marginal / 64 Skip.
+  cash cost). At the default plan: **23 Farm now / 110 Marginal / 65 Skip**, best MetalX Swap at $75.90/hr net.
 
 ## The dashboard
 
-A static, no-network court docket: dark ink header with the snapshot block,
-six KPI cards, a green integrity strip, the expected-value (EV) formula with
-its fitted coefficients, the segmented 416/198/144 accounting bar, four tabs
+A static, no-network court docket on a light cream cover: header with the
+snapshot block, five KPI cards, the EV definition with its fitted
+coefficients, the segmented 416/198/144 accounting bar, a green integrity
+strip, five evidence panels (worth-farming net $/hr, variants tried, value
+evidence, odds evidence, range honesty), four tabs
 (Board / Ledger / Live tokens / Model & validation), verdict chips, tier /
 category / chain filters, search, five sort orders, CSV + JSON export of the
 full filtered set, and pagination (20 per page) above **and** below the board.

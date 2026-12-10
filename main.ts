@@ -67,6 +67,9 @@ const boardRows = radar.rows.map((r) => ({
   name: r.name,
   rank: r.rank,
   implied_value_usd: r.implied_value_usd,
+  expected_value_usd: r.implied_value_usd,
+  fitted_p25_usd: r.fitted_p25,
+  fitted_p75_usd: r.fitted_p75,
   farm_steps: r.farm_steps,
 }));
 writeFileSync(join(out, 'board.json'), `${JSON.stringify({ rows: boardRows })}\n`);
@@ -171,7 +174,7 @@ function dataScript(radar: Radar): string {
 
   const payload = {
     meta: {
-      title: 'First Verdict Radar',
+      title: 'First Verdict Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41x, blind AUC 0.849',
       asOf: radar.asOf,
       source: radar.source,
       total: classified.bySlug.size,
@@ -191,6 +194,8 @@ function dataScript(radar: Radar): string {
       calib: round(valueModel.calib, 4),
       comps: valueModel.comps,
       heldOutMisses: valueModel.heldOutMisses.map((m) => round(m, 3)),
+      wfMiss: round(valueModel.wfMiss, 3),
+      wfN: valueModel.wfN,
       terms: valueModel.terms.map((t) => ({ term: t.term, missFull: round(t.missFull, 3), missWithout: round(t.missWithout, 3) })),
       droppedTerms: valueModel.droppedTerms,
       shrinkK: valueModel.config.shrinkK,
@@ -215,8 +220,10 @@ function dataScript(radar: Radar): string {
       watchlist: r.watchlist,
       fitted_p50: r.fitted_p50,
       fitted_p25: r.fitted_p25,
+      fitted_p75: r.fitted_p75,
       odds: round(r.odds, 5),
       implied_value_usd: r.implied_value_usd,
+      expected_value_usd: r.implied_value_usd,
       value_lo: r.value_lo,
       value_hi: r.value_hi,
       rank_lo: r.rank_lo,
