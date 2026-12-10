@@ -3,8 +3,8 @@
   var D = window.FVR;
   if (!D) return;
   var $ = function (id) { return document.getElementById(id); };
-  var TBILL = 0.04; // T-bill annual rate charged against the plan (gate v1.6 basis), mirrors lib/model.ts
-  var FARM_NOW_MIN = 25, MARGINAL_MIN = 0; // gate v1.6.1 bars (Yua seq 9681)
+  var TBILL = 0.04; // T-bill carry, gate v1.6
+  var FARM_NOW_MIN = 25, MARGINAL_MIN = 0;
   var PAGE = 20;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function money(x) { return '$' + Math.round(x).toLocaleString('en-US'); }
@@ -62,9 +62,7 @@
     $('snapshot-block').innerHTML =
       '<dt>Snapshot date</dt><dd>' + esc(m.asOf) + '</dd>' +
       '<dt>Protocols</dt><dd>' + m.total + ' accounted</dd>' +
-      '<dt>Ranked</dt><dd>' + m.ranked + ' cases</dd>' +
-      '<dt>Ranked TVL</dt><dd>' + money(m.rankedTvl) + '</dd>' +
-      '<dt>EV pool</dt><dd>' + money(m.evPool) + '</dd>';
+      '<dt>Ranked TVL</dt><dd>' + money(m.rankedTvl) + '</dd>';
     var counts = { 'Farm now': 0, 'Marginal': 0, 'Skip': 0 };
     D.rows.forEach(function (r) { counts[r.verdict]++; });
     var kpis = [
@@ -126,14 +124,16 @@
     var plan = planSelection();
     var farmPanel = '<p class="p-big"><b>' + counts['Farm now'] + '</b> Farm now · <b>' + counts['Marginal'] + '</b> Marginal · <b>' + counts['Skip'] + '</b> Skip</p>' +
       '<p>Best: <b>' + esc(top.name) + '</b> <b>' + money2(top._e.nethr) + '</b>/hr · <b>' + top._e.hours.toFixed(1) + ' hrs</b> · pool share <b>' + sharePct(S.capital / top.tvl_usd) + '</b></p>' +
+      '<p>Plan basis: <b>' + money(S.capital) + '</b> capital · <b>' + S.weeks + ' wk</b> horizon · T-bill carry <b>4.00%</b></p>' +
       (plan ? '<p>Plan under the cap: <b>' + plan.count + ' cases</b>, ' + money(plan.spent) + ' of ' + money(S.cap) + ' committed, ' + money(plan.net) + ' expected net</p>' : '') +
       '<p class="fine">Bars v1.6.1: Farm now ≥ $25/hr · Marginal ≥ $0/hr. ' + sensitivityShort() + '</p>';
     var ev = function (label, fig, note) { return '<div class="ev"><span>' + label + '</span><b>' + fig + '</b>' + (note||'') + '</div>'; };
     var top5 = D.rows.slice(0, 5).reduce(function (s, r) { return s + r.implied_value_usd; }, 0);
-    var inTop20 = D.rows.slice(0, 20).filter(function (r) { return r.watchlist; }).length;
-    var boardPanel = ev('Top-5 EV share', (top5 / D.meta.evPool * 100).toFixed(1) + '%') +
-      ev('Median EV', money(D.meta.medianImplied)) +
-      ev('Watchlist top 20', inTop20 + '/20');
+    var reg = D.model.registry;
+    var varPanel = ev('No encodings', num4(reg[0].blind614), '<i>blind AUC</i>') +
+      ev('Category only', num4(reg[1].blind614)) +
+      ev('Full \u00b7 ridge 6', num4(reg[5].blind614)) +
+      ev('Full \u00b7 ridge 24', num4(reg[reg.length - 1].blind614), '<em class="pass">SHIPPED</em>');
     var f = D.formula;
     var valuePanel = ev('Sealed-half miss', f.heldOutMisses[0].toFixed(2) + '× / ' + f.heldOutMisses[1].toFixed(2) + '×') +
       ev('Priced peers', f.comps + ' · σ ' + f.sigma.toFixed(3)) +
@@ -152,10 +152,10 @@
       ev('Median range', medWidth, '<i>places</i>') +
       ev('Resamples', '48', '<i>top #' + topRow.rank_lo + '–#' + topRow.rank_hi + '</i>');
     var panels = [
-      ['01', 'FARM PANEL', farmPanel], ['02', 'BOARD READING', boardPanel], ['03', 'VALUE EVIDENCE', valuePanel],
+      ['01', 'FARM PANEL', farmPanel], ['02', 'VARIANTS TRIED \u00b7 ' + reg.length, varPanel], ['03', 'VALUE EVIDENCE', valuePanel],
       ['04', 'ODDS EVIDENCE', oddsPanel], ['05', 'RANGE HONESTY', rangePanel]
     ];
-    $('top5').innerHTML = '<div class="top5-label">TOP 5 BY EV<span>rank · EV · verdict</span></div>' + D.rows.slice(0, 5).map(function (r) {
+    $('top5').innerHTML = '<div class="top5-label">TOP 5 BY EV<span>' + (top5 / D.meta.evPool * 100).toFixed(1) + '% of pool</span></div>' + D.rows.slice(0, 5).map(function (r) {
       var e5 = econ(r), c5 = e5.verdict === 'Farm now' ? 'farm' : e5.verdict === 'Marginal' ? 'marginal' : 'skip';
       return '<div class="top5-item"><span class="t5-rank">#' + r.rank + '</span><span class="t5-main"><b>' + esc(r.name) + '</b><span class="t5-sub"><span>' + money(r.implied_value_usd) + ' EV · ' + pct(r.odds) + ' odds</span><span class="vchip ' + c5 + '">' + e5.verdict + '</span></span></span></div>';
     }).join('');
