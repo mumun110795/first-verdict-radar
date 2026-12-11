@@ -1,6 +1,6 @@
-# Feature test — rerun 2026-12-11 revision (recency Platt + era-gap 0.55)
+# Feature test — rerun 2026-12-11 display revision (H9 clean duel FAIL Set 2)
 
-Atas out final sesudah build→render→build (dossier hash gambar = screenshots repo). Angka: farm 24/101/73, blind614 0.8483, WF614 0.7646, WF Brier 0.2177 benchmark MET, top Sentora Curator $4,631,261, median $520,214.
+Atas out final sesudah build→render→build (dossier hash gambar = screenshots repo). Display saja: angka tetap farm 24/101/73, blind614 0.8483, WF614 0.7646, WF Brier 0.2177 benchmark MET, WF miss 2.41×, EV pool $150,614,887.
 
 PASS feature 1: Four tabs switch views — tabs=board,ledger,comps,model; ledger view toggled=true
 PASS feature 2: Verdict chips filter with live counts — chips="All 198 | Farm now 24 | Marginal 101 | Skip 73"; Farm-now filter shows 24, expected 24
@@ -16,7 +16,7 @@ PASS feature 11: Export CSV + JSON (full set) — CSV lines=199 (header + 198), 
 PASS feature 12: Pagination works top and bottom, in sync — top="Rows 21–40 of 198 · Page 2 of 10", bottom="Rows 21–40 of 198 · Page 2 of 10", first rank on page 2 = 21, back="Rows 1–20 of 198 · Page 1 of 10"
 PASS feature 13: Five summary panels above the board — 01WORTH FARMING — NET $/HR | 02VARIANTS TRIED · 19 | 03VALUE EVIDENCE | 04ODDS EVIDENCE | 05RANGE HONESTY
 PASS feature 14: Protocol accounting (416 + 198 + 144 = 758) — Already tokened 416Ranked on this board 198Set aside 144560 never reached the board · 158 ranked off-watchlist…
-PASS feature 15: Integrity strip — Ledger 416 + 198 + 144 = 758Watchlist 40/40Recomputed 198/198 sealedTwo runs byte-identicalMethod: blind ×10 reps + walk-forward folds, printed for both univers…
+PASS feature 15: Integrity strip — Ledger 416 + 198 + 144 = 758Watchlist 40/40Recomputed 198/198 sealedTwo runs byte-identicalMethod: blind ×10 reps + walk-forward folds, both universes…
 PASS feature 16: Protocol detail frame with the 9-step plan — detail opened with 9 steps=true; back to board=true
 PASS feature 17: Horizon slider recomputes verdicts live — at 16 wk chips="All 198 | Farm now 13 | Marginal 92 | Skip 93"; expected Farm now 13, Skip 93
 PASS feature 18: Sort by TVL / net per hour — TVL sort leads with $2,757,585,593 (max $2,757,585,593); net/hr sort leads with $75.55 (max $75.55)

@@ -833,3 +833,95 @@ body.shot-board .toolbar{padding:5px 12px}
 body.shot-board .chip,body.shot-board .btn{padding:2px 12px;font-size:13px}
 body.shot-detail .card p,body.shot-detail .card li{line-height:1.3}
 body.shot-model .card p{line-height:1.36}
+
+/* ---- Modern cover revision (11 Dec, H9 clean duel FAIL Set 2: polish /
+   layout / typography / cover impact / readability, labels truncated,
+   dense). Display only, numbers unchanged: five KPI cards back in the
+   shot frame with short labels, receipt hero with a horizontal eyebrow,
+   formula + integrity as one evidence strip, panel titles/labels wrap
+   instead of clipping (no nowrap + overflow hidden), sans panel/card
+   headings, softer modern cards, one-row toolbar, airier table rows. */
+body{background:#f4f1e8}
+.band{background:linear-gradient(100deg,#0d1622 0%,#16263a 58%,#1e344d 100%);border-bottom:3px solid #c79a3b}
+.band h1{letter-spacing:.2px}
+.kpi,.panel,.toolbar,.table-wrap,.card,.top5-item{border-radius:14px;border:1px solid #e2d5b3;box-shadow:0 1px 2px rgba(60,45,10,.06),0 6px 18px rgba(60,45,10,.07)}
+.panel h3,.card h3{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:800;letter-spacing:.8px;white-space:normal;overflow:visible}
+.panel{overflow:visible}
+.ev span{white-space:normal}
+.receipt{border-radius:16px;background:linear-gradient(100deg,#0d1622 0%,#17301f 130%);border:1px solid #0d1622;box-shadow:0 8px 24px rgba(13,22,34,.28)}
+.r-giant .r-label{writing-mode:horizontal-tb;transform:none}
+.r-giant{flex-direction:column;align-items:flex-start;gap:0}
+.r-giant .r-row{display:flex;align-items:center;gap:12px}
+body.shot-board .cover{padding:10px 24px 0}
+body.shot-board .kpis{grid-template-columns:.92fr 1.18fr .92fr 1.28fr 1.05fr;gap:10px}
+body.shot-board .kpi:nth-child(2),body.shot-board .kpi:nth-child(3){display:block}
+body.shot-board .kpi{padding:8px 16px 7px;border-top:3px solid #16263a}
+body.shot-board .kpi.accent{border-top:3px solid #c79a3b}
+body.shot-board .k-label{font-size:10.5px;letter-spacing:1.4px;white-space:nowrap}
+body.shot-board .k-value{font-size:27px;letter-spacing:-.3px;white-space:nowrap}
+body.shot-board .kpi.accent .k-value{font-size:27px}
+body.shot-board .k-sub{display:block;font-size:12px;white-space:nowrap;overflow:visible}
+body.shot-board .k-bar{margin-top:5px;height:5px}
+body.shot-board .receipt{margin-top:10px;padding:10px 22px;gap:26px}
+body.shot-board .r-giant b{font-size:58px}
+body.shot-board .r-unit{font-size:15px}
+body.shot-board .r-best{font-size:16.5px}
+body.shot-board .r-stack{height:14px;margin:8px 0 6px}
+body.shot-board .r-proof b{font-size:28px;white-space:nowrap}
+body.shot-board .r-proof span:last-child{font-size:12.5px;white-space:nowrap}
+body.shot-board .formula-row{margin-top:10px;padding:6px 18px;border-radius:14px 14px 0 0;font-size:13.5px;white-space:nowrap;overflow:visible}
+body.shot-board .integrity{margin-top:0;border-radius:0 0 14px 14px;padding:5px 18px;font-size:13px;gap:3px 22px}
+body.shot-board .panels{grid-template-columns:1.52fr .8fr .98fr 1.28fr .74fr;gap:10px;margin-top:10px}
+body.shot-board .panel{padding:9px 15px;overflow:visible}
+body.shot-board .panel h3{font-size:12.8px;line-height:1.25;padding-bottom:5px;margin-bottom:5px;white-space:normal}
+body.shot-board .panel .p-big{font-size:15.5px;line-height:1.3}
+body.shot-board .panel p{font-size:13px;line-height:1.35}
+body.shot-board .ev{padding:3px 0;gap:6px;flex-wrap:nowrap}
+body.shot-board .ev span{font-size:13.5px;white-space:normal;line-height:1.25}
+body.shot-board .ev b{font-size:18px;white-space:nowrap}
+body.shot-board .ev i.keep{font-size:10.8px;white-space:nowrap}
+body.shot-board .tabs{margin:10px 24px 0}
+body.shot-board .tab{font-size:14px;padding:3px 16px}
+body.shot-board .toolbar{margin:8px 24px 0;padding:6px 14px;flex-wrap:nowrap;gap:6px 12px;align-items:center}
+body.shot-board .chip{padding:3px 13px;font-size:13px;white-space:nowrap}
+body.shot-board .btn{padding:3px 13px;font-size:13px;white-space:nowrap}
+body.shot-board .ctl{font-size:10.5px;white-space:nowrap}
+body.shot-board .ctl input,body.shot-board .ctl select{max-width:128px;height:24px;font-size:12.8px}
+body.shot-board .pager{margin:8px 24px 0}
+body.shot-board .table-wrap{margin:8px 24px 0}
+body.shot-board #board-table{font-size:14.6px;line-height:1.18}
+body.shot-board #board-table thead th{padding:6px 12px;font-size:11.5px;letter-spacing:1.2px;white-space:nowrap}
+body.shot-board #board-table tbody td{padding:3.2px 12px;white-space:nowrap}
+body.shot-board #board-table .pname{font-size:15.8px}
+body.shot-board #board-table td.num b{font-size:15.8px}
+body.shot-board .odds-bar{width:36px}
+body.shot-board .vchip{padding:2px 12px;font-size:12px}
+/* detail + model: same modern cards, labels never clip */
+body.shot-detail .card,body.shot-model .card{border-radius:14px}
+body.shot-detail .card h3,body.shot-model .card h3{font-size:13px;white-space:normal}
+body.shot-detail table.mini thead th,body.shot-model table.mini thead th{white-space:nowrap}
+body.shot-detail .peer-tag{white-space:nowrap;font-size:9px;margin-left:5px}
+body.shot-detail .campaign span{white-space:nowrap}
+body.shot-detail .campaign small{white-space:normal}
+body.shot-model table.mini td{white-space:nowrap}
+body.shot-model .model-strip span{border-radius:12px}
+/* modern cover fit fix: no clipped toolbar button, no wrapped panel titles */
+body.shot-board .panels{grid-template-columns:1.38fr .88fr .94fr 1.3fr .84fr}
+body.shot-board .panel h3{font-size:12.4px;letter-spacing:.5px;white-space:nowrap}
+body.shot-board .ev span{font-size:13.2px;white-space:nowrap}
+body.shot-board .ev{flex-wrap:wrap}
+body.shot-board .ev i.keep{flex-basis:100%;text-align:right;margin-top:-2px}
+body.shot-board .toolbar{gap:6px 9px;padding:6px 12px}
+body.shot-board .chip{padding:3px 11px}
+body.shot-board .btn{padding:3px 11px}
+body.shot-board .ctl input,body.shot-board .ctl select{max-width:112px}
+body.shot-board #f-q{max-width:104px}
+body.shot-board #f-sort{max-width:92px}
+body.shot-board .panels{grid-template-columns:1.44fr .86fr .92fr 1.26fr .86fr}
+body.shot-board .panel{padding:10px 15px}
+body.shot-board .panel p{font-size:12.7px}
+body.shot-board .ev b{font-size:17.5px}
+body.shot-board #f-category{max-width:126px}
+body.shot-board #f-chain{max-width:104px}
+body.shot-board #f-q{max-width:96px}
+body.shot-board #board-table tbody td{padding:3.8px 12px}
