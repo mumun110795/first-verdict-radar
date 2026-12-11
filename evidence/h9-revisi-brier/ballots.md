@@ -75,3 +75,26 @@ polish/cover/layout/typography dinaikkan — aksen emas/hijau
 konsisten di masthead + receipt + KPI + panel + thead, spacing
 panel seragam, tipografi sans modern untuk label (serif hanya
 judul masthead), cover impact lebih kuat tanpa kepadatan baru.
+
+## Iterasi 3 @ac97b46 — duel (11 Dec 2026)
+
+Frame iterasi 3 polish @ac97b46 (kandidat frame 1
+`screenshots/01-board.jpg` sha256
+`f091ee0d3eb38c0e7f1eb0c50c644ae0126ad08396792a0f5306b4253650adff`),
+duel dua set, dua juri independen. Set 1 vs Evidence Court,
+Set 2 vs First Bell, 10 kategori per set.
+
+- JudgeA: kandidat Set 1 **8/10**, Set 2 **5/10**.
+- JudgeB: kandidat Set 1 **8/10**, Set 2 **6/10**.
+
+## Putusan iterasi 3
+
+**GAGAL Set 2** (5 dan 6, di bawah ambang 7); Set 1 lolos (8 dan 8).
+Polish iterasi 3 tidak memperbaiki Set 2 — malah JudgeA turun dari
+6 ke 5 dibanding iterasi 2. Keputusan: pakai frame iterasi 2
+@51573ca (Set 2 6+6, frame terbaik sejauh ini), kembalikan
+dashboard/app.css + app.js + index.html ke versi 51573ca persis,
+render ulang screenshot, angka model tidak diubah (blind 0,8483 ·
+WF 0,7646 · WF Brier 0,2177 · miss 2,41× · farm 24/101/73 ·
+pool $150.614.887). H9 BELUM LOLOS — jangan submit, setor revisi
+ke Yua untuk verdict + revisi berikutnya.

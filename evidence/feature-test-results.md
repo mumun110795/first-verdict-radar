@@ -1,6 +1,6 @@
-# Feature test — rerun 2026-12-11 iterasi 3 polish (duel iterasi 2 @51573ca: JudgeA 8+6, JudgeB 7+6, Set 2 kurang 1 kategori)
+# Feature test — rerun 2026-12-11 frame iterasi 2 @51573ca dipulihkan (duel iterasi 3 @ac97b46: JudgeA 8+5, JudgeB 8+6, GAGAL Set 2; frame terbaik iterasi 2 Set 2 6+6)
 
-Atas out final sesudah build→render→build (dossier hash gambar = screenshots repo). Grammar structural + angka dipertahankan persis: blind 0.8483, WF 0.7646, WF Brier 0.2177, miss 2.41×, farm 24/101/73, pool $150,614,887. Iterasi 3 display saja: aksen emas/hijau konsisten masthead+receipt+KPI+panel+thead, spacing panel seragam 12px, label sans modern (serif hanya judul masthead), cover impact naik tanpa kepadatan baru. Pagination proof render: 01-board rows=20, topVisible=true, lastRowBottom=1309, pagerBottom=1343, innerHeight=1350 (extra-farm-filtered sama).
+Atas out final sesudah build→render→build (dossier hash gambar = screenshots repo; 01-board.jpg sha256 f621309616865aaf38a0898d4b0537d2c0cb318a79c4ae764c31b243e0635fff, persis frame iterasi 2). Dashboard app.css+app.js+index.html dikembalikan ke versi 51573ca. Angka terverifikasi persis: blind 0.8483, WF 0.7646, WF Brier 0.2177, miss 2.41×, farm 24/101/73, pool $150,614,887. Pagination proof render: 01-board rows=20, topVisible=true, lastRowBottom=1294, pagerBottom=1326, innerHeight=1350 (extra-farm-filtered sama).
 
 PASS feature 1: Four tabs switch views — tabs=board,ledger,comps,model; ledger view toggled=true
 PASS feature 2: Verdict chips filter with live counts — chips="All 198 | Farm now 24 | Marginal 101 | Skip 73"; Farm-now filter shows 24, expected 24
