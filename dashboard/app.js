@@ -153,7 +153,7 @@
       '<div class="r-mid"><div class="r-best">Best net <b>' + money2(top._e.nethr) + '/hr</b> · #' + top.rank + ' ' + esc(top.name) + '</div>' +
       '<div class="r-stack"><i class="r-farm" style="width:' + segW(counts['Farm now']) + '"></i><i class="r-marg" style="width:' + segW(counts['Marginal']) + '"></i><i class="r-skip" style="width:' + segW(counts['Skip']) + '"></i></div>' +
       '<div class="r-legend"><span><i class="sw r-farm"></i>Farm now <b>' + counts['Farm now'] + '</b></span><span><i class="sw r-marg"></i>Marginal <b>' + counts['Marginal'] + '</b></span><span><i class="sw r-skip"></i>Skip <b>' + counts['Skip'] + '</b></span><span class="r-basis">' + money(S.capital) + ' · ' + S.weeks + ' wk · bars ≥$25 / ≥$0 per hr</span></div></div>' +
-      '<div class="r-proof"><span class="r-label">HELD-OUT PROOF</span><b>WF miss ' + D.formula.wfMiss.toFixed(2) + '×</b><span>top-10 band ×2.08–×2.81 · WF Brier ' + D.model.measure614.wf.pooledBrier.toFixed(3) + ' (bar ≤0.22 ' + (D.model.measure614.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + ')</span></div>';
+      '<div class="r-proof"><span class="r-label">HELD-OUT PROOF</span><b>WF miss ' + D.formula.wfMiss.toFixed(2) + '×</b><span>top-10 band ×2.08–×2.81 · WF Brier ' + D.model.measure614.wf.pooledBrier.toFixed(3) + ' (benchmark ≤0.22 ' + (D.model.measure614.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + ')</span></div>';
     var farmPanel = '<p class="p-big"><b>' + counts['Farm now'] + '</b> Farm now · <b>' + counts['Marginal'] + '</b> Marginal · <b>' + counts['Skip'] + '</b> Skip</p>' +
       worth.map(function (r) {
         return '<div class="ev"><span>#' + r.rank + ' ' + esc(r.name) + '</span><b>' + money2(r._e.nethr) + '/hr</b><i>net ' + money(r._e.net) + ' · ' + r._e.hours.toFixed(1) + ' hrs</i></div>';
@@ -175,14 +175,14 @@
       ev('Top-10 band', '×2.08–×2.81', '<i>Aura benchmark</i>');
     var b6 = D.model.measure614, b7 = D.model.measure758, pl = D.model.placebo614;
     var oddsPanel = ev('Blind AUC', num4(b6.blind.mean), '<i>Brier ' + b6.blind.meanBrier.toFixed(4) + ' · ×10 reps</i>') +
-      ev('WF AUC', num4(b6.wf.pooledAuc), '<i class="keep">Brier ' + b6.wf.pooledBrier.toFixed(4) + ' · bar ≤0.22 ' + (b6.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</i>') +
+      ev('WF AUC', num4(b6.wf.pooledAuc), '<i class="keep">WF Brier ' + b6.wf.pooledBrier.toFixed(4) + ' · benchmark ≤0.22 ' + (b6.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</i>') +
       ev('Placebo', num4(pl.mean), '<i>± ' + pl.sd.toFixed(4) + ' · shuffled labels</i>') +
       ev('Top-10 Brier', '0.168–0.227', '<i>Aura benchmark</i>');
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });
     var medWidth = widths[Math.floor(widths.length / 2)];
     var topRow = D.rows[0];
-    var rangePanel = ev('Worst blind', num4(D.model.worstBlock.worstBlindRep)) +
-      ev('Worst WF fold', num4(D.model.worstBlock.worstWfFold)) +
+    var rangePanel = ev('Worst blind (758)', num4(D.model.worstBlock.worstBlindRep)) +
+      ev('Worst WF fold (614)', num4(D.model.worstBlock.worstWfFold)) +
       ev('Median range', medWidth, '<i>places</i>') +
       ev('Resamples', '48', '<i>top #' + topRow.rank_lo + '–#' + topRow.rank_hi + '</i>');
     var panels = [
@@ -318,7 +318,8 @@
       '<p>Term-removal, sealed halves (below ×1.00 vs full = term hurt):</p>' +
       mini('<th>Term</th><th class="num">Miss removed (halves)</th><th class="num">vs full</th>', valueTerms)) +
       card('D', 'RANGE HONESTY — THE WORST BLOCK',
-      '<p class="p-big">Worst blind rep <b>' + num4(mo.worstBlock.worstBlindRep) + '</b> · worst WF fold <b>' + num4(mo.worstBlock.worstWfFold) + '</b></p>' +
+      '<p class="p-big">Worst blind rep (all-758 universe) <b>' + num4(mo.worstBlock.worstBlindRep) + '</b> · worst WF fold (rankable-614 universe) <b>' + num4(mo.worstBlock.worstWfFold) + '</b></p>' +
+      '<p>Universes differ by design: the blind worst is the weakest of the 10 reps on all 758 protocols; the WF worst is the weakest walk-forward fold on the 614 rankable universe (WF1, test 2024, n=109, AUC 0.5142 — near chance, printed not hidden; WF2 tests a single protocol, n=1, so it carries no AUC and the pooled WF rests mainly on WF3, n=259). The pooled walk-forward claim is therefore a pooled claim, not a per-fold one.</p>' +
       '<p>Rank ranges: 48 peer resamples, value refitted, odds fixed. A wide range cannot be placed tightly — the board says so.</p>' +
       '<div class="ev"><span>Median range</span><b>' + medWidthM + '</b><i>places</i></div>' +
       '<div class="ev"><span>Resamples</span><b>48</b><i>peer sets refitted</i></div>' +

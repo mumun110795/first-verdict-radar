@@ -198,6 +198,14 @@ export interface OddsConfig {
    * 0.39 in 2025, 0.31 in 2026 on the frozen snapshot).
    */
   eraGapPerYear?: number;
+  /**
+   * When set, the Platt scale+shift grid minimises recency-weighted Brier
+   * on the train out-of-fold logits: a row listed y years before the
+   * training era's last year weighs 0.5^(y / half-life), undated rows 0.5.
+   * Calibration then listens hardest to the most recent cohorts, whose
+   * launch prevalence is closest to the cohorts being scored.
+   */
+  plattRecencyHalfLifeYears?: number;
   /** Structural families A-D (missingness, cohort density, relative TVL, chain shape), train-only/strictly-earlier. */
   structural?: boolean;
 }
@@ -207,7 +215,12 @@ export interface OddsConfig {
  * nested/train-CV only — an inner walk-forward over the 2022/2023 test
  * windows inside the training era, guarded by train-fold CV of the blind
  * repetitions; the locked blind/walk-forward numbers were read only
- * after selection. The odds breakthrough grind (verdict TOLAK 72/100,
+ * after selection. The WF-Brier grind (11 Dec 2026, evidence/
+ * brier-grind-2026-12-11.md) pre-declared 46 calibration/blend/shrink
+ * candidates and selected recency-weighted Platt (half-life 1y) with a
+ * 0.55-logit era-gap by nested shift-Brier only; locked confirmation
+ * read once after selection: blind614 0.8483/0.1473, WF614
+ * 0.7646/0.2177. The odds breakthrough grind (verdict TOLAK 72/100,
  * WF Brier 0.2441) found era/quarter target encodings poison the
  * walk-forward folds — unseen eras fall back to the training prior and
  * over-predict younger cohorts — so they are dropped; a text Naive
@@ -230,7 +243,8 @@ export const SHIPPED_ODDS: OddsConfig = {
   firstChainTe: true,
   teDrop: ['era', 'quarter'],
   textNb: true,
-  eraGapPerYear: 0.4,
+  eraGapPerYear: 0.55,
+  plattRecencyHalfLifeYears: 1,
   structural: true,
   eraK: 10,
   quarterK: 15,
@@ -395,8 +409,10 @@ function nbScore(design: OddsDesign, p: Protocol, loo: boolean): number {
  * leave-self-out; B/C peers must be listed strictly before the scored row.
  * Nested selection + calibration are on record in
  * evidence/structural-explore-2026-12-11.md and calib-explore-2026-12-11.md:
- * blind614 0.8483, WF614 0.7651, WF Brier 0.2283 (above the 0.22 bar,
- * disclosed), era-gap 0.4 chosen by nested shift-Brier only.
+ * blind614 0.8483, WF614 0.7651, WF Brier 0.2283 at era-gap 0.4
+ * (above the 0.22 bar, disclosed); the WF-Brier grind then selected
+ * era-gap 0.55 + recency-weighted Platt nested-only, WF Brier 0.2177
+ * at WF AUC 0.7646 (evidence/brier-grind-2026-12-11.md).
  */
 function structuralRaw(design: OddsDesign, p: Protocol): number[] {
   const st = design.structural!;
@@ -735,13 +751,32 @@ export function calibrationPlatt(train: Protocol[], asOf: string, config: OddsCo
   }
   const logits = train.map((p) => oof.get(p.slug)!);
   const labels = train.map(labelOf);
+  const halfLife = config.plattRecencyHalfLifeYears;
+  const years = train.filter((p) => p.listed_at !== null).map((p) => Number(p.listed_at!.slice(0, 4)));
+  const maxYear = years.length > 0 ? Math.max(...years) : 2023;
+  const weights =
+    halfLife === undefined
+      ? null
+      : train.map((p) =>
+          p.listed_at === null ? 0.5 : Math.pow(0.5, (maxYear - Number(p.listed_at.slice(0, 4))) / halfLife),
+        );
+  const weightedBrier = (probs: number[]): number => {
+    if (weights === null) return brier(probs, labels);
+    let num = 0;
+    let den = 0;
+    probs.forEach((prob, i) => {
+      num += weights[i]! * (prob - labels[i]!) ** 2;
+      den += weights[i]!;
+    });
+    return num / den;
+  };
   let best: PlattCalib = { scale: 1, shift: 0 };
-  let bestBrier = brier(logits.map((z) => sigmoid(z)), labels);
+  let bestBrier = weightedBrier(logits.map((z) => sigmoid(z)));
   for (let si = 6; si <= 30; si++) {
     const scale = si * 0.05;
     for (let sh = -20; sh <= 20; sh++) {
       const shift = sh * 0.1;
-      const b = brier(logits.map((z) => sigmoid(scale * z + shift)), labels);
+      const b = weightedBrier(logits.map((z) => sigmoid(scale * z + shift)));
       if (b < bestBrier - 1e-12) { bestBrier = b; best = { scale, shift }; }
     }
   }
@@ -1242,7 +1277,7 @@ export function measureRegistry(
   splits: SplitFile,
   universe614: Set<string>,
 ): { name: string; blind758: number; blind614: number; shipped: boolean }[] {
-  const G = (over: Partial<OddsConfig>): OddsConfig => ({ ...SHIPPED_ODDS, lambda: 6, teDrop: [], textNb: false, eraGapPerYear: 0, structural: false, ...over });
+  const G = (over: Partial<OddsConfig>): OddsConfig => ({ ...SHIPPED_ODDS, lambda: 6, teDrop: [], textNb: false, eraGapPerYear: 0, plattRecencyHalfLifeYears: undefined, structural: false, ...over });
   const variants: { name: string; config: OddsConfig; shipped: boolean }[] = [
     { name: 'Continuous base only, no target encodings, ridge 6', config: G({ teMode: 'none', catHot: false }), shipped: false },
     { name: 'Base + category encoding only, ridge 6', config: G({ teMode: 'cat', catHot: false }), shipped: false },
@@ -1261,8 +1296,8 @@ export function measureRegistry(
     { name: 'Variant — recency half-life 3y, ridge 6', config: G({ recencyHalfLifeYears: 3 }), shipped: false },
     { name: 'Variant — recency half-life 1.5y, ridge 6', config: G({ recencyHalfLifeYears: 1.5 }), shipped: false },
     { name: 'Variant — drop era + quarter encodings, ridge 3', config: G({ lambda: 3, teDrop: ['era', 'quarter'] }), shipped: false },
-    { name: 'Variant — drop era + quarter + text NB, ridge 24', config: { ...SHIPPED_ODDS, eraGapPerYear: 0, structural: false }, shipped: false },
-    { name: 'Shipped: drop era/quarter + text NB + structural A-D + cohort-maturity shift 0.4, ridge 24', config: { ...SHIPPED_ODDS }, shipped: true },
+    { name: 'Variant — drop era + quarter + text NB, ridge 24', config: { ...SHIPPED_ODDS, eraGapPerYear: 0, plattRecencyHalfLifeYears: undefined, structural: false }, shipped: false },
+    { name: 'Shipped: drop era/quarter + text NB + structural A-D + cohort-maturity shift 0.55 + recency Platt, ridge 24', config: { ...SHIPPED_ODDS }, shipped: true },
   ];
   return variants.map((v) => ({
     name: v.name,

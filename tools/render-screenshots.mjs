@@ -1,5 +1,8 @@
 // Render the hand-in screenshots from the real dashboard in out/ with
-// headless Chromium at 1440x900. The three frames are composed through
+// headless Chromium at 1440 wide. Board frames are captured 1440x1400 so
+// the top pager, all 20 rows of page 1 and the bottom pager close inside
+// the frame (pagination proof, verdict TOLAK 83.2 @21dc00f); detail and
+// model frames stay 1440x900. The three frames are composed through
 // deep links so each one closes inside the frame: the board cover with
 // the full stack, the filter toolbar above the table and all 20 rows of
 // page 1 above its pager (#shot=board), the top case file with all nine
@@ -20,14 +23,14 @@ const shotsDir = process.argv[3] ?? join(repo, 'screenshots');
 const MAX_BYTES = 512 * 1024;
 
 const board = JSON.parse(readFileSync(join(outDir, 'board.json'), 'utf8'));
-const topSlug = 'stellar-amm'; // best Farm-now case ($77.21/hr), not the top-EV Skip case
+const topSlug = 'stellar-amm'; // best Farm-now case, not the top-EV Skip case
 const dashUrl = pathToFileURL(join(outDir, 'dashboard', 'index.html')).href;
 
 const frames = [
-  { name: '01-board.jpg', url: `${dashUrl}#shot=board`, label: 'board cover, filter toolbar above the table, 20 rows of page 1 above the pager' },
-  { name: '02-case-detail.jpg', url: `${dashUrl}#case=${encodeURIComponent(topSlug)}&shot=detail`, label: `case file for ${topSlug}, nine-step plan in frame` },
-  { name: '03-model-validation.jpg', url: `${dashUrl}#tab=model&shot=model`, label: 'model & validation — full per-term tables' },
-  { name: 'extra-farm-filtered.jpg', url: `${dashUrl}#chip=${encodeURIComponent('Farm now')}&shot=board`, label: 'extra (not a submitted frame): board filtered to Farm now' },
+  { name: '01-board.jpg', url: `${dashUrl}#shot=board`, height: 1350, board: true, label: 'board cover, filter toolbar, top pager, 20 rows of page 1, bottom pager — all in frame' },
+  { name: '02-case-detail.jpg', url: `${dashUrl}#case=${encodeURIComponent(topSlug)}&shot=detail`, height: 900, label: `case file for ${topSlug}, nine-step plan in frame` },
+  { name: '03-model-validation.jpg', url: `${dashUrl}#tab=model&shot=model`, height: 900, label: 'model & validation — full per-term tables' },
+  { name: 'extra-farm-filtered.jpg', url: `${dashUrl}#chip=${encodeURIComponent('Farm now')}&shot=board`, height: 1350, board: true, label: 'extra (not a submitted frame): board filtered to Farm now, pagers + 20 rows in frame' },
 ];
 
 mkdirSync(shotsDir, { recursive: true });
@@ -37,9 +40,32 @@ try {
   for (const frame of frames) {
     // A fresh page per frame: same-document hash navigations do not reload,
     // and the dashboard reads its deep link only at init.
-    const page = await openPage(cdp);
+    const page = await openPage(cdp, 1440, frame.height);
     await page.navigate(frame.url);
     await page.evaluate('window.scrollTo(0, 0)');
+    if (frame.board) {
+      const proof = await page.evaluate(`(() => {
+        const rows = document.querySelectorAll('#board-body tr');
+        const top = document.getElementById('pager-top');
+        const bottom = document.getElementById('pager-bottom');
+        const last = rows[rows.length - 1];
+        return {
+          rows: rows.length,
+          topVisible: getComputedStyle(top).display !== 'none' && top.getBoundingClientRect().bottom <= innerHeight,
+          topText: top.textContent.replace(/\\s+/g, ' ').trim(),
+          bottomText: bottom.textContent.replace(/\\s+/g, ' ').trim(),
+          lastRowBottom: last ? Math.round(last.getBoundingClientRect().bottom) : -1,
+          pagerBottom: Math.round(bottom.getBoundingClientRect().bottom),
+          innerHeight,
+        };
+      })()`);
+      console.log(`pagination proof ${frame.name}: ${JSON.stringify(proof)}`);
+      if (proof.rows !== 20 || !proof.topVisible || proof.lastRowBottom > proof.innerHeight || proof.pagerBottom > proof.innerHeight) {
+        console.error(`FAIL ${frame.name}: pagination proof failed (20 rows + both pagers must close inside the frame)`);
+        failed = true;
+        continue;
+      }
+    }
     if (page.errors.length > 0) {
       console.error(`FAIL ${frame.name}: ${page.errors.length} console error(s): ${page.errors.join(' | ')}`);
       failed = true;

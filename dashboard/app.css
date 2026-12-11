@@ -813,3 +813,23 @@ body.shot-model .model-strip{margin:7px 18px 0;gap:10px}
 body.shot-model .model-strip span{padding:5px 14px;font-size:13px}
 body.shot-model .model-strip b{font-size:19px}
 body.shot-model .model-grid{margin-top:7px}
+
+/* ---- Revision 11 Dec (verdict TOLAK 83.2 @21dc00f): pagination proof +
+   readability/polish, numbers unchanged. The board shot frame is captured
+   taller (tools/render-screenshots.mjs) so the top pager, all 20 rows of
+   page 1 and the bottom pager close inside one frame; panel 05 labels now
+   carry their universe (worst blind = all-758, worst WF fold = rankable-614). */
+body.shot-board #pager-top{display:flex}
+body.shot-board .pager{margin:7px 22px 0;font-size:13.5px;font-weight:600;color:#33414f}
+body.shot-board .pager .pbtn{padding:3px 16px;font-size:13.5px;border:1.5px solid rgba(138,109,31,.65);border-radius:8px}
+body.shot-board .pager .pinfo{letter-spacing:.2px}
+body.shot-board .panel .ev span{font-size:14px}
+body.shot-board .panel h3{font-size:13.8px}
+body.shot-board #board-table{font-size:14.4px;line-height:1.16}
+body.shot-board #board-table tbody td{padding:2.6px 10px}
+body.shot-board #board-table .pname{font-size:15.6px}
+body.shot-board #board-table td.num b{font-size:15.6px}
+body.shot-board .toolbar{padding:5px 12px}
+body.shot-board .chip,body.shot-board .btn{padding:2px 12px;font-size:13px}
+body.shot-detail .card p,body.shot-detail .card li{line-height:1.3}
+body.shot-model .card p{line-height:1.36}
