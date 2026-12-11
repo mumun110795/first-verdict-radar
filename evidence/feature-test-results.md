@@ -1,6 +1,4 @@
-# Feature test — Receipt Ledger revision
-Run: 2026-12-11 13:12 WIB · node tools/feature-test.mjs out (dashboard redesign receipt iter2)
-
+# Feature test — rerun 2026-12-11 evening
 PASS feature 1: Four tabs switch views — tabs=board,ledger,comps,model; ledger view toggled=true
 PASS feature 2: Verdict chips filter with live counts — chips="All 198 | Farm now 22 | Marginal 99 | Skip 77"; Farm-now filter shows 22, expected 22
 PASS feature 3: Tier filter — Tier 1 shows 5, independently computed 5
