@@ -49,3 +49,29 @@ frame structural @21dc00f yang LOLOS duel 8+8/7+7, dengan angka
 model sekarang persis (blind 0,8483 · WF 0,7646 · WF Brier 0,2177 ·
 miss 2,41× · farm 24/101/73 · pool $150.614.887), checklist fitur
 dan pagination 20 atas/bawah tetap, model tidak diubah.
+
+## Iterasi 2 @51573ca — duel (11 Dec 2026)
+
+Frame structural restore @51573ca (kandidat frame 1
+`screenshots/01-board.jpg` sha256
+`f621309616865aaf38a0898d4b0537d2c0cb318a79c4ae764c31b243e0635fff`),
+duel dua set, dua juri independen. Set 1 vs Evidence Court,
+Set 2 vs First Bell, 10 kategori per set.
+
+- JudgeA: kandidat Set 1 **8/10**, Set 2 **6/10**.
+- JudgeB: kandidat Set 1 **7/10**, Set 2 **6/10**.
+
+Set 2 kurang 1 kategori dari ambang 7 di kedua juri. Kalah di
+Set 2 vs First Bell (dark gold dashboard): polish, cover, layout,
+typography.
+
+## Putusan iterasi 2 + iterasi 3
+
+**BELUM LOLOS Set 2** (6 dan 6), tetapi naik dari 5/5 @d71e27b dan
+Set 1 lolos (8 dan 7). Iterasi 3 terarah display saja: grammar
+structural + angka persis dipertahankan (blind 0,8483 · WF 0,7646 ·
+WF Brier 0,2177 · miss 2,41× · farm 24/101/73 · pool $150.614.887),
+polish/cover/layout/typography dinaikkan — aksen emas/hijau
+konsisten di masthead + receipt + KPI + panel + thead, spacing
+panel seragam, tipografi sans modern untuk label (serif hanya
+judul masthead), cover impact lebih kuat tanpa kepadatan baru.

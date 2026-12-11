@@ -1,6 +1,6 @@
-# Feature test — rerun 2026-12-11 iterasi 2 structural restore (H9 duel bersih ulang GAGAL Set 2 @d71e27b)
+# Feature test — rerun 2026-12-11 iterasi 3 polish (duel iterasi 2 @51573ca: JudgeA 8+6, JudgeB 7+6, Set 2 kurang 1 kategori)
 
-Atas out final sesudah build→render→build (dossier hash gambar = screenshots repo). Layout kembali ke grammar frame structural @21dc00f (masthead gelap, 3 KPI, receipt label vertikal, 5 panel 01-05), pagination 20 atas/bawah tetap di dalam frame. Display saja: angka tetap farm 24/101/73, blind614 0.8483, WF614 0.7646, WF Brier 0.2177 benchmark MET, WF miss 2.41×, EV pool $150,614,887.
+Atas out final sesudah build→render→build (dossier hash gambar = screenshots repo). Grammar structural + angka dipertahankan persis: blind 0.8483, WF 0.7646, WF Brier 0.2177, miss 2.41×, farm 24/101/73, pool $150,614,887. Iterasi 3 display saja: aksen emas/hijau konsisten masthead+receipt+KPI+panel+thead, spacing panel seragam 12px, label sans modern (serif hanya judul masthead), cover impact naik tanpa kepadatan baru. Pagination proof render: 01-board rows=20, topVisible=true, lastRowBottom=1309, pagerBottom=1343, innerHeight=1350 (extra-farm-filtered sama).
 
 PASS feature 1: Four tabs switch views — tabs=board,ledger,comps,model; ledger view toggled=true
 PASS feature 2: Verdict chips filter with live counts — chips="All 198 | Farm now 24 | Marginal 101 | Skip 73"; Farm-now filter shows 24, expected 24
