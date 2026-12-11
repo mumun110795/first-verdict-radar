@@ -1,4 +1,4 @@
-# First Verdict Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41×, WF Brier 0.219, blind AUC 0.845
+# Verdict Ledger Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41×, WF Brier 0.219, blind AUC 0.845
 
 [![Token Radar 01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01)
 [![Rank](https://make.fun/badge/token-radar-01/mumun110795/first-verdict-radar/rank.svg)](https://make.fun/bounty/token-radar-01)

@@ -297,3 +297,167 @@ table.mini tbody td{padding:1.5px 8px}
 .card .ev{padding:2.5px 0}
 .exhibits{display:none}
 }
+
+/* ---- Verdict Ledger redesign: contrast-first cover (11 Dec grind) ----
+   One dark ink band carries title + proof figures; every card below is
+   white on a deeper cream page so numbers separate at a glance. Type
+   floors raised across KPI, panels and table; the formula, ledger bar
+   and integrity line read as one evidence strip. */
+body{background:#e9e1cb;color:#1c2733}
+.band{background:linear-gradient(100deg,#101b28 0%,#1a2c40 62%,#24344a 100%);border-bottom:4px solid #c79a3b;padding:14px 26px 12px}
+.band h1{color:#f2d492;font-size:38px;letter-spacing:.4px}
+.tagline{color:#d7dee8;font-size:15px}
+.tagline b{color:#f2d492}
+.snapshot dt{color:#c9a959}
+.snapshot dd{color:#ffffff}
+.cover{background:#e9e1cb}
+.kpi,.top5-item,.panel,.toolbar,.table-wrap,.card{background:#ffffff;border:1px solid #d8c491;box-shadow:0 2px 6px rgba(60,45,10,.14)}
+.kpi{border-top:4px solid #1a2c40}
+.kpi.accent{border-top:4px solid #c79a3b;background:#fff8e6}
+.k-label{color:#5c6a76;font-weight:700}
+.k-value{color:#101b28}
+.top5-label{color:#101b28}
+.top5-label span{color:#5c6a76}
+.t5-rank{color:#a07f36}
+.t5-bar{display:block;height:5px;margin-top:4px;background:#eee3c4;border-radius:3px;overflow:hidden}
+.t5-bar i{display:block;height:100%;background:linear-gradient(90deg,#a07f36,#e0bc5e);border-radius:3px}
+.formula-row{background:#101b28;color:#d7dee8;border-color:#101b28}
+.formula-row .f-ev{color:#f2d492}
+.f-label{color:#c9a959}
+.accounting{background:#ffffff}
+.integrity{background:#1e4630;border-color:#1e4630;color:#e6f2e4}
+.integrity b{color:#ffffff}
+.panel h3{color:#101b28;border-bottom:3px solid #c79a3b}
+.panel .p-big b,.ev b{color:#8a6d1f}
+.ev span{color:#33414f}
+.tabs{border-bottom:2px solid #b39b58}
+.tab{color:#43505c}
+.tab.active{background:#101b28;color:#f2d492;box-shadow:none}
+.chip.active{background:#101b28;border-color:#101b28;color:#f2d492}
+thead th{background:#101b28;color:#f2d492;border-bottom:3px solid #c79a3b}
+tbody tr:nth-child(even){background:#faf3dd}
+tbody td{border-top:1px solid #e3d5ab}
+.pname{color:#101b28}
+body.shot .band{padding:7px 22px 6px}
+body.shot .band h1{font-size:33px}
+body.shot .tagline{font-size:13.4px;line-height:1.3}
+body.shot-board .cover{padding:7px 16px 0}
+body.shot-board .kpi{padding:5px 14px 4px}
+body.shot-board .k-label{font-size:10.5px}
+body.shot-board .k-value{font-size:24px}
+body.shot-board .kpi.accent .k-value{font-size:28px}
+body.shot-board .k-sub{font-size:12px;color:#5c6a76}
+body.shot-board .top5{margin-top:6px}
+body.shot-board .top5-item{padding:4px 10px}
+body.shot-board .t5-main b{font-size:14.5px}
+body.shot-board .t5-main span{font-size:12.4px}
+body.shot-board .formula-row{margin-top:6px;padding:3px 12px;font-size:13px}
+body.shot-board .f-ev{font-size:16.5px}
+body.shot-board .accounting{padding:3px 12px 2px}
+body.shot-board .legend{font-size:12.6px}
+body.shot-board .legend .fine{display:none}
+body.shot-board .integrity{padding:3px 12px;font-size:13px}
+body.shot-board .panels{margin-top:6px}
+body.shot-board .panel{padding:5px 12px}
+body.shot-board .panel h3{font-size:13.6px}
+body.shot-board .panel .p-big{font-size:15.4px}
+body.shot-board .panel p{font-size:13px}
+body.shot-board .panel .fine{font-size:11.8px}
+body.shot-board .ev span{font-size:13px}
+body.shot-board .ev b{font-size:17px}
+body.shot-board .ev i,body.shot-board .ev em{font-size:11.6px;color:#5c6a76}
+body.shot-board .tabs{margin-top:5px}
+body.shot-board .tab{font-size:13.6px;padding:2px 15px}
+body.shot-board .toolbar{margin-top:5px;padding:4px 10px}
+body.shot-board #board-table{font-size:14.2px;line-height:1.12}
+body.shot-board #board-table thead th{padding:3px 8px;font-size:11.4px}
+body.shot-board #board-table tbody td{padding:1px 8px}
+body.shot-board #board-table .pname{font-size:15.4px}
+body.shot-board #board-table .pslug{font-size:12px;color:#5c6a76}
+body.shot-board #board-table td.num b{font-size:15.4px}
+/* shot fit pass: reclaim vertical space, keep raised type floors */
+body.shot .band{padding:5px 22px 4px}
+body.shot .band h1{font-size:30px}
+body.shot .tagline{font-size:12.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:1080px}
+body.shot-board .cover{padding:5px 16px 0}
+body.shot-board .kpi{padding:3px 14px 2px}
+body.shot-board .k-value{font-size:22px}
+body.shot-board .kpi.accent .k-value{font-size:26px}
+body.shot-board .top5{margin-top:4px}
+body.shot-board .top5-item{padding:2px 10px}
+body.shot-board .t5-bar{height:4px;margin-top:2px}
+body.shot-board .formula-row{margin-top:4px;padding:2px 12px}
+body.shot-board .accounting{padding:2px 12px 1px}
+body.shot-board .integrity{padding:2px 12px;font-size:12.6px}
+body.shot-board .panels{margin-top:4px}
+body.shot-board .panel{padding:3px 12px}
+body.shot-board .panel h3{font-size:13px;margin-bottom:0}
+body.shot-board .panel .p-big{font-size:14.6px}
+body.shot-board .panel p{font-size:12.4px;margin:0}
+body.shot-board .panel .fine{display:none}
+body.shot-board .ev{padding:0;line-height:1.14}
+body.shot-board .ev span{font-size:12.4px}
+body.shot-board .ev b{font-size:15.8px}
+body.shot-board .tabs{margin-top:3px}
+body.shot-board .toolbar{margin-top:3px;padding:2px 10px}
+body.shot-board #board-table{font-size:13.8px;line-height:1.08}
+body.shot-board #board-table thead th{padding:2px 8px}
+body.shot-board #board-table tbody td{padding:0 8px}
+body.shot-board #board-table .pname{font-size:14.8px}
+body.shot-board #board-table td.num b{font-size:14.8px}
+body.shot .snapshot{grid-template-columns:auto auto auto auto;white-space:nowrap}
+body.shot .snapshot dt,body.shot .snapshot dd{white-space:nowrap}
+body.shot-board .panels{grid-template-columns:1.8fr .82fr 1.12fr 1.32fr .66fr}
+body.shot-board .ev span{flex:0 1 auto}
+body.shot-board .panel .ev{gap:4px}
+/* iter2: trade KPI sublines for air in panels + table rows */
+body.shot-board .k-sub{display:none}
+body.shot-board .kpi{padding:4px 14px 5px}
+body.shot-board .panel{padding:5px 12px}
+body.shot-board .ev{padding:1.5px 0}
+body.shot-board .ev span{font-size:13px}
+body.shot-board .ev b{font-size:16.6px}
+body.shot-board #board-table tbody td{padding:1.6px 8px}
+body.shot-board #board-table{font-size:14.1px}
+body.shot-detail .card p,body.shot-detail .card li{font-size:13.5px;line-height:1.38}
+body.shot-detail .steps li{font-size:12.8px;line-height:1.26}
+body.shot-board #board-table tbody td{padding:0.6px 8px}
+body.shot .band{gap:12px}
+body.shot .tagline{max-width:980px}
+body.shot .snapshot{font-size:11.6px;gap:0 10px}
+/* iter3: declutter shot cover — notes live in model tab, cover keeps numbers */
+body.shot-board .ev i,body.shot-board .ev em{display:none}
+body.shot-board .panel .ev{justify-content:space-between}
+body.shot-board .formula-row{font-size:12.4px}
+body.shot-board .top5-label{display:none}
+body.shot-board .top5{grid-template-columns:repeat(5,1fr)}
+body.shot-board .panel p{font-size:12.8px}
+body.shot-board .ev span{font-size:13.4px}
+body.shot-board .ev b{font-size:17.4px}
+body.shot-board .ev i.keep{display:inline;font-size:11.8px}
+
+/* iter4: full dark ledger theme in shot frames */
+body.shot{background:#111a26;color:#d7dee8}
+body.shot .cover{background:#111a26}
+body.shot .kpi,body.shot .top5-item,body.shot .panel,body.shot .toolbar,body.shot .table-wrap,body.shot .card{background:#1b2838;border-color:#3a4c63;color:#d7dee8;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+body.shot .kpi.accent{background:#24334a}
+body.shot .k-value,body.shot .panel h3,body.shot .card h3,body.shot .pname,body.shot .panel b,body.shot .card b{color:#ffffff}
+body.shot .k-label,body.shot .ev span,body.shot .panel p,body.shot .card p,body.shot .card li{color:#b9c6d4}
+body.shot .t5-main b{color:#ffffff}
+body.shot .t5-main span{color:#b9c6d4}
+body.shot .accounting{background:#1b2838;border-color:#3a4c63}
+body.shot .legend{color:#b9c6d4}
+body.shot .tab{color:#b9c6d4}
+body.shot .tab.active{background:#c79a3b;color:#141e2b}
+body.shot .chip,body.shot .btn,body.shot .ctl input,body.shot .ctl select{background:#24334a;border-color:#3a4c63;color:#e8eef5}
+body.shot .chip.active{background:#c79a3b;color:#141e2b;border-color:#c79a3b}
+body.shot .ctl{color:#93a5b8}
+body.shot tbody td{color:#d7dee8;border-top:1px solid #2c3d54}
+body.shot tbody tr:nth-child(even){background:#202f44}
+body.shot .pslug,body.shot .range-cell,body.shot .status-plain{color:#93a5b8}
+body.shot .pager{color:#b9c6d4}
+body.shot .pager .pbtn{background:#24334a;border-color:#3a4c63;color:#e8eef5}
+body.shot .kv{color:#b9c6d4}
+body.shot table.wf td{border-top:1px solid #2c3d54}
+body.shot .campaign div{background:#24334a;border-color:#3a4c63}
+body.shot .steps li{color:#b9c6d4;border-top:1px solid #2c3d54}

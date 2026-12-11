@@ -167,7 +167,7 @@
       ev('Struck terms', 'chains · age · growth', '<i>hurt out of sample</i>');
     var b6 = D.model.measure614, b7 = D.model.measure758, pl = D.model.placebo614;
     var oddsPanel = ev('Blind AUC', num4(b6.blind.mean), '<i>Brier ' + b6.blind.meanBrier.toFixed(4) + ' · ×10 reps</i>') +
-      ev('WF AUC', num4(b6.wf.pooledAuc), '<i>WF Brier ' + b6.wf.pooledBrier.toFixed(4) + ' · benchmark ≤0.22 ' + (b6.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</i>') +
+      ev('WF AUC', num4(b6.wf.pooledAuc), '<i class="keep">WF Brier ' + b6.wf.pooledBrier.toFixed(4) + ' · benchmark ≤0.22 ' + (b6.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</i>') +
       ev('Placebo', num4(pl.mean), '<i>± ' + pl.sd.toFixed(4) + ' · shuffled labels</i>') +
       ev('All-758 blind/WF', num4(b7.blind.mean) + ' / ' + num4(b7.wf.pooledAuc), '<i>transparency</i>');
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });
@@ -181,9 +181,11 @@
       ['01', 'WORTH FARMING — NET $/HR', farmPanel], ['02', 'VARIANTS TRIED \u00b7 ' + reg.length, varPanel], ['03', 'VALUE EVIDENCE', valuePanel],
       ['04', 'ODDS EVIDENCE', oddsPanel], ['05', 'RANGE HONESTY', rangePanel]
     ];
+    var topEv = D.rows[0].implied_value_usd;
     $('top5').innerHTML = '<div class="top5-label">TOP 5 BY EV<span>' + (top5 / D.meta.evPool * 100).toFixed(1) + '% of pool</span></div>' + D.rows.slice(0, 5).map(function (r) {
       var e5 = econ(r), c5 = vclsOf(e5.verdict);
-      return '<div class="top5-item"><span class="t5-rank">#' + r.rank + '</span><span class="t5-main"><b>' + esc(r.name) + '</b><span class="t5-sub"><span>' + money(r.implied_value_usd) + ' EV · ' + pct(r.odds) + ' odds</span><span class="vchip ' + c5 + '">' + e5.verdict + '</span></span></span></div>';
+      var bar = Math.max(8, r.implied_value_usd / topEv * 100).toFixed(1);
+      return '<div class="top5-item"><span class="t5-rank">#' + r.rank + '</span><span class="t5-main"><b>' + esc(r.name) + '</b><span class="t5-sub"><span>' + money(r.implied_value_usd) + ' EV · ' + pct(r.odds) + ' odds</span><span class="vchip ' + c5 + '">' + e5.verdict + '</span></span><span class="t5-bar"><i style="width:' + bar + '%"></i></span></span></div>';
     }).join('');
     $('panels').innerHTML = panels.map(function (p) {
       return '<div class="panel"><h3><span class="p-no">' + p[0] + '</span>' + p[1] + '</h3>' + p[2] + '</div>';
