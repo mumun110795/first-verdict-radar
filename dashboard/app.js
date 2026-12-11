@@ -90,9 +90,9 @@
     D.rows.forEach(function (r) { counts[r.verdict]++; });
     var kpis = [
       ['Ranked by EV', String(m.ranked), 'of ' + m.total + ' accounted · watchlist ' + m.watchlist + '/' + m.watchlist, false, m.ranked / m.total * 100],
-      ['Top EV', money(m.topImplied), esc(m.topName), true, 100],
-      ['Median EV', money(m.medianImplied), 'across ' + m.ranked + ' cases', false, m.medianImplied / m.topImplied * 100],
-      ['EV pool', money(m.evPool), 'sum of implied value', false, 100],
+      ['Top implied value (EV)', money(m.topImplied), esc(m.topName), true, 100],
+      ['Median implied value', money(m.medianImplied), 'across ' + m.ranked + ' cases', false, m.medianImplied / m.topImplied * 100],
+      ['EV pool', money(m.evPool), 'sum of all implied value · median ' + money(m.medianImplied), false, 100],
       ['Worth farming now', String(counts['Farm now']), 'net ≥ $25/hr · ' + counts['Marginal'] + ' marginal · ' + counts['Skip'] + ' skip', false, counts['Farm now'] / m.ranked * 100]
     ];
     $('kpis').innerHTML = kpis.map(function (k) {
@@ -103,7 +103,7 @@
       '<span>Watchlist <b>' + m.watchlist + '/' + m.watchlist + '</b></span>' +
       '<span>Recomputed <b>' + m.ranked + '/' + m.ranked + '</b> sealed</span>' +
       '<span>Two runs <b>byte-identical</b></span>' +
-      '<span>Method: <b>blind ×10 reps + walk-forward folds</b>, both universes</span>';
+      '<span>Method: <b>blind ×10 reps + walk-forward folds</b>, printed for both universes</span>';
     var f = D.formula, beta = f.beta;
     $('formula-row').innerHTML = '<span class="f-label">EV definition</span>' +
        '<b class="f-ev">EV = launch odds × P25 value quote</b><span class="f-tail"> · log10 launch value = ' + beta[0].toFixed(2) + ' + ' + beta[1].toFixed(2) + '·log10 TVL + ' + beta[2].toFixed(2) + '·(log10 TVL − 7.5)² + ' + beta[3].toFixed(2) + '·young-age hinge + category offset (shrunk n/(n+' + f.shrinkK + '))' +
@@ -149,7 +149,7 @@
     var totalCases = counts['Farm now'] + counts['Marginal'] + counts['Skip'];
     var segW = function (n) { return (n / totalCases * 100).toFixed(1) + '%'; };
     $('receipt').innerHTML =
-      '<div class="r-giant"><span class="r-label">THE FARM RECEIPT</span><span class="r-row"><b>' + counts['Farm now'] + '</b><span class="r-unit">worth<br>farming now</span></span></div>' +
+      '<div class="r-giant"><span class="r-label">THE FARM RECEIPT</span><b>' + counts['Farm now'] + '</b><span class="r-unit">worth<br>farming now</span></div>' +
       '<div class="r-mid"><div class="r-best">Best net <b>' + money2(top._e.nethr) + '/hr</b> · #' + top.rank + ' ' + esc(top.name) + '</div>' +
       '<div class="r-stack"><i class="r-farm" style="width:' + segW(counts['Farm now']) + '"></i><i class="r-marg" style="width:' + segW(counts['Marginal']) + '"></i><i class="r-skip" style="width:' + segW(counts['Skip']) + '"></i></div>' +
       '<div class="r-legend"><span><i class="sw r-farm"></i>Farm now <b>' + counts['Farm now'] + '</b></span><span><i class="sw r-marg"></i>Marginal <b>' + counts['Marginal'] + '</b></span><span><i class="sw r-skip"></i>Skip <b>' + counts['Skip'] + '</b></span><span class="r-basis">' + money(S.capital) + ' · ' + S.weeks + ' wk · bars ≥$25 / ≥$0 per hr</span></div></div>' +
