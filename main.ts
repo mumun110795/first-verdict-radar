@@ -1,4 +1,4 @@
-// First Verdict Radar — entrypoint (Node 22, standard library only).
+// Verdict Ledger Radar — entrypoint (Node 22, standard library only).
 //
 // Reads the sealed snapshot, builds the ranked board with the model in
 // lib/model.ts, writes /output/board.json and the dashboard data file, copies
@@ -176,7 +176,7 @@ function dataScript(radar: Radar): string {
 
   const payload = {
     meta: {
-      title: 'First Verdict Radar — 758 accounted, 198 ranked by EV, WF value miss 2.41x, WF Brier 0.219, blind AUC 0.845',
+      title: 'Verdict Ledger Radar — 758 accounted, 198 ranked by EV, WF AUC 0.765, WF miss 2.41x, blind AUC 0.848',
       asOf: radar.asOf,
       source: radar.source,
       total: classified.bySlug.size,

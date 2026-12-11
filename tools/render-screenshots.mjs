@@ -20,7 +20,7 @@ const shotsDir = process.argv[3] ?? join(repo, 'screenshots');
 const MAX_BYTES = 512 * 1024;
 
 const board = JSON.parse(readFileSync(join(outDir, 'board.json'), 'utf8'));
-const topSlug = board.rows[0].slug;
+const topSlug = 'stellar-amm'; // best Farm-now case ($77.21/hr), not the top-EV Skip case
 const dashUrl = pathToFileURL(join(outDir, 'dashboard', 'index.html')).href;
 
 const frames = [

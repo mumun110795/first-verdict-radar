@@ -153,7 +153,7 @@
       '<div class="r-mid"><div class="r-best">Best net <b>' + money2(top._e.nethr) + '/hr</b> · #' + top.rank + ' ' + esc(top.name) + '</div>' +
       '<div class="r-stack"><i class="r-farm" style="width:' + segW(counts['Farm now']) + '"></i><i class="r-marg" style="width:' + segW(counts['Marginal']) + '"></i><i class="r-skip" style="width:' + segW(counts['Skip']) + '"></i></div>' +
       '<div class="r-legend"><span><i class="sw r-farm"></i>Farm now <b>' + counts['Farm now'] + '</b></span><span><i class="sw r-marg"></i>Marginal <b>' + counts['Marginal'] + '</b></span><span><i class="sw r-skip"></i>Skip <b>' + counts['Skip'] + '</b></span><span class="r-basis">' + money(S.capital) + ' · ' + S.weeks + ' wk · bars ≥$25 / ≥$0 per hr</span></div></div>' +
-      '<div class="r-proof"><span class="r-label">HELD-OUT PROOF</span><b>WF miss ' + D.formula.wfMiss.toFixed(2) + '×</b><span>top-10 band ×2.08–×2.81 · WF Brier ' + D.model.measure614.wf.pooledBrier.toFixed(3) + ' ≤ 0.22</span></div>';
+      '<div class="r-proof"><span class="r-label">HELD-OUT PROOF</span><b>WF miss ' + D.formula.wfMiss.toFixed(2) + '×</b><span>top-10 band ×2.08–×2.81 · WF Brier ' + D.model.measure614.wf.pooledBrier.toFixed(3) + ' (bar ≤0.22 ' + (D.model.measure614.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + ')</span></div>';
     var farmPanel = '<p class="p-big"><b>' + counts['Farm now'] + '</b> Farm now · <b>' + counts['Marginal'] + '</b> Marginal · <b>' + counts['Skip'] + '</b> Skip</p>' +
       worth.map(function (r) {
         return '<div class="ev"><span>#' + r.rank + ' ' + esc(r.name) + '</span><b>' + money2(r._e.nethr) + '/hr</b><i>net ' + money(r._e.net) + ' · ' + r._e.hours.toFixed(1) + ' hrs</i></div>';
@@ -175,7 +175,7 @@
       ev('Top-10 band', '×2.08–×2.81', '<i>Aura benchmark</i>');
     var b6 = D.model.measure614, b7 = D.model.measure758, pl = D.model.placebo614;
     var oddsPanel = ev('Blind AUC', num4(b6.blind.mean), '<i>Brier ' + b6.blind.meanBrier.toFixed(4) + ' · ×10 reps</i>') +
-      ev('WF AUC', num4(b6.wf.pooledAuc), '<i class="keep">WF Brier ' + b6.wf.pooledBrier.toFixed(4) + ' · benchmark ≤0.22 ' + (b6.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</i>') +
+      ev('WF AUC', num4(b6.wf.pooledAuc), '<i class="keep">Brier ' + b6.wf.pooledBrier.toFixed(4) + ' · bar ≤0.22 ' + (b6.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</i>') +
       ev('Placebo', num4(pl.mean), '<i>± ' + pl.sd.toFixed(4) + ' · shuffled labels</i>') +
       ev('Top-10 Brier', '0.168–0.227', '<i>Aura benchmark</i>');
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });

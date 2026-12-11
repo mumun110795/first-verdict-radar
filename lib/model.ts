@@ -198,6 +198,8 @@ export interface OddsConfig {
    * 0.39 in 2025, 0.31 in 2026 on the frozen snapshot).
    */
   eraGapPerYear?: number;
+  /** Structural families A-D (missingness, cohort density, relative TVL, chain shape), train-only/strictly-earlier. */
+  structural?: boolean;
 }
 
 /**
@@ -228,7 +230,8 @@ export const SHIPPED_ODDS: OddsConfig = {
   firstChainTe: true,
   teDrop: ['era', 'quarter'],
   textNb: true,
-  eraGapPerYear: 0.2,
+  eraGapPerYear: 0.4,
+  structural: true,
   eraK: 10,
   quarterK: 15,
   chainK: 10,
@@ -323,6 +326,7 @@ export interface OddsDesign {
   nb: { counts: Map<string, { pos: number; neg: number }>; nPos: number; nNeg: number; vocab: number; mu: number; sd: number } | null;
   /** Last listing year present in train (cohort-maturity shift anchor). */
   trainMaxYear: number;
+  structural: { train: Protocol[]; mu: number[]; sd: number[]; cache: Map<string, number[]>; agg: any } | null;
 }
 
 function continuousRaw(design: OddsDesign, p: Protocol): number[] {
@@ -382,6 +386,115 @@ function nbScore(design: OddsDesign, p: Protocol, loo: boolean): number {
   return s;
 }
 
+
+/**
+ * Structural families A-D (29 features), written for the grind-again cycle
+ * after verdict TOLAK 85.7: A missingness pattern vs category, B cohort
+ * density strictly-earlier, C relative TVL vs strictly-earlier peers,
+ * D chain footprint shape/rarity. All aggregates are train-only with
+ * leave-self-out; B/C peers must be listed strictly before the scored row.
+ * Nested selection + calibration are on record in
+ * evidence/structural-explore-2026-12-11.md and calib-explore-2026-12-11.md:
+ * blind614 0.8483, WF614 0.7651, WF Brier 0.2283 (above the 0.22 bar,
+ * disclosed), era-gap 0.4 chosen by nested shift-Brier only.
+ */
+function structuralRaw(design: OddsDesign, p: Protocol): number[] {
+  const st = design.structural!;
+  const hit = st.cache.get(p.slug);
+  if (hit) return hit;
+  const train = st.train;
+  const logTvl = (q: Protocol) => Math.log10(Math.max(1, q.tvl_usd));
+  const tOf = (q: Protocol) => (q.listed_at ? Date.parse(`${q.listed_at}T00:00:00Z`) : null);
+  if (st.agg === null) {
+    const sortedLog0 = train.map(logTvl).sort((a, b) => a - b);
+    const catMiss = new Map<string, { n: number; lm: number; cm: number }>();
+    const chainFreq0 = new Map<string, number>();
+    for (const q of train) {
+      const c = catMiss.get(q.category ?? '') ?? { n: 0, lm: 0, cm: 0 };
+      c.n++; if (!q.listed_at) c.lm++; if (q.change_7d === null) c.cm++;
+      catMiss.set(q.category ?? '', c);
+      for (const ch of q.chains) chainFreq0.set(ch, (chainFreq0.get(ch) ?? 0) + 1);
+    }
+    const dated = train.filter((q) => q.listed_at).sort((a, b) => (a.listed_at! < b.listed_at! ? -1 : 1));
+    const byCat = new Map<string, Protocol[]>(); const byPrim = new Map<string, Protocol[]>();
+    for (const q of dated) {
+      const a = byCat.get(q.category ?? '') ?? []; a.push(q); byCat.set(q.category ?? '', a);
+      const b = byPrim.get(q.chains[0] ?? 'none') ?? []; b.push(q); byPrim.set(q.chains[0] ?? 'none', b);
+    }
+    st.agg = { sortedLog: sortedLog0, trainMed: median(sortedLog0), catMiss, chainFreq: chainFreq0, inTrainSet: new Set(train.map((q) => q.slug)), dated, byCat, byPrim };
+  }
+  const sortedLog = st.agg.sortedLog as number[];
+  const trainMed = st.agg.trainMed as number;
+  const globalPct = (v: number) => sortedLog.filter((x) => x <= v).length / Math.max(1, sortedLog.length);
+  const inTrain = st.agg.inTrainSet.has(p.slug) ? 1 : 0;
+  const earlier = (q: Protocol) => q.slug !== p.slug && p.listed_at !== null && q.listed_at !== null && q.listed_at < p.listed_at;
+  const out: number[] = [];
+  // A missingness
+  const lm = p.listed_at ? 0 : 1;
+  const cm = p.change_7d === null ? 1 : 0;
+  const catCell = st.agg.catMiss.get(p.category ?? '') ?? { n: 0, lm: 0, cm: 0 };
+  const nLoo = Math.max(0, catCell.n - inTrain);
+  const lmRate = nLoo > 0 ? (catCell.lm - (inTrain ? lm : 0)) / nLoo : 0;
+  const cmRate = nLoo > 0 ? (catCell.cm - (inTrain ? cm : 0)) / nLoo : 0;
+  out.push(cm, p.chains.length === 0 ? 1 : 0, lm && cm ? 1 : 0, lm - lmRate, cm - cmRate, lmRate, cmRate);
+  // B cohort density strictly-earlier
+  const before = (rows: Protocol[], date: string) => {
+    let lo = 0, hi = rows.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (rows[mid]!.listed_at! < date) lo = mid + 1; else hi = mid; }
+    return lo;
+  };
+  if (!p.listed_at) out.push(0, 0, 0, 0, 0, 0, 0, 0, 1);
+  else {
+    const tp = tOf(p)!;
+    const dated = st.agg.dated as Protocol[];
+    const earN = before(dated, p.listed_at) - (inTrain && p.listed_at ? 0 : 0);
+    const catRowsD = (st.agg.byCat.get(p.category ?? '') ?? []) as Protocol[];
+    const catEarN = before(catRowsD, p.listed_at);
+    const primRowsD = (st.agg.byPrim.get(p.chains[0] ?? 'none') ?? []) as Protocol[];
+    const primEarN = before(primRowsD, p.listed_at);
+    let shareChainN = 0;
+    for (let i = 0; i < earN; i++) { const q = dated[i]!; if (q.slug !== p.slug && q.chains.some((ch) => p.chains.includes(ch))) shareChainN++; }
+    const d365 = new Date(tp - 365 * DAY_MS).toISOString().slice(0, 10);
+    const prior365N = earN - before(dated, d365);
+    const cat365N = catEarN - before(catRowsD, d365);
+    const medCatT = catEarN ? tOf(catRowsD[Math.floor((catEarN - 1) / 2)]!)! : tp;
+    const medCatT2 = catEarN && catEarN % 2 === 0 ? (medCatT + tOf(catRowsD[catEarN / 2]!)!) / 2 : medCatT;
+    out.push(
+      Math.log1p(catEarN), Math.log1p(shareChainN), Math.log1p(primEarN),
+      earN ? catEarN / earN : 0,
+      Math.log1p(cat365N), prior365N ? cat365N / prior365N : 0,
+      (tp - medCatT2) / (365.25 * DAY_MS), Math.log1p(earN), 0,
+    );
+  }
+  // C relative TVL
+  const catPeers = p.listed_at
+    ? ((st.agg.byCat.get(p.category ?? '') ?? []) as Protocol[]).slice(0, before((st.agg.byCat.get(p.category ?? '') ?? []) as Protocol[], p.listed_at))
+    : train.filter((q) => q.slug !== p.slug && q.category === p.category);
+  const primPeers = p.listed_at
+    ? ((st.agg.byPrim.get(p.chains[0] ?? 'none') ?? []) as Protocol[]).slice(0, before((st.agg.byPrim.get(p.chains[0] ?? 'none') ?? []) as Protocol[], p.listed_at))
+    : train.filter((q) => q.slug !== p.slug && (q.chains[0] ?? 'none') === (p.chains[0] ?? 'none'));
+  const pctShrunk = (peerSet: Protocol[]) => {
+    const n = peerSet.length;
+    const w = n / (n + 5);
+    const raw = n ? peerSet.filter((q) => logTvl(q) <= logTvl(p)).length / n : globalPct(logTvl(p));
+    return w * raw + (1 - w) * globalPct(logTvl(p));
+  };
+  const catLogs = catPeers.map(logTvl).sort((a, b) => a - b);
+  const nCat = catPeers.length;
+  const wCat = nCat / (nCat + 5);
+  const med = nCat ? median(catLogs) : trainMed;
+  const iqr = nCat >= 4 ? quantile(catLogs, 0.75) - quantile(catLogs, 0.25) : 0;
+  out.push(pctShrunk(catPeers), wCat * (logTvl(p) - med), iqr, med - trainMed, pctShrunk(primPeers), Math.log1p(nCat));
+  // D chain shape
+  const chainFreq = st.agg.chainFreq as Map<string, number>;
+  const cnt = p.chains.length;
+  const rar = p.chains.map((ch) => -Math.log(((chainFreq.get(ch) ?? 0) - inTrain + 1) / (train.length + 1)));
+  out.push(cnt === 1 ? 1 : 0, cnt === 2 ? 1 : 0, cnt >= 3 && cnt <= 5 ? 1 : 0, cnt >= 6 ? 1 : 0,
+    rar.length ? mean(rar) : 0, rar.length ? Math.min(...rar) : 0, rar.length ? Math.max(...rar) : 0);
+  st.cache.set(p.slug, out);
+  return out;
+}
+
 export function buildOddsDesign(train: Protocol[], asOf: string, config: OddsConfig): OddsDesign {
   const asOfMs = Date.parse(`${asOf}T00:00:00Z`);
   const prior = mean(train.map(labelOf));
@@ -407,6 +520,7 @@ export function buildOddsDesign(train: Protocol[], asOf: string, config: OddsCon
     width: 0,
     nb: null,
     trainMaxYear: 2023,
+    structural: null,
   };
   const trainYears = train.filter((p) => p.listed_at !== null).map((p) => Number(p.listed_at!.slice(0, 4)));
   if (trainYears.length > 0) design.trainMaxYear = Math.max(...trainYears);
@@ -452,10 +566,19 @@ export function buildOddsDesign(train: Protocol[], asOf: string, config: OddsCon
     design.nb.mu = mean(looScores);
     design.nb.sd = Math.max(1e-9, sampleSd(looScores));
   }
+  if (config.structural) {
+    design.structural = { train, mu: [], sd: [], cache: new Map(), agg: null };
+    const rawS = train.map((p) => structuralRaw(design, p));
+    for (let c = 0; c < 29; c++) {
+      const vs = rawS.map((r) => r[c]!);
+      design.structural.mu.push(mean(vs));
+      design.structural.sd.push(Math.max(1e-9, sampleSd(vs)));
+    }
+  }
   const teCount = [design.catTe, design.nameTe, design.triTe, design.eraTe, design.quarterTe, design.chainTe, design.firstChainTe].filter(
     (t) => t !== null,
   ).length;
-  design.width = 1 + cols + teCount + design.catKeys.length + (design.nb !== null ? 1 : 0);
+  design.width = 1 + cols + teCount + design.catKeys.length + (design.nb !== null ? 1 : 0) + (design.structural !== null ? 29 : 0);
   return design;
 }
 
@@ -475,6 +598,10 @@ export function oddsFeatures(design: OddsDesign, p: Protocol, looLabel: number |
   if (design.firstChainTe !== null) xs.push(teFeature(design.firstChainTe, [p.chains[0] ?? 'none'], looLabel, config));
   for (const key of design.catKeys) xs.push(categoryKey(p) === key ? 1 : 0);
   if (design.nb !== null) xs.push((nbScore(design, p, looLabel !== null) - design.nb.mu) / design.nb.sd);
+  if (design.structural !== null) {
+    const rawS = structuralRaw(design, p);
+    for (let c = 0; c < 29; c++) xs.push((rawS[c]! - design.structural.mu[c]!) / design.structural.sd[c]!);
+  }
   return xs;
 }
 
@@ -515,7 +642,7 @@ export function fitLogistic(design: OddsDesign, train: Protocol[]): number[] {
     for (let c = 0; c < d; c++) {
       for (let e = 0; e < c; e++) hess[c]![e] = hess[e]![c]!;
       if (c > 0) {
-        const lam = design.nb !== null && c === d - 1 ? 6 : lambda;
+        const lam = design.structural !== null && c >= d - 29 ? 6 : design.nb !== null && c === d - 1 - (design.structural !== null ? 29 : 0) ? 6 : lambda;
         grad[c]! -= lam * beta[c]!;
         hess[c]![c]! += lam;
       }
@@ -570,7 +697,11 @@ export function oddsTermList(design: OddsDesign, beta: number[]): { term: string
     }
   }
   if (design.nb !== null) {
-    rows.push({ term: 'Text Naive Bayes name score (train-only)', coef: beta[beta.length - 1]!, status: 'KEPT' });
+    rows.push({ term: 'Text Naive Bayes name score (train-only)', coef: beta[beta.length - 1 - (design.structural !== null ? 29 : 0)]!, status: 'KEPT' });
+  }
+  if (design.structural !== null) {
+    const coefs = beta.slice(beta.length - 29);
+    rows.push({ term: 'Structural A-D: missingness, cohort density, relative TVL, chain shape (train-only, strictly-earlier)', coef: Math.max(...coefs.map(Math.abs)), status: 'KEPT' });
   }
   if (design.catKeys.length > 0) {
     const coefs = design.catKeys.map((_, j) => beta[i + j]!);
@@ -1111,7 +1242,7 @@ export function measureRegistry(
   splits: SplitFile,
   universe614: Set<string>,
 ): { name: string; blind758: number; blind614: number; shipped: boolean }[] {
-  const G = (over: Partial<OddsConfig>): OddsConfig => ({ ...SHIPPED_ODDS, lambda: 6, teDrop: [], textNb: false, eraGapPerYear: 0, ...over });
+  const G = (over: Partial<OddsConfig>): OddsConfig => ({ ...SHIPPED_ODDS, lambda: 6, teDrop: [], textNb: false, eraGapPerYear: 0, structural: false, ...over });
   const variants: { name: string; config: OddsConfig; shipped: boolean }[] = [
     { name: 'Continuous base only, no target encodings, ridge 6', config: G({ teMode: 'none', catHot: false }), shipped: false },
     { name: 'Base + category encoding only, ridge 6', config: G({ teMode: 'cat', catHot: false }), shipped: false },
@@ -1130,8 +1261,8 @@ export function measureRegistry(
     { name: 'Variant — recency half-life 3y, ridge 6', config: G({ recencyHalfLifeYears: 3 }), shipped: false },
     { name: 'Variant — recency half-life 1.5y, ridge 6', config: G({ recencyHalfLifeYears: 1.5 }), shipped: false },
     { name: 'Variant — drop era + quarter encodings, ridge 3', config: G({ lambda: 3, teDrop: ['era', 'quarter'] }), shipped: false },
-    { name: 'Variant — drop era + quarter + text NB, ridge 24', config: { ...SHIPPED_ODDS, eraGapPerYear: 0 }, shipped: false },
-    { name: 'Shipped: drop era/quarter encodings + text NB + cohort-maturity shift, ridge 24', config: { ...SHIPPED_ODDS }, shipped: true },
+    { name: 'Variant — drop era + quarter + text NB, ridge 24', config: { ...SHIPPED_ODDS, eraGapPerYear: 0, structural: false }, shipped: false },
+    { name: 'Shipped: drop era/quarter + text NB + structural A-D + cohort-maturity shift 0.4, ridge 24', config: { ...SHIPPED_ODDS }, shipped: true },
   ];
   return variants.map((v) => ({
     name: v.name,
