@@ -1,13 +1,6 @@
-# Feature test results — shipped dashboard (odds breakthrough model)
+# Feature test — Airy Ledger revision
+Run: 2026-12-11 12:26 WIB · node tools/feature-test.mjs out (dashboard hasil redesign iter6)
 
-Run: `node tools/feature-test.mjs` against the built dashboard in `out/`
-(headless Chromium), every expectation recomputed independently from
-`window.FVR` — the page is never trusted to grade itself. Result:
-**35/35 PASS, 0 console errors** on the odds-breakthrough dashboard
-(WF Brier 0.2191 benchmark MET printed on cover panel 04, WF value
-miss 2.41× benchmark MET on panel 03; checks 32 and 35). Raw output:
-
-```
 PASS feature 1: Four tabs switch views — tabs=board,ledger,comps,model; ledger view toggled=true
 PASS feature 2: Verdict chips filter with live counts — chips="All 198 | Farm now 22 | Marginal 99 | Skip 77"; Farm-now filter shows 22, expected 22
 PASS feature 3: Tier filter — Tier 1 shows 5, independently computed 5
@@ -39,10 +32,9 @@ PASS feature 28: Case §7 reward-vs-cost bars + decision rule — bars="Expected
 PASS feature 29: Case §8 bootstrap range bars (rank span + P25 quote span with filed-P25 tick) — bars="Rank#1–#3 | P25 quote$10.6M–$16.1M"; geometry=[[0,1.5],[58.6,30.7]] (expected [[0,1.5],[58.6,30.7]] on the #1..#198 rank track); filed-P25 tick at 70%
 PASS feature 30: Case §7 campaign tangibility (operator hours + pool share + cadence + exit, derived) — operator 20.5 hrs = 5.5 setup + 1.25×12; pool share 0.00095% = $10,000 ÷ $1,055,793,606 TVL; cadence Wk 1 setup + first mint + repay · Wks 2–11 weekly mint + repay + log · Wk 12 close, extend ≤14d only if net/hr > $0
 PASS feature 31: Board top-5 by EV + formula headline — board top5="1USDDusdd · CDP★ WATCHLIST$1,055,793,606$4,860,014$12.6M – $193.5M38.5%#1–#3$-4.04Skip | 2Sentora Curatorsentora-curator · Risk CuratorsRANKED$2,757,585,593$4,653,449$35.9M – $550.5M13.0%#1–#11$-5.11Skip | 3Steakhouse Financialsteakhouse-financial · Risk Curators★ WATCHLIST$2,753,981,495$4,648,045$29.1M – $445.4M16.0%#2–#8$-3.99Skip | 4Vedaveda · Onchain Capital Allocator★ WATCHLIST$1,563,415,482$3,962,793$15.1M – $231.3M26.3%#2–#9$-3.68Skip | 5Gauntletgauntlet · Risk Curators★ WATCHLIST$1,577,685,462$3,431,138$20.6M – $315.4M16.7%#5–#14$-3.69Skip"; formula headline="EV = launch odds × P25 value quote"
-PASS feature 32: Cover evidence panels (WF miss + WF Brier printed, no internal gate language) — value="03VALUE EVIDENCEWF value miss2.41×fit ≤2023, test 2024+ · n=51 · benchmark ≤2.60× METHalves miss3.12× / 3.43×sealed half-splitsPriced peers128σ 0.879Struck termschains · age · growthhurt out of sample"; odds="04ODDS EVIDENCEBlind AUC0.8453Brier 0.1469 · ×10 repsWF AUC0.7364WF Brier 0.2191 · benchmark ≤0.22 METPlacebo0.4898± 0.0880 · shuffled labelsAll-758 blind/WF0.7924 / 0.6965transparency"; method in integrity strip=true
+PASS feature 32: Cover evidence panels (WF miss + WF Brier printed, no internal gate language) — value="03VALUE EVIDENCEWF value miss2.41×fit ≤2023, test 2024+ · n=51 · benchmark ≤2.60× METHalves miss3.12× / 3.43×sealed half-splitsPriced peers128σ 0.879Top-10 band×2.08–×2.81Aura benchmark"; odds="04ODDS EVIDENCEBlind AUC0.8453Brier 0.1469 · ×10 repsWF AUC0.7364WF Brier 0.2191 · benchmark ≤0.22 METPlacebo0.4898± 0.0880 · shuffled labelsTop-10 Brier0.168–0.227Aura benchmark"; method in integrity strip=true
 PASS feature 33: Cover variants table + farm plan basis + top-5 pool share — variants="02VARIANTS TRIED · 19No encodings0.7988Category only0.8382Ridge 60.8469Shipped design0.8453SHIPPED"; registry n=19, shipped blind614=0.8453; top-5 pool share recomputed 14.7% of pool
 PASS feature 34: Farm step specificity (concrete actions, filed amounts) + two-test term-removal — steps=9, no generic core action=true, vault actions + $10,000 capital / cash $37 / carry $92 / net $-82.88; card C halves pooled 3.31×, walk-forward 2.41×, per-term log10 TVL 4.05× · size curve 3.51× · young-age hinge 3.52× · category offset 3.48×
 PASS feature 35: Benchmark line in model validation (WF miss + WF Brier vs benchmarks, EV pool printed) — model view includes benchmark line; median recomputed $451,806 from ranks 99/100
 console errors during the whole run: 0
 feature test: 35/35 features pass
-```

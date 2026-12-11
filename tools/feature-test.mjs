@@ -404,7 +404,7 @@ try {
     valuePanelText.includes('benchmark \u22642.60\u00d7 MET') &&
     oddsPanelText.includes('benchmark \u22640.22 MET') && !oddsPanelText.includes('NOT MET') &&
     !oddsPanelText.includes('PASS') && !valuePanelText.includes('PASS') &&
-    oddsPanelText.includes(`${num4(m758.blind.mean)} / ${num4(m758.wf.pooledAuc)}`) &&
+    valuePanelText.includes('Top-10 band\u00d72.08\u2013\u00d72.81') && oddsPanelText.includes('Top-10 Brier0.168\u20130.227') &&
     stripText32.includes('blind \u00d710 reps + walk-forward folds');
   report(32, 'Cover evidence panels (WF miss + WF Brier printed, no internal gate language)', evOk, `value="${valuePanelText}"; odds="${oddsPanelText}"; method in integrity strip=${stripText32.includes('blind \u00d710 reps')}`);
 

@@ -461,3 +461,238 @@ body.shot .kv{color:#b9c6d4}
 body.shot table.wf td{border-top:1px solid #2c3d54}
 body.shot .campaign div{background:#24334a;border-color:#3a4c63}
 body.shot .steps li{color:#b9c6d4;border-top:1px solid #2c3d54}
+
+/* ---- Airy Ledger revision (11 Dec, verdict 10408): sparse light frame ----
+   Structural declutter, not a theme variant: top-5 strip and formula tail
+   leave the shot frame (table + model tab carry them), one evidence line,
+   five panels at three big rows each, table secondary text dropped. */
+body.shot{background:#f7f3e8;color:#24303d}
+body.shot .band{background:linear-gradient(180deg,#fffdf7,#f7f1de);border-bottom:3px solid #c79a3b;padding:10px 26px 8px}
+body.shot .band h1{color:#17202b;font-size:36px}
+body.shot .tagline{color:#43505c;font-size:14.5px;white-space:normal;overflow:visible;max-width:980px}
+body.shot .tagline b{color:#8a6d1f}
+body.shot .snapshot dt{color:#6e7a72}
+body.shot .snapshot dd{color:#17202b}
+body.shot .cover{background:#f7f3e8}
+body.shot-board .cover{padding:10px 22px 0}
+body.shot .kpi,body.shot .panel,body.shot .toolbar,body.shot .table-wrap,body.shot .card{background:#fffdf7;border:1px solid rgba(199,154,59,.4);color:#24303d;box-shadow:0 1px 3px rgba(90,74,32,.12)}
+body.shot-board .kpis{gap:12px}
+body.shot-board .kpi{padding:8px 16px 7px;border-top:4px solid #1a2c40}
+body.shot-board .kpi.accent{background:#fff8e6;border-top:4px solid #c79a3b}
+body.shot-board .k-label{font-size:10.5px;color:#6e7a72}
+body.shot-board .k-value{font-size:28px;color:#17202b}
+body.shot-board .kpi.accent .k-value{font-size:32px;color:#8a6d1f}
+body.shot-board .top5{display:none}
+body.shot-board .formula-row{margin-top:8px;padding:5px 16px;background:#fffdf7;color:#43505c;border:1px solid rgba(199,154,59,.4);border-radius:10px;font-size:13.5px}
+body.shot-board .formula-row .f-ev{color:#8a6d1f;font-size:17px}
+body.shot-board .f-tail{display:none}
+body.shot-board .accounting{background:transparent;border:none;padding:6px 4px 0}
+body.shot-board .segbar{height:7px}
+body.shot-board .legend{font-size:12.8px;color:#43505c}
+body.shot-board .integrity{background:#e9f2e4;border:1px solid rgba(88,140,88,.4);color:#2e5b2e;border-radius:10px;padding:4px 16px;font-size:13px;margin-top:5px}
+body.shot-board .panels{margin-top:8px;gap:12px;grid-template-columns:1.7fr .85fr 1.05fr 1.25fr .7fr}
+body.shot-board .panel{padding:8px 14px}
+body.shot-board .panel h3{font-size:13.5px;color:#17202b;border-bottom:2px solid rgba(199,154,59,.55);padding-bottom:4px;margin-bottom:4px}
+body.shot-board .panel .p-big{font-size:16.5px}
+body.shot-board .panel p{font-size:13px;color:#43505c}
+body.shot-board .ev{padding:2.5px 0;border-bottom:1px solid rgba(199,154,59,.18)}
+body.shot-board .ev span{font-size:13.5px;color:#43505c}
+body.shot-board .ev b{font-size:19px;color:#8a6d1f}
+body.shot-board .ev i,body.shot-board .ev em{display:none}
+body.shot-board .ev i.keep{display:inline;font-size:11.8px;color:#6e7a72}
+body.shot .tab{color:#43505c}
+body.shot .tab.active{background:rgba(199,154,59,.18);color:#17202b}
+body.shot-board .tabs{margin:8px 22px 0}
+body.shot-board .toolbar{margin:8px 22px 0;padding:6px 12px}
+body.shot .chip,body.shot .btn,body.shot .ctl input,body.shot .ctl select{background:#fffdf7;border-color:rgba(199,154,59,.5);color:#24303d}
+body.shot .chip.active{background:#c79a3b;color:#141e2b;border-color:#c79a3b}
+body.shot-board .table-wrap{margin:8px 22px 0}
+body.shot thead th{background:#fffdf7;color:#8a6d1f;border-bottom:2px solid rgba(199,154,59,.55)}
+body.shot-board #board-table{font-size:14.5px;line-height:1.15}
+body.shot-board #board-table thead th{padding:5px 10px;font-size:11px}
+body.shot-board #board-table tbody td{padding:2.4px 10px;color:#24303d;border-top:1px solid rgba(199,154,59,.18)}
+body.shot tbody tr:nth-child(even){background:rgba(160,127,54,.05)}
+body.shot-board #board-table .pname{font-size:15.5px;color:#17202b}
+body.shot-board #board-table .pslug{display:none}
+body.shot-board #board-table td.num b{font-size:15.5px}
+body.shot-board #board-table .range-track{display:none}
+body.shot-board .pager{margin:6px 22px 0;color:#43505c}
+body.shot .pager .pbtn{background:#fffdf7;border-color:rgba(199,154,59,.5);color:#17202b}
+/* detail + model frames follow the same light sparse treatment */
+body.shot-detail .card,body.shot-model .card{background:#fffdf7;color:#24303d}
+body.shot-detail .card h3,body.shot-model .card h3{color:#17202b}
+body.shot-detail .card p,body.shot-detail .card li,body.shot-model .card p{color:#43505c}
+body.shot-detail .kv{color:#43505c}
+body.shot-detail .steps li{color:#43505c}
+/* airy fit pass */
+body.shot .panel b,body.shot .card b{color:#17202b}
+body.shot .integrity b{color:#1e4630}
+body.shot .band{padding:7px 26px 6px}
+body.shot .band h1{font-size:33px}
+body.shot .tagline{font-size:13.8px;margin-top:2px}
+body.shot-board .cover{padding:7px 22px 0}
+body.shot-board .kpi{padding:5px 16px 4px}
+body.shot-board .k-value{font-size:25px}
+body.shot-board .kpi.accent .k-value{font-size:29px}
+body.shot-board .formula-row{margin-top:6px;padding:3px 16px}
+body.shot-board .accounting{padding:4px 4px 0}
+body.shot-board .segbar{display:none}
+body.shot-board .integrity{padding:2px 16px;margin-top:3px;font-size:12.6px}
+body.shot-board .panels{margin-top:6px}
+body.shot-board .panel{padding:6px 14px}
+body.shot-board .panel h3{margin-bottom:2px;padding-bottom:3px}
+body.shot-board .ev{padding:1.2px 0}
+body.shot-board .ev b{font-size:17.5px}
+body.shot-board .panel .p-big{font-size:15.5px;margin:0}
+body.shot-board .panel p{margin:1px 0}
+body.shot-board .tabs{margin-top:5px}
+body.shot-board .tab{padding:2px 15px}
+body.shot-board .toolbar{margin-top:5px;padding:4px 12px;flex-wrap:nowrap;overflow:hidden}
+body.shot-board .toolbar .ctl.grow{display:none}
+body.shot-board .ctl input,body.shot-board .ctl select{max-width:118px}
+body.shot-board .table-wrap{margin-top:5px}
+body.shot-board #board-table{font-size:14px;line-height:1.1}
+body.shot-board #board-table thead th{padding:3px 10px}
+body.shot-board #board-table tbody td{padding:1.1px 10px}
+body.shot-board #board-table .pname{font-size:14.8px}
+body.shot-board #board-table td.num b{font-size:14.8px}
+body.shot-board .pager{margin-top:4px}
+body.shot tbody td{color:#24303d;border-top:1px solid rgba(199,154,59,.2)}
+body.shot tbody tr:nth-child(even){background:rgba(160,127,54,.05)}
+body.shot .campaign div{background:rgba(199,154,59,.1);border-color:rgba(199,154,59,.35);color:#24303d}
+body.shot .campaign b{color:#17202b}
+body.shot .steps li{border-top:1px solid rgba(199,154,59,.2)}
+body.shot-board .chip{white-space:nowrap;padding:2px 12px}
+body.shot-board .toolbar .ctl:nth-of-type(1),body.shot-board .toolbar .ctl:nth-of-type(2){display:none}
+body.shot-board .panel p:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* iter2 hero: dark masthead + light sparse body, fewer table columns */
+body.shot .band{background:linear-gradient(100deg,#101b28,#24344a);border-bottom:4px solid #c79a3b;padding:12px 26px 10px}
+body.shot .band h1{color:#f2d492;font-size:38px}
+body.shot .tagline{color:#d7dee8;font-size:14.5px}
+body.shot .tagline b{color:#f2d492}
+body.shot .snapshot dt{color:#c9a959}
+body.shot .snapshot dd{color:#fff}
+body.shot-board .accounting{display:none}
+body.shot-board .integrity{margin-top:6px}
+body.shot-board .kpi{padding:7px 16px 6px}
+body.shot-board .k-value{font-size:27px}
+body.shot-board .kpi.accent .k-value{font-size:31px}
+body.shot-board .panel{padding:7px 14px}
+body.shot-board .ev{padding:2px 0}
+body.shot-board .ev b{font-size:18.5px}
+body.shot-board #board-table th:nth-child(4),body.shot-board #board-table td:nth-child(4),
+body.shot-board #board-table th:nth-child(8),body.shot-board #board-table td:nth-child(8){display:none}
+body.shot-board #board-table{font-size:14.8px}
+body.shot-board #board-table tbody td{padding:2.2px 12px}
+body.shot-board #board-table .pname{font-size:15.8px}
+body.shot-board #board-table td.num b{font-size:15.8px}
+body.shot .band{padding:9px 26px 8px}
+body.shot-board .kpi{padding:5px 16px 4px}
+body.shot-board .panel{padding:5px 14px}
+body.shot-board .ev{padding:1.4px 0}
+body.shot-board #board-table tbody td{padding:1.5px 12px}
+body.shot-board .toolbar{padding:3px 12px}
+/* iter3 sparse hero: 3 KPIs, 3 panels, 6 table columns in shot frame */
+body.shot-board .kpis{grid-template-columns:1fr 1.6fr 1fr}
+body.shot-board .kpi:nth-child(2),body.shot-board .kpi:nth-child(3){display:none}
+body.shot-board .k-value{font-size:34px}
+body.shot-board .kpi{padding:9px 20px 8px}
+body.shot-board .panels{grid-template-columns:1.25fr 1fr 1.15fr}
+body.shot-board .panel:nth-child(2),body.shot-board .panel:nth-child(5){display:none}
+body.shot-board .panel{padding:9px 18px}
+body.shot-board .panel h3{font-size:14.5px}
+body.shot-board .ev span{font-size:14.5px}
+body.shot-board .ev b{font-size:21px}
+body.shot-board .panel .p-big{font-size:17.5px}
+body.shot-board #board-table th:nth-child(3),body.shot-board #board-table td:nth-child(3),
+body.shot-board #board-table th:nth-child(6),body.shot-board #board-table td:nth-child(6){display:none}
+body.shot-board #board-table{font-size:15.5px}
+body.shot-board #board-table tbody td{padding:2.8px 14px}
+body.shot-board #board-table .pname{font-size:16.5px}
+body.shot-board #board-table td.num b{font-size:16.5px}
+body.shot-board .kpi{padding:6px 20px 5px}
+body.shot-board .k-value{font-size:30px}
+body.shot-board .panel{padding:7px 18px}
+body.shot-board .ev{padding:1.2px 0}
+body.shot-board #board-table tbody td{padding:1.7px 14px}
+/* iter4: full KPI/panel evidence, sparse 6-column table, dark masthead */
+body.shot-board .kpis{grid-template-columns:1fr 1.55fr 1fr 1fr 1fr}
+body.shot-board .kpi:nth-child(2),body.shot-board .kpi:nth-child(3){display:block}
+body.shot-board .k-value{font-size:26px}
+body.shot-board .kpi.accent .k-value{font-size:30px}
+body.shot-board .panels{grid-template-columns:1.7fr .85fr 1.05fr 1.25fr .7fr}
+body.shot-board .panel:nth-child(2),body.shot-board .panel:nth-child(5){display:block}
+body.shot-board .panel{padding:6px 13px}
+body.shot-board .ev span{font-size:13.2px}
+body.shot-board .ev b{font-size:17.5px}
+body.shot-board .panel .p-big{font-size:15.5px}
+body.shot-board #board-table tbody td{padding:1.9px 14px}
+/* iter5 cover-first: evidence cover dominates, board begins below */
+body.shot .band{padding:16px 30px 14px}
+body.shot .band h1{font-size:44px}
+body.shot .tagline{font-size:16px}
+body.shot-board .cover{padding:14px 26px 0}
+body.shot-board .kpis{gap:14px}
+body.shot-board .kpi{padding:12px 20px 10px}
+body.shot-board .k-label{font-size:11.5px}
+body.shot-board .k-value{font-size:34px}
+body.shot-board .kpi.accent .k-value{font-size:38px}
+body.shot-board .top5{display:grid;margin-top:12px;gap:12px;grid-template-columns:repeat(5,1fr)}
+body.shot-board .top5-item{padding:8px 14px}
+body.shot-board .formula-row{margin-top:12px;padding:8px 18px;font-size:14.5px}
+body.shot-board .f-tail{display:inline}
+body.shot-board .accounting{display:block;padding:8px 4px 0}
+body.shot-board .segbar{display:flex;height:9px}
+body.shot-board .integrity{padding:6px 18px;font-size:13.8px;margin-top:6px}
+body.shot-board .panels{margin-top:12px;gap:14px}
+body.shot-board .panel{padding:12px 18px}
+body.shot-board .panel h3{font-size:15px;padding-bottom:6px;margin-bottom:6px}
+body.shot-board .ev{padding:4px 0}
+body.shot-board .ev span{font-size:14.5px}
+body.shot-board .ev b{font-size:20px}
+body.shot-board .ev i,body.shot-board .ev em{display:inline;font-size:12px;color:#6e7a72}
+body.shot-board .panel .p-big{font-size:17px}
+body.shot-board .panel p{font-size:13.8px}
+body.shot-board .tabs{margin:14px 26px 0}
+body.shot-board .tab{font-size:15px;padding:4px 18px}
+body.shot-board .toolbar{margin:10px 26px 0;padding:8px 14px}
+body.shot-board .table-wrap{margin:10px 26px 0}
+body.shot-board #board-table{font-size:16px}
+body.shot-board #board-table thead th{padding:8px 14px;font-size:12px}
+body.shot-board #board-table tbody td{padding:7px 14px}
+body.shot-board #board-table .pname{font-size:17.5px}
+body.shot-board #board-table td.num b{font-size:17.5px}
+body.shot-board .panels{grid-template-columns:1.55fr .8fr 1fr 1.2fr .65fr}
+body.shot-board .panel{min-width:0;overflow:hidden}
+body.shot-board .ev i,body.shot-board .ev em{display:none}
+body.shot-board .ev i.keep{display:inline}
+body.shot-board .panel{padding:9px 14px}
+body.shot-board .ev{padding:2.5px 0}
+body.shot-board .top5-item{padding:5px 12px}
+body.shot-board .kpi{padding:8px 18px 7px}
+body.shot .band{padding:12px 30px 10px}
+body.shot .band h1{font-size:40px}
+/* iter6 final: sparse hero (iter3 aggregate best) at cover-first scale */
+body.shot .band{padding:11px 28px 9px}
+body.shot .band h1{font-size:40px}
+body.shot-board .cover{padding:11px 24px 0}
+body.shot-board .kpis{grid-template-columns:1fr 1.6fr 1fr;gap:14px}
+body.shot-board .kpi:nth-child(2),body.shot-board .kpi:nth-child(3){display:none}
+body.shot-board .kpi{padding:9px 22px 8px}
+body.shot-board .k-value{font-size:36px}
+body.shot-board .top5{display:none}
+body.shot-board .formula-row{margin-top:10px;padding:6px 18px}
+body.shot-board .f-tail{display:none}
+body.shot-board .accounting{display:none}
+body.shot-board .integrity{margin-top:8px;padding:5px 18px}
+body.shot-board .panels{grid-template-columns:1.25fr 1fr 1.15fr;margin-top:10px;gap:14px}
+body.shot-board .panel:nth-child(2),body.shot-board .panel:nth-child(5){display:none}
+body.shot-board .panel{padding:10px 20px}
+body.shot-board .panel h3{font-size:15px}
+body.shot-board .ev{padding:3px 0}
+body.shot-board .ev span{font-size:15px}
+body.shot-board .ev b{font-size:22px}
+body.shot-board .tabs{margin:11px 24px 0}
+body.shot-board .toolbar{margin:8px 24px 0;padding:6px 14px}
+body.shot-board .table-wrap{margin:8px 24px 0}
+body.shot-board #board-table tbody td{padding:2.6px 14px}

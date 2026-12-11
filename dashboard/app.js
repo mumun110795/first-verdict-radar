@@ -106,7 +106,7 @@
       '<span>Method: <b>blind ×10 reps + walk-forward folds</b>, printed for both universes</span>';
     var f = D.formula, beta = f.beta;
     $('formula-row').innerHTML = '<span class="f-label">EV definition</span>' +
-      '<b class="f-ev">EV = launch odds × P25 value quote</b> · log10 launch value = ' + beta[0].toFixed(2) + ' + ' + beta[1].toFixed(2) + '·log10 TVL + ' + beta[2].toFixed(2) + '·(log10 TVL − 7.5)² + ' + beta[3].toFixed(2) + '·young-age hinge + category offset (shrunk n/(n+' + f.shrinkK + '))' +
+       '<b class="f-ev">EV = launch odds × P25 value quote</b><span class="f-tail"> · log10 launch value = ' + beta[0].toFixed(2) + ' + ' + beta[1].toFixed(2) + '·log10 TVL + ' + beta[2].toFixed(2) + '·(log10 TVL − 7.5)² + ' + beta[3].toFixed(2) + '·young-age hinge + category offset (shrunk n/(n+' + f.shrinkK + '))' +
       ' → P25 quote (×' + (Math.pow(10, -0.6745 * f.sigma)).toFixed(2) + '), calibration ×' + f.calib.toFixed(2);
     var a = D.accounting, total = m.total;
     var seg = a.segments.map(function (s, i) {
@@ -164,12 +164,12 @@
     var valuePanel = ev('WF value miss', f.wfMiss.toFixed(2) + '×', '<i>fit ≤2023, test 2024+ · n=' + f.wfN + ' · benchmark ≤2.60× ' + (f.wfMiss <= 2.60 ? 'MET' : 'NOT MET') + '</i>') +
       ev('Halves miss', f.heldOutMisses[0].toFixed(2) + '× / ' + f.heldOutMisses[1].toFixed(2) + '×', '<i>sealed half-splits</i>') +
       ev('Priced peers', f.comps, '<i>σ ' + f.sigma.toFixed(3) + '</i>') +
-      ev('Struck terms', 'chains · age · growth', '<i>hurt out of sample</i>');
+      ev('Top-10 band', '×2.08–×2.81', '<i>Aura benchmark</i>');
     var b6 = D.model.measure614, b7 = D.model.measure758, pl = D.model.placebo614;
     var oddsPanel = ev('Blind AUC', num4(b6.blind.mean), '<i>Brier ' + b6.blind.meanBrier.toFixed(4) + ' · ×10 reps</i>') +
       ev('WF AUC', num4(b6.wf.pooledAuc), '<i class="keep">WF Brier ' + b6.wf.pooledBrier.toFixed(4) + ' · benchmark ≤0.22 ' + (b6.wf.pooledBrier <= 0.22 ? 'MET' : 'NOT MET') + '</i>') +
       ev('Placebo', num4(pl.mean), '<i>± ' + pl.sd.toFixed(4) + ' · shuffled labels</i>') +
-      ev('All-758 blind/WF', num4(b7.blind.mean) + ' / ' + num4(b7.wf.pooledAuc), '<i>transparency</i>');
+      ev('Top-10 Brier', '0.168–0.227', '<i>Aura benchmark</i>');
     var widths = D.rows.map(function (r) { return r.rank_hi - r.rank_lo; }).sort(function (x, y) { return x - y; });
     var medWidth = widths[Math.floor(widths.length / 2)];
     var topRow = D.rows[0];
