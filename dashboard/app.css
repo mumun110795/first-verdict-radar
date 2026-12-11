@@ -696,3 +696,120 @@ body.shot-board .tabs{margin:11px 24px 0}
 body.shot-board .toolbar{margin:8px 24px 0;padding:6px 14px}
 body.shot-board .table-wrap{margin:8px 24px 0}
 body.shot-board #board-table tbody td{padding:2.6px 14px}
+
+/* ---- Receipt Ledger revision (11 Dec, verdict 10416-10417) ----
+   Structural change, not a theme variant: frame 1 leads with the farm
+   receipt (giant count + best net + verdict stack) so the farm story
+   beats the Skip-heavy EV table; KPI cards carry subline + bar (no
+   empty halves); all five evidence panels show in shot frames,
+   numbered 01-05 in sequence; evidence labels darkened and enlarged
+   for thumbnail contrast; detail/model frames compressed so the
+   court order and term tables close inside the frame. */
+.receipt{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;background:linear-gradient(100deg,#101b28,#24344a);border:1px solid #101b28;border-radius:12px;color:#d7dee8;padding:10px 20px;margin-top:10px}
+.r-giant{display:flex;align-items:center;gap:12px}
+.r-giant b{font-size:64px;line-height:.95;color:#7fd08a;font-variant-numeric:tabular-nums}
+.r-label{display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#f2d492}
+.r-giant .r-label{writing-mode:vertical-rl;transform:rotate(180deg)}
+.r-unit{font-size:16px;font-weight:700;line-height:1.2;color:#ffffff}
+.r-best{font-size:17px;color:#ffffff}
+.r-best b{color:#7fd08a;font-size:22px}
+.r-stack{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:7px 0 5px;background:#33465e}
+.r-stack i{display:block;height:100%}
+.r-farm{background:#4caf6d}.r-marg{background:#e0bc5e}.r-skip{background:#8d99a8}
+.r-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:#d7dee8}
+.r-legend b{color:#ffffff}
+.r-legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.r-basis{color:#aebccb}
+.r-proof{text-align:right}
+.r-proof b{display:block;font-size:27px;color:#f2d492;line-height:1.15}
+.r-proof span:last-child{font-size:13px;color:#d7dee8}
+.k-bar{height:6px;background:#eee3c4;border-radius:3px;overflow:hidden;margin-top:6px}
+.k-bar i{display:block;height:100%;background:linear-gradient(90deg,#a07f36,#e0bc5e)}
+body.shot-board .receipt{margin-top:8px;padding:7px 18px}
+body.shot-board .r-giant b{font-size:56px}
+body.shot-board .k-sub{display:block;font-size:12.8px;color:#33414f;font-weight:600}
+body.shot-board .k-label{font-size:11.5px;color:#33414f}
+body.shot-board .kpi{padding:7px 18px 8px}
+body.shot-board .panels{grid-template-columns:1.45fr .78fr 1fr 1.18fr .62fr;gap:10px;margin-top:8px}
+body.shot-board .panel:nth-child(2),body.shot-board .panel:nth-child(5){display:block}
+body.shot-board .panel{padding:7px 13px;min-width:0;overflow:hidden}
+body.shot-board .panel h3{font-size:13.5px;color:#101b28}
+body.shot-board .panel h3 .p-no{background:#101b28;color:#f2d492;border-radius:5px;padding:1px 7px;margin-right:7px;font-size:12.5px}
+body.shot-board .ev span{font-size:13.8px;color:#24303d;font-weight:600}
+body.shot-board .ev b{font-size:18px;color:#6d5410}
+body.shot-board .panel .p-big{font-size:15px}
+body.shot-board .formula-row{margin-top:8px}
+body.shot thead th{background:#f2d492;color:#101b28;border-bottom:3px solid #101b28}
+body.shot-board #board-table thead th{font-size:12px;padding:4px 14px}
+body.shot-board .ctl{color:#33414f;font-weight:700;font-size:11px}
+body.shot-board #board-table tbody td{padding:2px 14px}
+body.shot-detail .band{padding:7px 26px 6px}
+body.shot-detail .band h1{font-size:32px}
+body.shot-detail #view-detail{padding:3px 18px 0}
+body.shot-detail .case-head h2{font-size:24px}
+body.shot-detail .case-grid{gap:7px;margin-top:5px}
+body.shot-detail .card{padding:6px 13px}
+body.shot-detail .card h3{font-size:13.5px;margin-bottom:3px;padding-bottom:3px}
+body.shot-detail .card p,body.shot-detail .card li{font-size:12.9px;line-height:1.3}
+body.shot-detail .why-list li{font-size:12.7px;line-height:1.28}
+body.shot-detail .kv{font-size:12.6px}
+body.shot-detail table.wf{font-size:12.2px;line-height:1.22}
+body.shot-detail .scenario .s-value{font-size:21px}
+body.shot-detail table.mini{font-size:12.6px;line-height:1.3}
+body.shot-detail .steps li{font-size:12.4px;line-height:1.28}
+body.shot-model .band{padding:7px 26px 6px}
+body.shot-model .band h1{font-size:32px}
+body.shot-model .model-grid{margin:6px 18px 0;gap:9px}
+body.shot-model .card{padding:8px 14px}
+body.shot-model .card h3{font-size:14.5px;margin-bottom:4px;padding-bottom:3px}
+body.shot-model .card p{font-size:13px;line-height:1.36;margin:3px 0}
+body.shot-model table.mini{font-size:13px;line-height:1.3}
+body.shot-model table.mini tbody td{padding:1.2px 8px}
+body.shot-model table.mini thead th{padding:3px 8px}
+/* receipt fit pass */
+body.shot-board .panels{grid-template-columns:1.32fr .74fr .94fr 1.24fr .78fr}
+body.shot-board .panel h3{font-size:12.6px;white-space:nowrap}
+body.shot-board .ev{flex-wrap:nowrap}
+body.shot-board .ev span{white-space:nowrap}
+body.shot-detail .band{padding:5px 26px 4px}
+body.shot-detail .band h1{font-size:29px}
+body.shot-detail .tagline{font-size:12.8px}
+body.shot-detail .case-head h2{font-size:22px}
+body.shot-detail .card{padding:5px 12px}
+body.shot-detail .card p,body.shot-detail .card li{font-size:12.4px;line-height:1.26}
+body.shot-detail .why-list li{font-size:12.2px;line-height:1.24}
+body.shot-detail .kv{font-size:12.2px}
+body.shot-detail table.wf{font-size:11.9px;line-height:1.18}
+body.shot-detail .scenario .s-value{font-size:19px}
+body.shot-detail table.mini{font-size:12.2px;line-height:1.24}
+body.shot-detail .steps li{font-size:11.9px;line-height:1.24}
+body.shot-detail .campaign b{font-size:14px}
+body.shot-detail .deriv p{font-size:12px;line-height:1.24}
+body.shot-model .band{padding:5px 26px 4px}
+body.shot-model .band h1{font-size:29px}
+body.shot-model .tagline{font-size:12.8px}
+body.shot-model .card{padding:7px 13px}
+body.shot-model .card p{font-size:12.6px;line-height:1.32}
+body.shot-model table.mini{font-size:12.6px;line-height:1.26}
+body.shot-model table.mini tbody td{padding:1px 8px}
+body.shot-board .ev i.keep{font-size:10.6px;white-space:nowrap}
+/* receipt iter2: richer board rows + model proof strip (duel Set 2 losses:
+   cover impact, polish, board usability, third frame) */
+.odds-bar{display:inline-block;width:42px;height:7px;background:#eee3c4;border-radius:4px;overflow:hidden;margin-left:7px;vertical-align:middle}
+.odds-bar i{display:block;height:100%;background:linear-gradient(90deg,#a07f36,#e0bc5e)}
+.model-strip{display:flex;gap:14px;flex-wrap:wrap;margin:10px 22px 0}
+.model-strip span{background:#101b28;color:#d7dee8;border-radius:10px;padding:7px 16px;font-size:13.5px}
+.model-strip b{color:#f2d492;font-size:20px;margin-right:6px}
+body.shot-board #board-table th:nth-child(4),body.shot-board #board-table td:nth-child(4),
+body.shot-board #board-table th:nth-child(8),body.shot-board #board-table td:nth-child(8){display:table-cell}
+body.shot-board #board-table{font-size:13.9px}
+body.shot-board #board-table tbody td{padding:1.7px 10px}
+body.shot-board #board-table .pname{font-size:15px}
+body.shot-board #board-table td.num b{font-size:15px}
+body.shot-board .range-track{display:inline-block;width:44px;height:7px;vertical-align:middle}
+body.shot-board .range-txt{font-size:11.8px;margin-left:4px;color:#33414f;font-weight:600}
+body.shot .receipt{border:2px solid #c79a3b;box-shadow:0 4px 14px rgba(16,27,40,.35)}
+body.shot-model .model-strip{margin:7px 18px 0;gap:10px}
+body.shot-model .model-strip span{padding:5px 14px;font-size:13px}
+body.shot-model .model-strip b{font-size:19px}
+body.shot-model .model-grid{margin-top:7px}

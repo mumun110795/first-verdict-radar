@@ -89,14 +89,14 @@
     var counts = { 'Farm now': 0, 'Marginal': 0, 'Skip': 0 };
     D.rows.forEach(function (r) { counts[r.verdict]++; });
     var kpis = [
-      ['Ranked by EV', String(m.ranked), 'of ' + m.total + ' accounted · watchlist ' + m.watchlist + '/' + m.watchlist, false],
-      ['Top implied value (EV)', money(m.topImplied), esc(m.topName), true],
-      ['Median implied value', money(m.medianImplied), 'across ' + m.ranked + ' cases', false],
-      ['EV pool', money(m.evPool), 'sum of all implied value', false],
-      ['Worth farming now', String(counts['Farm now']), 'net ≥ $25/hr at the default plan', false]
+      ['Ranked by EV', String(m.ranked), 'of ' + m.total + ' accounted · watchlist ' + m.watchlist + '/' + m.watchlist, false, m.ranked / m.total * 100],
+      ['Top implied value (EV)', money(m.topImplied), esc(m.topName), true, 100],
+      ['Median implied value', money(m.medianImplied), 'across ' + m.ranked + ' cases', false, m.medianImplied / m.topImplied * 100],
+      ['EV pool', money(m.evPool), 'sum of all implied value · median ' + money(m.medianImplied), false, 100],
+      ['Worth farming now', String(counts['Farm now']), 'net ≥ $25/hr · ' + counts['Marginal'] + ' marginal · ' + counts['Skip'] + ' skip', false, counts['Farm now'] / m.ranked * 100]
     ];
     $('kpis').innerHTML = kpis.map(function (k) {
-      return '<div class="kpi' + (k[3] ? ' accent' : '') + '"><div class="k-label">' + k[0] + '</div><div class="k-value">' + k[1] + '</div><div class="k-sub">' + k[2] + '</div></div>';
+      return '<div class="kpi' + (k[3] ? ' accent' : '') + '"><div class="k-label">' + k[0] + '</div><div class="k-value">' + k[1] + '</div><div class="k-sub">' + k[2] + '</div><div class="k-bar"><i style="width:' + Math.max(4, k[4]).toFixed(1) + '%"></i></div></div>';
     }).join('');
     $('integrity').innerHTML =
       '<span>Ledger <b>' + m.live + ' + ' + m.ranked + ' + ' + m.aside + ' = ' + m.total + '</b></span>' +
@@ -146,6 +146,14 @@
     var plan = planSelection();
     var worth = rows.filter(function (r) { return r._e.verdict === 'Farm now'; })
       .sort(function (a, b) { return b._e.nethr - a._e.nethr; }).slice(0, 3);
+    var totalCases = counts['Farm now'] + counts['Marginal'] + counts['Skip'];
+    var segW = function (n) { return (n / totalCases * 100).toFixed(1) + '%'; };
+    $('receipt').innerHTML =
+      '<div class="r-giant"><span class="r-label">THE FARM RECEIPT</span><b>' + counts['Farm now'] + '</b><span class="r-unit">worth<br>farming now</span></div>' +
+      '<div class="r-mid"><div class="r-best">Best net <b>' + money2(top._e.nethr) + '/hr</b> · #' + top.rank + ' ' + esc(top.name) + '</div>' +
+      '<div class="r-stack"><i class="r-farm" style="width:' + segW(counts['Farm now']) + '"></i><i class="r-marg" style="width:' + segW(counts['Marginal']) + '"></i><i class="r-skip" style="width:' + segW(counts['Skip']) + '"></i></div>' +
+      '<div class="r-legend"><span><i class="sw r-farm"></i>Farm now <b>' + counts['Farm now'] + '</b></span><span><i class="sw r-marg"></i>Marginal <b>' + counts['Marginal'] + '</b></span><span><i class="sw r-skip"></i>Skip <b>' + counts['Skip'] + '</b></span><span class="r-basis">' + money(S.capital) + ' · ' + S.weeks + ' wk · bars ≥$25 / ≥$0 per hr</span></div></div>' +
+      '<div class="r-proof"><span class="r-label">HELD-OUT PROOF</span><b>WF miss ' + D.formula.wfMiss.toFixed(2) + '×</b><span>top-10 band ×2.08–×2.81 · WF Brier ' + D.model.measure614.wf.pooledBrier.toFixed(3) + ' ≤ 0.22</span></div>';
     var farmPanel = '<p class="p-big"><b>' + counts['Farm now'] + '</b> Farm now · <b>' + counts['Marginal'] + '</b> Marginal · <b>' + counts['Skip'] + '</b> Skip</p>' +
       worth.map(function (r) {
         return '<div class="ev"><span>#' + r.rank + ' ' + esc(r.name) + '</span><b>' + money2(r._e.nethr) + '/hr</b><i>net ' + money(r._e.net) + ' · ' + r._e.hours.toFixed(1) + ' hrs</i></div>';
@@ -225,7 +233,7 @@
         '<td class="num">' + money(r.tvl_usd) + '</td>' +
         '<td class="num"><b>' + money(r.implied_value_usd) + '</b></td>' +
         '<td class="num range-cell">' + moneyM(r.fitted_p25) + ' – ' + moneyM(r.fitted_p75) + '</td>' +
-        '<td class="num">' + pct(r.odds) + '</td>' +
+        '<td class="num">' + pct(r.odds) + '<span class="odds-bar"><i style="width:' + Math.round(r.odds*100) + '%"></i></span></td>' +
         '<td><div class="range-track"><div class="range-fill" style="left:' + left.toFixed(1) + '%;width:' + width.toFixed(1) + '%"></div></div><span class="range-txt">#' + r.rank_lo + '–#' + r.rank_hi + '</span></td>' +
         '<td class="num ' + (r._e.nethr >= 0 ? 'pos' : 'neg') + '">' + money2(r._e.nethr) + '</td>' +
         '<td><span class="vchip ' + vcls + '">' + r._e.verdict + '</span></td></tr>';
@@ -298,7 +306,7 @@
     var registry = mo.registry.map(function (r) {
       return '<tr><td>' + esc(r.name) + '</td><td class="num">' + num4(r.blind758) + '</td><td class="num">' + num4(r.blind614) + '</td><td>' + (r.shipped ? '<b>SHIPPED</b>' : 'measured') + '</td></tr>';
     }).join('');
-    $('model-body').innerHTML = '<div class="model-grid">' +
+    $('model-body').innerHTML = '<div class="model-strip"><span><b>' + num4(mo.measure614.blind.mean) + '</b> blind AUC ×10</span><span><b>' + num4(mo.measure614.wf.pooledAuc) + '</b> walk-forward AUC</span><span><b>' + mo.measure614.wf.pooledBrier.toFixed(4) + '</b> WF Brier ≤0.22</span><span><b>' + f.wfMiss.toFixed(2) + '×</b> WF value miss ≤2.60×</span><span><b>' + num4(mo.placebo614.mean) + '</b> placebo</span></div><div class="model-grid">' +
       measureCard('A · MEASUREMENT — RANKABLE UNIVERSE (614)', mo.measure614, true) +
       measureCard('B · MEASUREMENT — ALL 758, TRANSPARENCY', mo.measure758, false) +
       card('C', 'VALUE MODEL — FITTED PEER VALUE',
